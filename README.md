@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ZiaXpress — Project Foundations
 
-## Getting Started
+Multi-vendor e-commerce marketplace for Tanzania. One account per person; customers can become sellers; platform admins oversee everything.
 
-First, run the development server:
+**Stack:** Next.js (App Router) · TypeScript (strict) · Supabase (Postgres, Auth, RLS) · Cloudinary · Resend · Vercel
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## How these docs are organised
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Folder | Contains | Changes when |
+|---|---|---|
+| `AGENTS.md` | Entry point and hard rules for any coding agent | Rules change |
+| `CONTEXT/` | What and why: vision, scope, users, glossary, decisions, open questions | Product direction changes |
+| `SPECS/` | Behavioural specifications per domain (design-independent) | A feature is specified or revised |
+| `ARCHITECTURE/` | How: structure, data model, authorization, security, testing, environments | Technical decisions change |
+| `PROCESS/` | How we work: roadmap, agent prompts, definition of done, session log | Every session |
+| `DESIGN/` | Design system and the design-to-prompt protocol | Designs are uploaded |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Reading order (humans and agents)
+1. `AGENTS.md`
+2. `CONTEXT/01_PROJECT_OVERVIEW.md`, `CONTEXT/05_DECISIONS.md`
+3. The `SPECS/` file for the domain you are touching
+4. `ARCHITECTURE/03_AUTHORIZATION_AND_RLS.md` and `04_SECURITY.md` before touching data or auth
+5. `PROCESS/04_DEFINITION_OF_DONE.md` before reporting completion
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Status conventions
+- **AGREED**: confirmed by the founder. Treat as binding.
+- **PROPOSED**: recommended, awaiting confirmation. Do not build on it without approval.
+- **OPEN**: undecided. Never invent a rule; ask.
+- Specs are **DRAFT** until the founder marks them **APPROVED** in `SPECS/00_SPEC_INDEX.md`.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Where to put this in the repo
+Copy the folders into the repository under `/docs` (keep `AGENTS.md` and `README.md` content at repo root or reference them). Claude chat sessions: attach `CONTEXT/01_PROJECT_OVERVIEW.md`, `CONTEXT/05_DECISIONS.md`, `PROCESS/03_ROADMAP.md`, plus the relevant spec.
