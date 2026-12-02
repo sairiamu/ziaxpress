@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { APP_NAME } from "@/config/app";
+import { serverEnv } from "@/lib/env/server";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,14 +15,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ZiaXpress",
+  metadataBase: new URL(serverEnv.NEXT_PUBLIC_APP_URL),
+  title: {
+    default: APP_NAME,
+    template: `%s | ${APP_NAME}`,
+  },
   description: "Multi-vendor e-commerce marketplace for Tanzania",
 };
 
+// TODO(Q-021): locale routing is a separate task
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="bg-bg-page text-text-primary flex min-h-full flex-col">{children}</body>
     </html>
   );
 }
