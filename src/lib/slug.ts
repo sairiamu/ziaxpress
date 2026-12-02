@@ -1,31 +1,11 @@
-export const RESERVED_SLUGS = new Set([
-  "admin",
-  "api",
-  "account",
-  "store",
-  "stores",
-  "p",
-  "product",
-  "products",
-  "category",
-  "categories",
-  "collection",
-  "collections",
-  "cart",
-  "checkout",
-  "login",
-  "logout",
-  "signup",
-  "auth",
-  "seller",
-  "sellers",
-  "dashboard",
-  "settings",
-]);
+import { RESERVED_SLUGS_SET } from "@/config/reserved-slugs";
+import { LIMITS } from "@/config/limits";
 
-export function slugify(text: string): string {
+export function slugify(text: unknown): string {
+  if (!text || typeof text !== "string") return "";
   return text
-    .toString()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim()
     .replace(/\s+/g, "-")
@@ -35,10 +15,10 @@ export function slugify(text: string): string {
     .replace(/-+$/, "");
 }
 
-export function isValidSlug(slug: string): boolean {
+export function isValidSlug(slug: unknown): boolean {
   if (!slug || typeof slug !== "string") return false;
-  if (slug.length < 3 || slug.length > 40) return false;
+  if (slug.length < LIMITS.slugMinLength || slug.length > LIMITS.slugMaxLength) return false;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return false;
-  if (RESERVED_SLUGS.has(slug)) return false;
+  if (RESERVED_SLUGS_SET.has(slug)) return false;
   return true;
 }
