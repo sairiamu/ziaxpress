@@ -1,0 +1,7 @@
+docs/
+pnpm-lock.yaml
+.next/
+coverage/
+node_modules/
+*.tsbuildinfo
+.vercel/

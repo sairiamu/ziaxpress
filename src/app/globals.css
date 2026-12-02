@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme {
+  --color-charcoal: var(--color-charcoal);
+  --color-white: var(--color-white);
+  --color-milk: var(--color-milk);
+  --color-orange: var(--color-orange);
+  --color-graphite: var(--color-graphite);
+  --color-stone: var(--color-stone);
+  --color-ash: var(--color-ash);
+  --color-mist: var(--color-mist);
+  --color-orange-700: var(--color-orange-700);
+  --color-orange-600: var(--color-orange-600);
+  --color-orange-100: var(--color-orange-100);
+
+  --color-bg-page: var(--color-bg-page);
+  --color-bg-surface: var(--color-bg-surface);
+  --color-bg-inverse: var(--color-bg-inverse);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-border-default: var(--color-border-default);
+  --color-border-strong: var(--color-border-strong);
+  --color-action-primary: var(--color-action-primary);
+  --color-action-primary-hover: var(--color-action-primary-hover);
+  --color-on-action-primary: var(--color-on-action-primary);
+  --color-focus-ring: var(--color-focus-ring);
+  --color-focus-ring-inverse: var(--color-focus-ring-inverse);
+  --color-link: var(--color-link);
+
+  --color-status-success-fg: var(--color-status-success-fg);
+  --color-status-success-bg: var(--color-status-success-bg);
+  --color-status-warning-fg: var(--color-status-warning-fg);
+  --color-status-warning-bg: var(--color-status-warning-bg);
+  --color-status-danger-fg: var(--color-status-danger-fg);
+  --color-status-danger-bg: var(--color-status-danger-bg);
+  --color-status-info-fg: var(--color-status-info-fg);
+  --color-status-info-bg: var(--color-status-info-bg);
+}
+
+body {
+  background-color: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
