@@ -2,17 +2,20 @@ import { APP_NAME } from "@/config/app";
 
 export default function Home() {
   return (
-    <div className="bg-bg-page flex flex-1 flex-col items-center justify-center px-4 font-sans">
-      <main className="bg-bg-surface border-border-default flex w-full max-w-xl flex-col items-center justify-center rounded-xl border px-8 py-16 text-center shadow-md">
-        <span className="mb-4 rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">
+    <div className="bg-bg-page flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <main className="border-border-default bg-bg-surface w-full max-w-lg rounded-2xl border p-8 text-center shadow-md sm:p-12">
+        <div className="mb-6 inline-flex items-center rounded-full bg-orange-100 px-3.5 py-1 text-xs font-semibold text-orange-700">
           Phase 0 Foundation
-        </span>
-        <h1 className="text-text-primary mb-3 text-4xl font-bold tracking-tight">{APP_NAME}</h1>
-        <p className="text-text-muted mb-6 text-lg">
-          Multi-vendor marketplace for Tanzania. Coming soon.
+        </div>
+        <h1 className="text-text-primary mb-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          {APP_NAME}
+        </h1>
+        <p className="text-text-muted mb-8 text-base leading-relaxed sm:text-lg">
+          Multi-vendor e-commerce marketplace for Tanzania. Coming soon.
         </p>
-        <div className="text-text-muted text-sm">
-          Secured with strict authorization, Supabase, and RLS.
+        <div className="bg-bg-page text-text-muted border-border-default rounded-lg border p-4 text-xs sm:text-sm">
+          Secured with server-side authorization, strict TypeScript, Supabase RLS, and manual
+          mobile-money verification.
         </div>
       </main>
     </div>
