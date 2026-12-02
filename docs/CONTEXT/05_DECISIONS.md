@@ -65,3 +65,8 @@ Append-only. Never silently edit an agreed decision; add a new entry that supers
 - D-031 AGREED: sellers provide payment instructions as a phone number for mobile money (e.g. M-Pesa) and an account number for card/bank payments. Manual payments therefore cover mobile money and bank/account transfers (amends scope of D-008). Resolves part of Q-007.
 - Phase 0: agent reported completion; review found gaps (constants, app shell, CI, build, evidence). Delta prompt issued. Phase 0 remains 🟨.
 - Still open: Q-020 (required buyer proof), P-106 (shadcn/ui), P-107 (new-seller safeguards).
+
+- D-030 CONFIRMED: Swahili default; URLs always locale-prefixed (/sw, /en).
+- D-031 CONFIRMED: sellers give a mobile-money phone number and a bank/card account number; buyer pays manually (no online card checkout in MVP).
+- D-032 AGREED: next-intl approved for i18n.
+- Phase 0 review: functionally complete; close-out prompt issued (branch rename to main, push, measured contrast test, evidence). Phase 0b (i18n) prompt issued. Phase 0 stays 🟨 until evidence is reviewed.
