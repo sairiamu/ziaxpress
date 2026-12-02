@@ -33,3 +33,9 @@ Default, hover, focus (visible), disabled, loading, error, empty; mobile and des
 - Payment (proposed): awaiting_payment, submitted, confirmed, rejected, expired
 - Seller application: draft, submitted, in_review, needs_info, approved, rejected, suspended
 - Product: draft, published, unpublished, removed
+
+## Token architecture
+All visual styling (colors, spacing, radius, shadows, typography, motion, z-index) lives in a single source of truth at `src/styles/tokens.css` and is wired into Tailwind via `@theme`.
+- **Primitive tokens:** Raw design values (brand colors, neutral scale, orange support, status colors, spacing scale, radius, shadows).
+- **Semantic tokens:** Purpose-driven tokens (`--color-bg-page`, `--color-text-primary`, `--color-action-primary`, `--color-border-default`, etc.) used by components. Components **never** reference primitives directly.
+- **Enforcement:** `scripts/check-tokens.mjs` (run via `pnpm check:tokens`) scans `src/` to prevent hardcoded hex colors, rgb/hsl/oklch functions, or arbitrary color/size values.

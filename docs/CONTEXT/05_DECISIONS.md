@@ -58,3 +58,10 @@ Append-only. Never silently edit an agreed decision; add a new entry that supers
 - Proposed: P-106 shadcn/ui, P-107 new-seller safeguards, P-108 location reference data.
 - Specs changed: 02 (rewritten, no documents), 03, 05 (delivery options), 07 (payment info clarification), data model, architecture region.
 - Open: Q-019..Q-022 added; see open questions file.
+
+### 2026-12-03 — Session 4
+- D-029 AGREED: repository is https://github.com/sairiamu/ziaxpress.git (resolves Q-022).
+- D-030 AGREED (interpretation to confirm): default locale is Swahili; URLs are always locale-prefixed `/sw/...` and `/en/...` (resolves Q-021).
+- D-031 AGREED: sellers provide payment instructions as a phone number for mobile money (e.g. M-Pesa) and an account number for card/bank payments. Manual payments therefore cover mobile money and bank/account transfers (amends scope of D-008). Resolves part of Q-007.
+- Phase 0: agent reported completion; review found gaps (constants, app shell, CI, build, evidence). Delta prompt issued. Phase 0 remains 🟨.
+- Still open: Q-020 (required buyer proof), P-106 (shadcn/ui), P-107 (new-seller safeguards).
