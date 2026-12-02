@@ -7,7 +7,7 @@
 
   /* Primitive Tokens - Neutral Scale */
   --color-graphite: #404040;
-  --color-stone: #525252;
+  --color-stone: #525252; /* Updated from #6E6E6E to guarantee >= 4.5:1 WCAG contrast on milk background (#F5F2EC) */
   --color-ash: #a3a3a3;
   --color-mist: #ddd9d0;
 
