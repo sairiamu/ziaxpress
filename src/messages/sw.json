@@ -6,5 +6,11 @@
   "meta": {
     "title": "ZiaXpress - Soko la Wauzaji Wengi Tanzania",
     "description": "Gundua bidhaa kutoka kwa wauzaji huru nchini Tanzania."
+  },
+  "theme": {
+    "label": "Mandhari",
+    "light": "Mwanga",
+    "dark": "Giza",
+    "system": "Mfumo"
   }
 }

@@ -76,3 +76,18 @@ Append-only. Never silently edit an agreed decision; add a new entry that supers
 - D-034 AGREED: shadcn/ui is the UI base (resolves P-106). Source lives in src/components/ui and is ours to edit; third-party primitives are imported only there.
 - D-035 AGREED: new-seller trust safeguards (resolves P-107): admin phone check, report-seller button, fast suspend, new-seller order cap. Exact cap numbers remain OPEN (Q-023).
 - Phase 0 and 0b: implemented; evidence incomplete; housekeeping prompt issued. Status 🟨 until evidence is reviewed.
+
+### 2026-12-03 — Session 5 (designs)
+- D-036 AGREED: palette taken from the uploaded designs: orange #F7931E; neutrals #333333/#4D4D4D/#666666/#999999/#CCCCCC/#E6E6E6; steel-blue #BDCCD4 and #D7DFE3; focus blue. Warm "milk" retired. Orange fills always carry charcoal text.
+- D-037 AGREED: light and dark themes via semantic tokens; light is the default; theme choice stored per device.
+- D-038 AGREED: "slightly skeuomorphic" elevation = light border + soft shadow (raised), inner shadow (inset), pressed state; cheap box-shadow only.
+- D-039 AGREED: Inter, self-hosted via next/font, system fallback.
+- D-040 AGREED: product page shows contact channels WhatsApp, Call, SMS (circle buttons, shown only if the seller set the number) and an "Order now" primary button. Payment box shows accepted payment TYPES only, never numbers; Delivery box shows coverage/fee summary.
+- D-041 AGREED: Image 2 is the marketplace landing page; search covers shops and products (results with Products and Shops tabs). Bottom block = footer.
+- D-042 AGREED: seller nav = Dashboard, Products, Orders, Shipping, Payments (payment instructions + verification queue), Settings. "Customers" deferred.
+- D-043 AGREED: order lists show two badges (fulfilment + payment). Tabs: All, Needs verification, Awaiting payment, In progress, Delivered, Cancelled/Expired; "Needs attention" for rejected/exception cases.
+- D-044 AGREED: product tabs start as All, Drafts, Empty (out of stock), Expired. "Dead" (long unsold) comes later.
+- D-045 AGREED: listings expire. Public visibility = published AND (expires_at is null OR expires_at is in the future), derived at query time (P-109); a seller can renew.
+- Q-024 OPEN: default listing duration and renewal rules (proposal: 90 days, one-click renew, reminder email 7 days before).
+- Q-025 PROPOSED: store contact fields call_phone and whatsapp_phone (both optional; SMS uses call_phone).
+- Staging: Phase 1b = tokens v2 + core components + dev showcase; Phase 1c = shells and ProductCard.

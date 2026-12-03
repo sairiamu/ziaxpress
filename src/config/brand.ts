@@ -1,6 +1,6 @@
 export const BRAND_COLORS = {
   charcoal: "#242424",
   white: "#FFFFFF",
-  milk: "#F5F2EC",
-  orange: "#F47721",
+  orange: "#F7931E",
+  steel: "#BDCCD4",
 } as const;

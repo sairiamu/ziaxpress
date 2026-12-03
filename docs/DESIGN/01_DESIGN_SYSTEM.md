@@ -1,23 +1,48 @@
-# Design System (Phase 1a)
+# Design System & Token Architecture (Phase 1b)
 
-> shadcn/ui foundation bridged to ZiaeXpress design tokens. Uploaded designs override anything here; when they do, update this file. WCAG AA contrast enforced (>= 4.5:1).
+> Design-derived palette, light/dark themes, core components, and accessibility contrast standards for ZiaXpress. WCAG AA contrast enforced (>= 4.5:1 for text/UI, >= 3.0:1 for borders/focus rings).
 
 ## Principles
-Professional, trustworthy, clean, mobile-first (most Tanzanian traffic is on phones), consistent across customer, seller, and admin. Structure comes from spacing, typography, borders, and neutral surfaces, not colour. Orange is an accent.
+Professional, trustworthy, clean, mobile-first (optimized for Tanzanian mobile users), consistent across customer, seller, and admin surfaces. Structure is conveyed through spacing, typography, borders, and neutral surfaces rather than heavy colour. Orange is an accent. Skuemorphic touches (subtle soft shadows and raised/inset elevations) enhance tactile feedback while keeping low-end mobile devices smooth.
 
-## Colour tokens & Token Architecture
-All visual styling lives in `src/styles/tokens.css` and `src/styles/shadcn-bridge.css` and is wired into Tailwind via `@theme`.
-- **Primitive tokens:** Raw design values (brand colors, neutral scale, orange support, status colors, spacing scale, radius, shadows).
-- **Semantic tokens:** Purpose-driven tokens (`--color-bg-page`, `--color-text-primary`, `--color-action-primary`, `--color-border-default`, etc.) used by components. Components **never** reference primitives directly.
-- **Enforcement:** `scripts/check-tokens.mjs` (run via `pnpm check:tokens`) scans `src/` to prevent hardcoded hex colors or arbitrary values.
+## Colour Tokens & Theme Model
+All visual styling lives in `src/styles/tokens.css` and `src/styles/shadcn-bridge.css` and is wired into Tailwind v4 via `@theme`.
+- **Light theme (`:root`):** Default theme with `#E6E6E6` page background and `#FFFFFF` panels.
+- **Dark theme (`[data-theme="dark"]`):** Deep charcoal and gray surfaces (`#4D4D4D` page, `#333333` panels).
+- **Theme mechanism:** Stored in `localStorage` (`zx-theme`), applied via a blocking inline script in `<head>` before first paint to prevent flash of unstyled content, supporting `light`, `dark`, and `system`.
 
-## UI Foundation & shadcn/ui Bridge
-shadcn/ui (Radix primitives + Tailwind v4) serves as the interactive component base, installed in `src/components/ui/` and ours to edit.
-- **Token Bridge (`src/styles/shadcn-bridge.css`):** Maps shadcn CSS variables (`--background`, `--foreground`, `--primary`, `--ring`, etc.) to semantic tokens using `var(--...)` references only.
-- **Light Theme Only:** Dark mode variables are omitted for Phase 1a.
-- **Import Boundaries:** Radix primitives and `lucide-react` icons are restricted via ESLint `no-restricted-imports` to `src/components/ui/**` and `src/components/icons/**`.
+## Semantic Token Table (Light | Dark)
 
-## Components (Phase 1a)
-- **Button:** Variants (`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`), sizes (`sm`, `md`, `lg`, `icon`), loading state with spinner and `aria-busy`, `asChild` support, visible focus ring, and minimum touch target (`--size-touch-min` = 44px).
-- **Input:** Default, hover, focus, disabled, error (`aria-invalid`), description and error `aria-describedby` support.
-- **Label:** Standard association with inputs via `@radix-ui/react-label`.
+| Semantic Token | Light Value | Dark Value | Purpose |
+|----------------|-------------|------------|---------|
+| `--color-bg-page` | `#E6E6E6` | `#4D4D4D` | Page background |
+| `--color-bg-panel` | `#FFFFFF` | `#333333` | Large containers, dashboard panels |
+| `--color-bg-raised` | `#FFFFFF` | `#666666` | Stat cards, table containers |
+| `--color-bg-steel` | `#BDCCD4` | `#BDCCD4` | Storefront cards, sidebar frame |
+| `--color-bg-steel-soft` | `#D7DFE3` | `#D7DFE3` | Secondary steel surface |
+| `--color-bg-input` | `#FFFFFF` | `#4D4D4D` | Form inputs |
+| `--color-text-primary` | `#242424` | `#F2F5F7` | Primary headings and body text |
+| `--color-text-muted` | `#666666` | `#CCCCCC` | Secondary helper text (skipped on steel) |
+| `--color-text-on-steel` | `#333333` | `#333333` | Text on steel surfaces (guarantees >= 4.5:1) |
+| `--color-border-strong` | `#767676` | `#A3A3A3` | Form controls and interactive borders (>= 3:1 contrast) |
+| `--color-action-primary` | `#F7931E` | `#F7931E` | Brand orange buttons/actions |
+| `--color-link` | `#8F4A00` | `#FFB04D` | Interactive links |
+| `--color-focus-ring` | `#1D4ED8` | `#8FAEFF` | Keyboard focus ring |
+
+## Elevation & Shadow Recipes (Low-End Mobile Optimized)
+- **Raised:** `1px solid var(--color-border-raised) + 0 1px 2px and 0 6px 14px soft shadows`
+- **Raised Hover:** Slightly larger shadow spread (`0 2px 4px` and `0 8px 18px`)
+- **Inset:** `inset 0 1px 3px` with `border-strong`
+- **Pressed:** `inset 0 2px 4px`
+
+## Component Inventory & Wireframe Mapping
+- **Button:** Primary (orange with charcoal text), secondary (steel), outline, ghost, destructive, link. Supports rounded or pill shapes, loading states, and minimum 44px touch targets.
+- **Input & Label:** Raised-inset look (`elevation-inset`, `border-strong`), aria-describedby wiring, error states.
+- **Chip:** Filter chips (filled or outline), support for selection, removable state, and icons.
+- **Badge:** Status badges mapped exhaustively from domain status constants (`ORDER_STATUS`, `PAYMENT_STATUS`, etc.) to token-based success, warning, danger, info, and neutral variants.
+- **Card:** Panel, raised, and storefront steel variants with interactive hover/focus states.
+- **Tabs:** Text tabs with orange active underline, optional count badge, and horizontal scroll-snap on narrow viewports.
+- **Skeleton & Separator:** Token-styled loading placeholders and dividers.
+
+## Dev Showcase Page
+Located at `/sw/dev/ui` and `/en/dev/ui`. Automatically returns `404` in production environments and excluded from search indexing (`robots: noindex`). Exempt from i18n strict rules.

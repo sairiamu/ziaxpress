@@ -1,22 +1,24 @@
 @layer base {
-  :root {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
     --background: var(--color-bg-page);
     --foreground: var(--color-text-primary);
-    --card: var(--color-bg-surface);
+    --card: var(--color-bg-panel);
     --card-foreground: var(--color-text-primary);
-    --popover: var(--color-bg-surface);
+    --popover: var(--color-bg-panel);
     --popover-foreground: var(--color-text-primary);
     --primary: var(--color-action-primary);
     --primary-foreground: var(--color-on-action-primary);
-    --secondary: var(--color-bg-page);
-    --secondary-foreground: var(--color-text-primary);
-    --muted: var(--color-bg-page);
+    --secondary: var(--color-bg-steel-soft);
+    --secondary-foreground: var(--color-text-on-steel);
+    --muted: var(--color-bg-raised);
     --muted-foreground: var(--color-text-muted);
-    --accent: var(--color-action-primary-subtle);
+    --accent: var(--color-orange-100);
     --accent-foreground: var(--color-text-primary);
     --destructive: var(--color-status-danger-fg);
     --destructive-foreground: var(--color-text-inverse);
-    --border: var(--color-border-default);
+    --border: var(--color-border-subtle);
     --input: var(--color-border-strong);
     --ring: var(--color-focus-ring);
     --radius: var(--radius-md);

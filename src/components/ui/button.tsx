@@ -5,28 +5,34 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-orange-600 shadow-sm",
+        primary:
+          "bg-action-primary text-on-action-primary elevation-raised hover:bg-action-primary-hover active:elevation-pressed",
         secondary:
-          "bg-secondary text-secondary-foreground border border-border hover:bg-muted shadow-sm",
-        outline: "border border-border bg-card hover:bg-muted hover:text-foreground",
+          "bg-bg-steel-soft text-text-on-steel border border-border hover:bg-bg-steel shadow-sm",
+        outline: "border border-border bg-card hover:bg-muted hover:text-foreground shadow-sm",
         ghost: "hover:bg-muted hover:text-foreground",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-link underline-offset-4 hover:underline",
       },
       size: {
         sm: "h-8 px-3 text-xs rounded-sm",
-        md: "h-10 px-4 py-2 min-h-[var(--size-touch-min)]", // token-check-ignore: uses design token variable
-        lg: "h-12 px-8 text-base min-h-[var(--size-touch-min)]", // token-check-ignore: uses design token variable
-        icon: "h-10 w-10",
+        md: "h-10 px-4 py-2 min-h-[var(--size-touch-min)]", // token-check-ignore
+        lg: "h-12 px-8 text-base min-h-[var(--size-touch-min)]", // token-check-ignore
+        icon: "h-10 w-10 min-h-[var(--size-touch-min)] min-w-[var(--size-touch-min)]", // token-check-ignore
+      },
+      shape: {
+        rounded: "rounded-md",
+        pill: "rounded-full",
       },
     },
     defaultVariants: {
       variant: "primary",
       size: "md",
+      shape: "rounded",
     },
   }
 );
@@ -39,13 +45,23 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant, size, asChild = false, loading = false, disabled, children, ...props },
+    {
+      className,
+      variant,
+      size,
+      shape,
+      asChild = false,
+      loading = false,
+      disabled,
+      children,
+      ...props
+    },
     ref
   ) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size, shape, className }))}
         ref={ref}
         disabled={disabled || loading}
         aria-busy={loading}

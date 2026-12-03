@@ -3,32 +3,29 @@
 @import "../styles/shadcn-bridge.css";
 
 @theme {
-  --color-charcoal: var(--color-charcoal);
+  --color-charcoal: var(--color-gray-800);
   --color-white: var(--color-white);
-  --color-milk: var(--color-milk);
-  --color-orange: var(--color-orange);
-  --color-graphite: var(--color-graphite);
-  --color-stone: var(--color-stone);
-  --color-ash: var(--color-ash);
-  --color-mist: var(--color-mist);
-  --color-orange-700: var(--color-orange-700);
-  --color-orange-600: var(--color-orange-600);
-  --color-orange-100: var(--color-orange-100);
+  --color-orange: var(--color-orange-500);
+  --color-steel: var(--color-steel-300);
 
   --color-bg-page: var(--color-bg-page);
-  --color-bg-surface: var(--color-bg-surface);
-  --color-bg-inverse: var(--color-bg-inverse);
+  --color-bg-panel: var(--color-bg-panel);
+  --color-bg-raised: var(--color-bg-raised);
+  --color-bg-steel: var(--color-bg-steel);
+  --color-bg-steel-soft: var(--color-bg-steel-soft);
+  --color-bg-input: var(--color-bg-input);
   --color-text-primary: var(--color-text-primary);
   --color-text-muted: var(--color-text-muted);
+  --color-text-on-steel: var(--color-text-on-steel);
   --color-text-inverse: var(--color-text-inverse);
-  --color-border-default: var(--color-border-default);
+  --color-border-subtle: var(--color-border-subtle);
   --color-border-strong: var(--color-border-strong);
+  --color-border-raised: var(--color-border-raised);
   --color-action-primary: var(--color-action-primary);
   --color-action-primary-hover: var(--color-action-primary-hover);
-  --color-action-primary-subtle: var(--color-action-primary-subtle);
+  --color-action-primary-pressed: var(--color-action-primary-pressed);
   --color-on-action-primary: var(--color-on-action-primary);
   --color-focus-ring: var(--color-focus-ring);
-  --color-focus-ring-inverse: var(--color-focus-ring-inverse);
   --color-link: var(--color-link);
 
   --color-status-success-fg: var(--color-status-success-fg);
@@ -62,6 +59,22 @@
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
   --radius-full: var(--radius-full);
+}
+
+@utility elevation-raised {
+  box-shadow: var(--elevation-raised-box-shadow);
+  border: 1px solid var(--color-border-raised);
+}
+@utility elevation-raised-hover {
+  box-shadow: var(--elevation-raised-hover-box-shadow);
+  border: 1px solid var(--color-border-raised);
+}
+@utility elevation-inset {
+  box-shadow: var(--elevation-inset);
+  border-color: var(--color-border-strong);
+}
+@utility elevation-pressed {
+  box-shadow: var(--elevation-pressed);
 }
 
 body {

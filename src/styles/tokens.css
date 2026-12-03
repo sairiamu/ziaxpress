@@ -2,21 +2,32 @@
   /* Primitive Tokens - Brand */
   --color-charcoal: #242424;
   --color-white: #ffffff;
-  --color-milk: #f5f2ec;
-  --color-orange: #f47721;
+  --color-orange: #f7931e;
+  --color-steel: #bdccd4;
 
   /* Primitive Tokens - Neutral Scale */
-  --color-graphite: #404040;
-  --color-stone: #525252; /* Updated from #6E6E6E to guarantee >= 4.5:1 WCAG contrast on milk background (#F5F2EC) */
-  --color-ash: #a3a3a3;
-  --color-mist: #ddd9d0;
+  --color-gray-800: #333333;
+  --color-gray-700: #4d4d4d;
+  --color-gray-600: #666666;
+  --color-gray-500: #767676;
+  --color-gray-400: #999999;
+  --color-gray-350: #a3a3a3;
+  --color-gray-300: #b3b3b3;
+  --color-gray-200: #cccccc;
+  --color-gray-100: #e6e6e6;
+  --color-snow: #f2f5f7;
+
+  /* Primitive Tokens - Steel Support */
+  --color-steel-300: #bdccd4;
+  --color-steel-100: #d7dfe3;
 
   /* Primitive Tokens - Orange Support */
-  --color-orange-700: #b84e00;
-  --color-orange-600: #d9620f;
-  --color-orange-100: #fde9da;
+  --color-orange-500: #f7931e;
+  --color-orange-600: #df831b;
+  --color-orange-700: #d67c18;
+  --color-orange-100: #fdf3e6;
 
-  /* Primitive Tokens - Status */
+  /* Primitive Tokens - Status Light */
   --color-success-fg: #1a6b3f;
   --color-success-bg: #e6f4ec;
   --color-warning-fg: #8a5300;
@@ -25,6 +36,16 @@
   --color-danger-bg: #fce8e6;
   --color-info-fg: #174f8c;
   --color-info-bg: #e5effa;
+
+  /* Primitive Tokens - Status Dark */
+  --color-dark-success-fg: #4ade80;
+  --color-dark-success-bg: #12351e;
+  --color-dark-warning-fg: #ffb04d;
+  --color-dark-warning-bg: #3d2800;
+  --color-dark-danger-fg: #ff8080;
+  --color-dark-danger-bg: #4d1a1a;
+  --color-dark-info-fg: #58a6ff;
+  --color-dark-info-bg: #11253e;
 
   /* Spacing Scale (4px base) */
   --space-1: 0.25rem;
@@ -38,20 +59,15 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Radius */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  /* Radius (sm 8px, md 12px, lg 16px, xl 20px, full) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
   --radius-full: 9999px;
 
   /* Touch Target */
   --size-touch-min: 2.75rem; /* 44px */
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(36, 36, 36, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(36, 36, 36, 0.1), 0 2px 4px -1px rgba(36, 36, 36, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(36, 36, 36, 0.1), 0 4px 6px -2px rgba(36, 36, 36, 0.05);
 
   /* Z-Index */
   --z-base: 0;
@@ -69,8 +85,8 @@
 
   /* Typography */
   --font-sans:
-    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
-    sans-serif;
+    var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -83,22 +99,27 @@
   --weight-semibold: 600;
   --weight-bold: 700;
 
-  /* Semantic Tokens */
-  --color-bg-page: var(--color-milk);
-  --color-bg-surface: var(--color-white);
-  --color-bg-inverse: var(--color-charcoal);
-  --color-text-primary: var(--color-charcoal);
-  --color-text-muted: var(--color-stone);
-  --color-text-inverse: var(--color-white);
-  --color-border-default: var(--color-mist);
-  --color-border-strong: var(--color-ash);
-  --color-action-primary: var(--color-orange);
-  --color-action-primary-hover: var(--color-orange-600);
-  --color-action-primary-subtle: var(--color-orange-100);
-  --color-on-action-primary: var(--color-charcoal);
-  --color-focus-ring: var(--color-charcoal);
-  --color-focus-ring-inverse: var(--color-white);
-  --color-link: var(--color-orange-700);
+  /* Semantic Tokens - Light Theme (default) */
+  color-scheme: light;
+  --color-bg-page: #e6e6e6;
+  --color-bg-panel: #ffffff;
+  --color-bg-raised: #ffffff;
+  --color-bg-steel: #bdccd4;
+  --color-bg-steel-soft: #d7dfe3;
+  --color-bg-input: #ffffff;
+  --color-text-primary: #242424;
+  --color-text-muted: #333333;
+  --color-text-on-steel: #333333;
+  --color-text-inverse: #242424;
+  --color-on-action-primary: #242424;
+  --color-border-subtle: #cccccc;
+  --color-border-strong: #767676;
+  --color-border-raised: #ffffff;
+  --color-action-primary: #f7931e;
+  --color-action-primary-hover: #df831b;
+  --color-action-primary-pressed: #d67c18;
+  --color-link: #8f4a00;
+  --color-focus-ring: #1d4ed8;
 
   --color-status-success-fg: var(--color-success-fg);
   --color-status-success-bg: var(--color-success-bg);
@@ -108,4 +129,50 @@
   --color-status-danger-bg: var(--color-danger-bg);
   --color-status-info-fg: var(--color-info-fg);
   --color-status-info-bg: var(--color-info-bg);
+  --color-bg-scrim: rgba(0, 0, 0, 0.5);
+
+  --elevation-raised-box-shadow:
+    0 1px 2px rgba(36, 36, 36, 0.15), 0 6px 14px rgba(36, 36, 36, 0.15);
+  --elevation-raised-hover-box-shadow:
+    0 2px 4px rgba(36, 36, 36, 0.2), 0 8px 18px rgba(36, 36, 36, 0.2);
+  --elevation-inset: inset 0 1px 3px rgba(36, 36, 36, 0.25);
+  --elevation-pressed: inset 0 2px 4px rgba(36, 36, 36, 0.3);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg-page: #4d4d4d;
+  --color-bg-panel: #333333;
+  --color-bg-raised: #666666;
+  --color-bg-steel: #bdccd4;
+  --color-bg-steel-soft: #d7dfe3;
+  --color-bg-input: #4d4d4d;
+  --color-text-primary: #f2f5f7;
+  --color-text-muted: #f2f5f7;
+  --color-text-on-steel: #333333;
+  --color-text-inverse: #242424;
+  --color-on-action-primary: #242424;
+  --color-border-subtle: #666666;
+  --color-border-strong: #a3a3a3;
+  --color-border-raised: rgba(255, 255, 255, 0.35);
+  --color-action-primary: #f7931e;
+  --color-action-primary-hover: #df831b;
+  --color-action-primary-pressed: #d67c18;
+  --color-link: #ffb04d;
+  --color-focus-ring: #8faeff;
+
+  --color-status-success-fg: var(--color-dark-success-fg);
+  --color-status-success-bg: var(--color-dark-success-bg);
+  --color-status-warning-fg: var(--color-dark-warning-fg);
+  --color-status-warning-bg: var(--color-dark-warning-bg);
+  --color-status-danger-fg: var(--color-dark-danger-fg);
+  --color-status-danger-bg: var(--color-dark-danger-bg);
+  --color-status-info-fg: var(--color-dark-info-fg);
+  --color-status-info-bg: var(--color-dark-info-bg);
+  --color-bg-scrim: rgba(0, 0, 0, 0.7);
+
+  --elevation-raised-box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 14px rgba(0, 0, 0, 0.4);
+  --elevation-raised-hover-box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.5);
+  --elevation-inset: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+  --elevation-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.5);
 }

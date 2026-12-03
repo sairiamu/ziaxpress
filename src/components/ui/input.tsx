@@ -3,22 +3,46 @@ import { cn } from "@/lib/utils";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: boolean;
+  leadingSlot?: React.ReactNode;
+  trailingSlot?: React.ReactNode;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, error, "aria-invalid": ariaInvalid, ...props }, ref) => {
+  (
+    {
+      className,
+      type,
+      error,
+      "aria-invalid": ariaInvalid,
+      "aria-describedby": ariaDescribedBy,
+      leadingSlot,
+      trailingSlot,
+      ...props
+    },
+    ref
+  ) => {
+    const hasError = Boolean(error || ariaInvalid);
     return (
-      <input
-        type={type}
+      <div
         className={cn(
-          "border-input bg-card text-foreground placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
-          error || ariaInvalid ? "border-destructive focus-visible:ring-destructive" : "",
+          "bg-bg-input text-foreground border-strong focus-within:ring-ring elevation-inset flex h-10 w-full items-center rounded-md border px-3 py-2 text-sm transition-colors focus-within:ring-2 focus-within:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          hasError && "border-destructive focus-within:ring-destructive",
           className
         )}
-        aria-invalid={error ? true : ariaInvalid}
-        ref={ref}
-        {...props}
-      />
+      >
+        {leadingSlot && <span className="text-muted-foreground mr-2 shrink-0">{leadingSlot}</span>}
+        <input
+          type={type}
+          className="placeholder:text-muted-foreground w-full bg-transparent file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none disabled:cursor-not-allowed"
+          aria-invalid={hasError ? true : undefined}
+          aria-describedby={ariaDescribedBy}
+          ref={ref}
+          {...props}
+        />
+        {trailingSlot && (
+          <span className="text-muted-foreground ml-2 shrink-0">{trailingSlot}</span>
+        )}
+      </div>
     );
   }
 );
