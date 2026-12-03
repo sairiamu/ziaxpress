@@ -45,7 +45,20 @@
     "addToCart": "Weka kwenye kikapu",
     "chooseOptions": "Chagua chaguo",
     "soldOut": "Imeisha",
-    "priceFrom": "Kuanzia"
+    "priceFrom": "Kuanzia",
+    "orderNow": "Agiza sasa",
+    "quantity": "Idadi",
+    "increase": "Ongeza idadi",
+    "decrease": "Punguza idadi",
+    "inStock": "Zipo {count}",
+    "selectOptions": "Chagua chaguo kwanza",
+    "description": "Maelezo",
+    "share": "Shiriki",
+    "linkCopied": "Kiungo kimenakiliwa",
+    "soldBy": "Inauzwa na {store}",
+    "images": "Picha za bidhaa",
+    "showImage": "Onyesha picha {n}",
+    "unavailable": "Haipatikani"
   },
   "sellerNav": {
     "dashboard": "Dashibodi",
@@ -65,5 +78,60 @@
     "previous": "Iliyotangulia",
     "next": "Inayofuata",
     "page": "Ukurasa {current} kati ya {total}"
+  },
+  "search": {
+    "resultsFor": "Matokeo ya “{q}”",
+    "resultCount": "{count, plural, one {Matokeo #} other {Matokeo #}}",
+    "tabProducts": "Bidhaa",
+    "tabShops": "Maduka",
+    "sort": "Panga kwa",
+    "sortNewest": "Mpya zaidi",
+    "sortPriceAsc": "Bei: ndogo hadi kubwa",
+    "sortPriceDesc": "Bei: kubwa hadi ndogo",
+    "clearAll": "Futa zote",
+    "noResultsTitle": "Hakuna matokeo",
+    "noResultsHint": "Jaribu maneno mengine au ondoa vichujio."
+  },
+  "filters": {
+    "title": "Vichujio",
+    "place": "Mahali",
+    "price": "Bei",
+    "category": "Aina",
+    "brand": "Chapa",
+    "min": "Chini (TSh)",
+    "max": "Juu (TSh)",
+    "apply": "Tumia",
+    "reset": "Weka upya",
+    "allPlaces": "Mahali popote",
+    "allCategories": "Aina zote",
+    "allBrands": "Chapa zote",
+    "remove": "Ondoa kichujio {name}"
+  },
+  "paymentBox": {
+    "title": "Malipo",
+    "mobileMoney": "Pesa kwa simu",
+    "bankTransfer": "Uhamisho wa benki",
+    "note": "Unamlipa muuzaji moja kwa moja. Maelezo ya malipo yataonekana baada ya kuweka oda."
+  },
+  "deliveryBox": {
+    "title": "Usafirishaji",
+    "from": "Kuanzia {price}",
+    "pickup": "Kuchukua dukani kunapatikana",
+    "areas": "Maeneo: {areas}",
+    "none": "Muulize muuzaji kuhusu usafirishaji"
+  },
+  "contact": {
+    "label": "Wasiliana na muuzaji",
+    "whatsapp": "Ongea kwenye WhatsApp",
+    "call": "Piga simu kwa muuzaji",
+    "sms": "Tuma SMS",
+    "message": "Habari, nimevutiwa na {title}: {url}"
+  },
+  "store": {
+    "searchPlaceholder": "Tafuta katika duka hili",
+    "productCount": "{count, plural, one {Bidhaa #} other {Bidhaa #}}"
+  },
+  "carousel": {
+    "label": "Bidhaa zilizochaguliwa"
   }
 }

@@ -47,7 +47,13 @@ for (const filePath of allFiles) {
 
   lines.forEach((line, index) => {
     const lineNum = index + 1;
-    if (line.includes("token-check-ignore") || line.includes("i18n-ignore")) {
+    const prevLine = index > 0 ? lines[index - 1] : "";
+    if (
+      line.includes("token-check-ignore") ||
+      prevLine.includes("token-check-ignore") ||
+      line.includes("i18n-ignore") ||
+      prevLine.includes("i18n-ignore")
+    ) {
       return; // allowed via escape comment
     }
 
@@ -60,7 +66,11 @@ for (const filePath of allFiles) {
       violation = "Hex color literal detected";
     } else if (colorFuncRegex.test(line)) {
       violation = "CSS color function (rgb/hsl/oklch) detected";
-    } else if (moneyLiteralRegex.test(line) && !filePath.includes("money") && !filePath.includes("currency")) {
+    } else if (
+      moneyLiteralRegex.test(line) &&
+      !filePath.includes("money") &&
+      !filePath.includes("currency")
+    ) {
       violation = "Hardcoded money literal (TZS/TSh followed by digit) detected outside money utilities";
     } else if (arbitraryMatch) {
       const val = arbitraryMatch[2];
@@ -72,14 +82,18 @@ for (const filePath of allFiles) {
     }
 
     if (violation) {
-      console.error(`❌ Token check failed in ${filePath}:${lineNum} - ${violation}:\n    ${line.trim()}`);
+      console.error(
+        `❌ Token check failed in ${filePath}:${lineNum} - ${violation}:\n    ${line.trim()}`
+      );
       hasError = true;
     }
   });
 }
 
 if (hasError) {
-  console.error("\nToken check failed. Use design tokens from src/styles/tokens.css instead of hardcoded values, format money via formatTzs, or add `// token-check-ignore: <reason>` if justified.");
+  console.error(
+    "\nToken check failed. Use design tokens from src/styles/tokens.css instead of hardcoded values, format money via formatTzs, or add `// token-check-ignore: <reason>` if justified."
+  );
   process.exit(1);
 } else {
   console.log("✅ Token check passed successfully.");

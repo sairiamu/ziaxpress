@@ -45,7 +45,20 @@
     "addToCart": "Add to cart",
     "chooseOptions": "Choose options",
     "soldOut": "Sold out",
-    "priceFrom": "From"
+    "priceFrom": "From",
+    "orderNow": "Order now",
+    "quantity": "Quantity",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "inStock": "{count} in stock",
+    "selectOptions": "Select options first",
+    "description": "Description",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "soldBy": "Sold by {store}",
+    "images": "Product images",
+    "showImage": "Show image {n}",
+    "unavailable": "Unavailable"
   },
   "sellerNav": {
     "dashboard": "Dashboard",
@@ -65,5 +78,60 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {current} of {total}"
+  },
+  "search": {
+    "resultsFor": "Results for “{q}”",
+    "resultCount": "{count, plural, one {# result} other {# results}}",
+    "tabProducts": "Products",
+    "tabShops": "Shops",
+    "sort": "Sort by",
+    "sortNewest": "Newest",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "clearAll": "Clear all",
+    "noResultsTitle": "No results found",
+    "noResultsHint": "Try different words or remove some filters."
+  },
+  "filters": {
+    "title": "Filters",
+    "place": "Place",
+    "price": "Price",
+    "category": "Category",
+    "brand": "Brand",
+    "min": "Min (TSh)",
+    "max": "Max (TSh)",
+    "apply": "Apply",
+    "reset": "Reset",
+    "allPlaces": "All places",
+    "allCategories": "All categories",
+    "allBrands": "All brands",
+    "remove": "Remove filter {name}"
+  },
+  "paymentBox": {
+    "title": "Payment",
+    "mobileMoney": "Mobile money",
+    "bankTransfer": "Bank transfer",
+    "note": "You pay the seller directly. Payment details appear after you place your order."
+  },
+  "deliveryBox": {
+    "title": "Delivery",
+    "from": "From {price}",
+    "pickup": "Pickup available",
+    "areas": "Areas: {areas}",
+    "none": "Ask the seller about delivery"
+  },
+  "contact": {
+    "label": "Contact seller",
+    "whatsapp": "Chat on WhatsApp",
+    "call": "Call seller",
+    "sms": "Send SMS",
+    "message": "Hello, I am interested in {title}: {url}"
+  },
+  "store": {
+    "searchPlaceholder": "Search in this shop",
+    "productCount": "{count, plural, one {# product} other {# products}}"
+  },
+  "carousel": {
+    "label": "Featured products"
   }
 }
