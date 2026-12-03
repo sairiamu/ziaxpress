@@ -12,5 +12,54 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "header": {
+    "searchPlaceholder": "Search shops or products",
+    "searchLabel": "Search",
+    "cart": "Cart",
+    "login": "Log in",
+    "register": "Register",
+    "sell": "Sell",
+    "menu": "Menu",
+    "account": "Account",
+    "skipToContent": "Skip to content"
+  },
+  "language": {
+    "label": "Language",
+    "sw": "Kiswahili",
+    "en": "English"
+  },
+  "footer": {
+    "about": "About",
+    "help": "Help",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "sellOnZia": "Sell on ZiaXpress",
+    "rights": "All rights reserved"
+  },
+  "product": {
+    "addToCart": "Add to cart",
+    "chooseOptions": "Choose options",
+    "soldOut": "Sold out",
+    "priceFrom": "From"
+  },
+  "sellerNav": {
+    "dashboard": "Dashboard",
+    "products": "Products",
+    "orders": "Orders",
+    "shipping": "Shipping",
+    "payments": "Payments",
+    "settings": "Account & settings",
+    "more": "Zaidi",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "label": "Seller navigation"
+  },
+  "table": {
+    "empty": "Nothing here yet",
+    "loading": "Loading",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {current} of {total}"
   }
 }

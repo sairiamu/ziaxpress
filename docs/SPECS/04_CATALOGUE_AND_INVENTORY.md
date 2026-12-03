@@ -14,6 +14,7 @@
 - R-10 [PROPOSED] Edits to a product never alter existing orders (order items are snapshots).
 - R-11 [PROPOSED] Search: Postgres full-text on title/description/category in English and Swahili config as available; filters by category, price range, store.
 - R-12 [OPEN] Moderation/takedown rules and prohibited items list (Q-006).
+- R-13 [AGREED, D-046] Listing expiry: `expires_at` per published product; default duration 90 days; public visibility = `status = published` AND (`expires_at` is null OR `expires_at > now()`), derived at query time, no job required for visibility; seller can renew (`expires_at = now + 90 days`); expired products are excluded from public pages, search, sitemap, and cart; existing orders are unaffected; reminder 7 days before expiry; the product list tab "Expired" shows them; "Dead" (long unsold) is deferred.
 
 ## Concurrency
 Stock reservation must be atomic (single SQL function with row lock or conditional update). Two simultaneous buyers of the last unit: exactly one succeeds.

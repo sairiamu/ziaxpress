@@ -91,3 +91,9 @@ Append-only. Never silently edit an agreed decision; add a new entry that supers
 - Q-024 OPEN: default listing duration and renewal rules (proposal: 90 days, one-click renew, reminder email 7 days before).
 - Q-025 PROPOSED: store contact fields call_phone and whatsapp_phone (both optional; SMS uses call_phone).
 - Staging: Phase 1b = tokens v2 + core components + dev showcase; Phase 1c = shells and ProductCard.
+
+- D-046 AGREED: listings last 90 days; reminder email 7 days before expiry (via the outbox, Phase 8) linking to an authenticated Renew page with a single Renew button (no state change on GET). Renewal sets expires_at = now + 90 days. Resolves Q-024.
+- D-047 AGREED: no black or near-black borders, outlines, or dividers anywhere. Borders use border tokens only. Default Tailwind palette disabled so default colour utilities cannot be used.
+- D-048 AGREED: UI-first staging with fixtures. 1c = shells + composite components; 1d = storefront screens; 1e = seller dashboard screens. Fixtures live only under src/dev and dev routes; real data arrives in later phases.
+- D-049 AGREED: styled native <select> (NativeSelect), not a Radix Select, for low-end phones.
+- D-050 AGREED: route layout P-104 adopted: public /, buyer /account/**, seller tools /account/store/**, admin /admin/**.

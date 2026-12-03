@@ -4,6 +4,8 @@
 
 ## Principles
 Professional, trustworthy, clean, mobile-first (optimized for Tanzanian mobile users), consistent across customer, seller, and admin surfaces. Structure is conveyed through spacing, typography, borders, and neutral surfaces rather than heavy colour. Orange is an accent. Skuemorphic touches (subtle soft shadows and raised/inset elevations) enhance tactile feedback while keeping low-end mobile devices smooth.
+- **Hard Rule:** UI uses design tokens only; no black or near-black borders, outlines, or dividers; no default Tailwind palette colours.
+- **Root Cause & Fix:** Tailwind v4 defaults uncolored borders to `currentColor` and exposes the default Tailwind palette. Fixed via `--color-*: initial;` theme lock in `@theme`, base layer border/outline defaults to `--color-border-subtle` and `--color-focus-ring`, and automated contrast/luminance tests enforcing luminance >= 0.12 and non-black values on all border tokens.
 
 ## Colour Tokens & Theme Model
 All visual styling lives in `src/styles/tokens.css` and `src/styles/shadcn-bridge.css` and is wired into Tailwind v4 via `@theme`.

@@ -3,7 +3,6 @@ import path from "node:path";
 
 const SRC_DIR = path.resolve("src");
 const EXCLUDES = [
-  path.normalize("src/styles/tokens.css"),
   path.normalize("src/config/brand.ts"),
 ];
 
@@ -25,7 +24,10 @@ function getAllFiles(dir, fileList = []) {
 }
 
 const allFiles = getAllFiles(SRC_DIR).filter(
-  (file) => !EXCLUDES.some((ex) => file.endsWith(ex) || file === ex)
+  (file) =>
+    !EXCLUDES.some((ex) => file.endsWith(ex) || file === ex) &&
+    !file.includes(".test.") &&
+    !file.includes(path.normalize("src/styles/"))
 );
 
 let hasError = false;
@@ -33,7 +35,8 @@ let hasError = false;
 // Regex patterns
 const hexColorRegex = /#[0-9a-fA-F]{3,8}\b/;
 const colorFuncRegex = /\b(rgb|rgba|hsl|hsla|oklch)\s*\(/i;
-const arbitraryColorSizeRegex = /(bg|text|border|fill|stroke|w|h|min-w|min-h|max-w|max-h|p|m|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr)-\[[^\]]+\]/i;
+const defaultPaletteColorRegex = /\b(bg|text|border|ring|divide|outline)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black)-[0-9a-z]+/i;
+const exactBlackUtilityRegex = /\b(bg|text|border|ring|divide|outline)-black\b/i;
 
 for (const filePath of allFiles) {
   const content = fs.readFileSync(filePath, "utf8");
@@ -46,12 +49,21 @@ for (const filePath of allFiles) {
     }
 
     let violation = null;
+    const arbitraryMatch = line.match(
+      /(bg|text|border|fill|stroke|w|h|min-w|min-h|max-w|max-h|p|m|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr)-\[([^\]]+)\]/i
+    );
+
     if (hexColorRegex.test(line)) {
       violation = "Hex color literal detected";
     } else if (colorFuncRegex.test(line)) {
       violation = "CSS color function (rgb/hsl/oklch) detected";
-    } else if (arbitraryColorSizeRegex.test(line)) {
-      violation = "Tailwind arbitrary color/size value detected";
+    } else if (arbitraryMatch) {
+      const val = arbitraryMatch[2];
+      if (!val.includes("var(--") && !val.includes("env(")) {
+        violation = "Tailwind arbitrary hardcoded color/size value detected";
+      }
+    } else if (defaultPaletteColorRegex.test(line) || exactBlackUtilityRegex.test(line)) {
+      violation = "Default Tailwind palette color or black utility detected";
     }
 
     if (violation) {

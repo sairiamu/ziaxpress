@@ -12,5 +12,54 @@
     "light": "Mwanga",
     "dark": "Giza",
     "system": "Mfumo"
+  },
+  "header": {
+    "searchPlaceholder": "Tafuta maduka au bidhaa",
+    "searchLabel": "Tafuta",
+    "cart": "Kikapu",
+    "login": "Ingia",
+    "register": "Jisajili",
+    "sell": "Uza",
+    "menu": "Menyu",
+    "account": "Akaunti",
+    "skipToContent": "Ruka hadi maudhui"
+  },
+  "language": {
+    "label": "Lugha",
+    "sw": "Kiswahili",
+    "en": "English"
+  },
+  "footer": {
+    "about": "Kuhusu",
+    "help": "Msaada",
+    "terms": "Masharti",
+    "privacy": "Faragha",
+    "sellOnZia": "Uza kwenye ZiaXpress",
+    "rights": "Haki zote zimehifadhiwa"
+  },
+  "product": {
+    "addToCart": "Weka kwenye kikapu",
+    "chooseOptions": "Chagua chaguo",
+    "soldOut": "Imeisha",
+    "priceFrom": "Kuanzia"
+  },
+  "sellerNav": {
+    "dashboard": "Dashibodi",
+    "products": "Bidhaa",
+    "orders": "Oda",
+    "shipping": "Usafirishaji",
+    "payments": "Malipo",
+    "settings": "Akaunti na mipangilio",
+    "more": "Zaidi",
+    "collapse": "Funga menyu",
+    "expand": "Panua menyu",
+    "label": "Menyu ya muuzaji"
+  },
+  "table": {
+    "empty": "Hakuna kitu bado",
+    "loading": "Inapakia",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "page": "Ukurasa {current} kati ya {total}"
   }
 }

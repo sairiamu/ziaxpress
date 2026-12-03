@@ -66,8 +66,13 @@
   --radius-xl: 1.25rem;
   --radius-full: 9999px;
 
-  /* Touch Target */
+  /* Touch Target & Layout Sizes */
   --size-touch-min: 2.75rem; /* 44px */
+  --size-header: 4rem; /* 64px */
+  --size-sidebar: 240px;
+  --size-sidebar-collapsed: 72px;
+  --size-bottom-nav: 64px;
+  --size-max-width: 80rem; /* 1280px */
 
   /* Z-Index */
   --z-base: 0;

@@ -1,7 +1,7 @@
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 export function ThemeScript() {
-  return (
+  return typeof window === "undefined" ? (
     <script
       id="theme-script"
       // NOTE: A CSP nonce will be needed here when Content Security Policy is introduced.
@@ -20,5 +20,5 @@ export function ThemeScript() {
         `,
       }}
     />
-  );
+  ) : null;
 }

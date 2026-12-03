@@ -22,6 +22,7 @@ You are an implementation assistant. Product decisions are made by the founder a
 - **No migrations** unless the task explicitly includes them and the business rules are AGREED.
 - **No new dependencies, no stack changes** without asking.
 - All user-facing strings go through i18n keys (English and Swahili).
+- UI uses design tokens only; no black or near-black borders, outlines, or dividers; no default Tailwind palette colours.
 - Do not implement anything marked OPEN or PROPOSED without explicit instruction.
 
 ## Reporting

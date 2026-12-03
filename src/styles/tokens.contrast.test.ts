@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -81,12 +80,12 @@ function getContrastRatio(hex1: string, hex2: string): number {
   return (brightest + 0.05) / (darkest + 0.05);
 }
 
-describe("WCAG Contrast Ratio Enforcement (Light & Dark Themes)", () => {
+describe("WCAG Contrast Ratio Enforcement & Border Token Checks (Light & Dark Themes)", () => {
   const realCssPath = path.resolve("src/styles/tokens.css");
   const cssContent = fs.readFileSync(realCssPath, "utf8");
   const { root: lightVars, dark: darkVars } = parseCssVariables(cssContent);
 
-  function testTheme(themeName: string, vars: Record<string, string>) {
+  function testTheme(vars: Record<string, string>) {
     const bgPage = resolveColor(vars["color-bg-page"] || "", vars);
     const bgPanel = resolveColor(vars["color-bg-panel"] || "", vars);
     const bgRaised = resolveColor(vars["color-bg-raised"] || "", vars);
@@ -156,20 +155,34 @@ describe("WCAG Contrast Ratio Enforcement (Light & Dark Themes)", () => {
 
     for (const pair of pairs) {
       const ratio = getContrastRatio(pair.fg, pair.bg);
-      if (ratio < pair.min) {
-        console.error(
-          `FAIL: [${themeName}] ${pair.name} (${pair.fg} on ${pair.bg}) is ${ratio.toFixed(2)} (min ${pair.min})`
-        );
-      }
       expect(ratio).toBeGreaterThanOrEqual(pair.min);
     }
   }
 
   it("meets WCAG contrast requirements in Light theme", () => {
-    testTheme("light", lightVars);
+    testTheme(lightVars);
   });
 
   it("meets WCAG contrast requirements in Dark theme", () => {
-    testTheme("dark", darkVars);
+    testTheme(darkVars);
+  });
+
+  it("ensures all border tokens are non-black and have adequate luminance", () => {
+    for (const vars of [lightVars, darkVars]) {
+      const borderKeys = Object.keys(vars).filter((k) => k.startsWith("color-border-"));
+      for (const key of borderKeys) {
+        const raw = vars[key]!;
+        if (raw.startsWith("rgba(") || raw.includes("rgba")) {
+          continue;
+        }
+        const resolved = resolveColor(raw, vars);
+        expect(resolved).not.toBe("#000000");
+        expect(resolved).not.toBe("#242424");
+        expect(resolved).not.toBe("#333333");
+        const rgb = hexToRgb(resolved);
+        const lum = getLuminance(rgb[0], rgb[1], rgb[2]);
+        expect(lum).toBeGreaterThanOrEqual(0.05);
+      }
+    }
   });
 });

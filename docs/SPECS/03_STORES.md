@@ -3,7 +3,7 @@
 
 ## Requirements
 - R-01 [AGREED, D-025] One store per seller in the MVP; schema must not make multiple stores impossible later.
-- R-02 [PROPOSED] Store fields: name, slug, description, logo, banner, contact phone/WhatsApp number, region/location text, return/delivery notes, delivery options (see Spec 05), seller payment instructions.
+- R-02 [PROPOSED] Store fields: name, slug, description, logo, banner, contact fields `call_phone` and `whatsapp_phone` (both optional, E.164; SMS uses `call_phone`; each shown publicly only if set), region/location text, return/delivery notes, delivery options (see Spec 05), seller payment instructions.
 - R-03 [PROPOSED] Slug: lowercase `a-z0-9-`, 3–40 chars, globally unique, reserved-word blocklist (`admin`, `api`, `account`, `store`, `p`, `category`, `collection`, `cart`, `checkout`, `login`, …). Slug changes keep a redirect from the old slug.
 - R-04 [AGREED] Store is publicly visible only when the seller is `approved` and store status is `active`.
 - R-05 [PROPOSED] Store statuses: `draft`, `active`, `hidden` (seller choice), `suspended` (admin).

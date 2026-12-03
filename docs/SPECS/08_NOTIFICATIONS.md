@@ -21,6 +21,7 @@
 | Payment confirmed / rejected | customer |
 | Order confirmed / dispatched / delivered / cancelled / expired | customer |
 | Payment pending reminder | seller |
+| Listing expiring in 7 days | seller (links to authenticated renew page; renewal is a POST action from a confirmation button, never a GET side effect) |
 | Payment pending > 24h escalation | admin |
 | Dead email alert | admin |
 
