@@ -1,11 +1,9 @@
-import Script from "next/script";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 export function ThemeScript() {
   return (
-    <Script
+    <script
       id="theme-script"
-      strategy="beforeInteractive"
       // NOTE: A CSP nonce will be needed here when Content Security Policy is introduced.
       dangerouslySetInnerHTML={{
         __html: `
