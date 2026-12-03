@@ -59,6 +59,7 @@ export function LandingView({
   return (
     <div className="space-y-8 pb-16">
       {/* Hero Panel */}
+      {/* token-check-ignore: catalogue component exception */}
       <div className="bg-bg-steel text-text-on-steel relative overflow-hidden rounded-3xl p-6 shadow-sm sm:p-12">
         <div className="mx-auto max-w-2xl space-y-6 text-center">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">

@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { sellerStore } from "./store";
+import { sellerStore, isValidOrderState } from "./store";
 
 describe("Seller Fixture Store & Business Rules", () => {
   beforeEach(() => {
     sellerStore.setCurrentSellerId("seller-1");
+    sellerStore.reset();
   });
 
   it("enforces strict seller isolation between seller-1 and seller-2", () => {
@@ -76,5 +77,29 @@ describe("Seller Fixture Store & Business Rules", () => {
     expect(res).toBe(true);
     expect(submittedOrder.paymentStatus).toBe("confirmed");
     expect(submittedOrder.auditLog.length).toBeGreaterThan(0);
+  });
+
+  it("ensures all fixture product names have <= 3 words, <= 24 chars, and no '(' or '#'", () => {
+    const products = sellerStore.getProducts("seller-1");
+    for (const p of products) {
+      expect(p.title.length).toBeLessThanOrEqual(24);
+      expect(p.title).not.toContain("(");
+      expect(p.title).not.toContain("#");
+      const words = p.title.trim().split(/\s+/);
+      expect(words.length).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("validates that all orders in the fixture obey isValidOrderState", () => {
+    const orders = sellerStore.getOrders("seller-1");
+    for (const o of orders) {
+      const valid = isValidOrderState(o.fulfilmentStatus, o.paymentStatus);
+      if (!valid) {
+        console.error(
+          `FAILED ORDER: id=${o.id}, fulfilment=${o.fulfilmentStatus}, payment=${o.paymentStatus}`
+        );
+      }
+      expect(valid).toBe(true);
+    }
   });
 });

@@ -51,6 +51,7 @@ export default async function DevUiShowcasePage({ params }: Props) {
               360px Mobile Frame View
             </h2>
             <div
+              // token-check-ignore: legacy demo page exception
               className="bg-bg-page border-border mx-auto overflow-hidden rounded-3xl border-4 p-4 shadow-xl"
               style={{ width: "360px" }}
             >

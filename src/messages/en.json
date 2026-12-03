@@ -208,13 +208,27 @@
       "highestTotal": "Highest total"
     },
     "columns": {
-      "orderId": "Order ID",
+      "order": "Order",
       "product": "Product",
-      "location": "Delivery & Location",
-      "communicate": "Contact Buyer",
-      "total": "Total Amount",
+      "qty": "Qty",
+      "stock": "Stock",
+      "customer": "Customer",
+      "payment": "Payment",
       "status": "Status",
+      "total": "Total",
       "actions": "Actions"
+    },
+    "statuses": {
+      "awaitingPayment": "Awaiting payment",
+      "submitted": "Submitted",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "placed": "Placed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
     },
     "verifyPaymentButton": "Verify payment",
     "verifySheet": {

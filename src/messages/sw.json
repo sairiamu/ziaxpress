@@ -208,13 +208,27 @@
       "highestTotal": "Jumla kubwa zaidi"
     },
     "columns": {
-      "orderId": "Namba ya Oda",
+      "order": "Oda",
       "product": "Bidhaa",
-      "location": "Mahali na Usafirishaji",
-      "communicate": "Wasiliana na Mnunuzi",
-      "total": "Jumla Kuu",
+      "qty": "Idadi",
+      "stock": "Hifadhi",
+      "customer": "Mteja",
+      "payment": "Malipo",
       "status": "Hali",
+      "total": "Jumla",
       "actions": "Vitendo"
+    },
+    "statuses": {
+      "awaitingPayment": "Inasubiri malipo",
+      "submitted": "Imewasilishwa",
+      "confirmed": "Imethibitishwa",
+      "rejected": "Imekataliwa",
+      "expired": "Imeisha muda",
+      "placed": "Imewekwa",
+      "processing": "Inachakatwa",
+      "shipped": "Imesafirishwa",
+      "delivered": "Imewasilishwa",
+      "cancelled": "Imesitishwa"
     },
     "verifyPaymentButton": "Thibitisha malipo",
     "verifySheet": {

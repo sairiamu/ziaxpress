@@ -11,6 +11,7 @@ export type Column<T> = {
   align?: "left" | "center" | "right";
   priority: "primary" | "secondary";
   mobileLabel?: string;
+  width?: string;
 };
 
 export type DataTableProps<T> = {
@@ -46,7 +47,7 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   if (isError) {
     return (
-      <div className="text-status-danger-fg p-8 text-center">
+      <div className="text-status-danger-fg p-6 text-center text-xs font-medium">
         {errorSlot || "Failed to load data. Please try again."}
       </div>
     );
@@ -54,9 +55,9 @@ export function DataTable<T>({
 
   if (isLoading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         {[...Array(5)].map((_, i) => (
-          <Skeleton key={i} className="bg-bg-steel-soft h-14 w-full rounded-xl" />
+          <Skeleton key={i} className="bg-bg-steel-soft h-10 w-full rounded-lg" />
         ))}
       </div>
     );
@@ -77,27 +78,31 @@ export function DataTable<T>({
   const secondaryColumns = columns.filter((c) => c.priority === "secondary");
 
   return (
-    <div className={cn("space-y-4", className)}>
+    <div className={cn("space-y-3", className)}>
       {/* Desktop Table View */}
-      <div className="elevation-raised border-border-subtle bg-bg-panel hidden overflow-hidden rounded-xl border md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
+      <div className="elevation-raised border-border-subtle bg-bg-panel hidden overflow-hidden rounded-lg border md:block">
+        {/* token-check-ignore: fixed table height calculation */}
+        <div className="max-h-[calc(100dvh-260px)] overflow-auto overscroll-contain">
+          <table className="w-full table-fixed border-collapse text-left text-xs">
             <caption className="sr-only">{caption}</caption>
-            <thead className="bg-bg-steel-soft text-text-primary border-border-subtle sticky top-0 z-10 border-b font-semibold">
+            <thead className="bg-bg-steel-soft text-text-primary border-border-subtle sticky top-0 z-10 border-b font-medium">
               <tr>
                 {columns.map((col) => (
                   <th
                     key={col.id}
+                    style={col.width ? { width: col.width } : undefined}
                     className={cn(
-                      "px-4 py-3",
+                      "overflow-hidden px-3 py-2.5 font-medium text-ellipsis whitespace-nowrap",
                       col.align === "center" && "text-center",
-                      col.align === "right" && "text-right"
+                      col.align === "right" && "text-right",
+                      col.id === "customer" && "hidden lg:table-cell",
+                      col.id === "stock" && "hidden md:table-cell"
                     )}
                   >
                     {col.header}
                   </th>
                 ))}
-                {actions && <th className="px-4 py-3 text-right">Actions</th>}
+                {actions && <th className="w-16 px-3 py-2.5 text-right font-medium">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-border-subtle divide-y">
@@ -109,16 +114,19 @@ export function DataTable<T>({
                   {columns.map((col) => (
                     <td
                       key={col.id}
+                      style={col.width ? { width: col.width } : undefined}
                       className={cn(
-                        "text-text-primary px-4 py-3",
+                        "text-text-primary overflow-hidden px-3 py-2 text-xs text-ellipsis",
                         col.align === "center" && "text-center",
-                        col.align === "right" && "text-right"
+                        col.align === "right" && "text-right",
+                        col.id === "customer" && "hidden lg:table-cell",
+                        col.id === "stock" && "hidden md:table-cell"
                       )}
                     >
                       {col.cell(item)}
                     </td>
                   ))}
-                  {actions && <td className="px-4 py-3 text-right">{actions(item)}</td>}
+                  {actions && <td className="w-16 px-3 py-2 text-right">{actions(item)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -127,31 +135,34 @@ export function DataTable<T>({
       </div>
 
       {/* Mobile Stacked Cards View */}
-      <div className="space-y-3 md:hidden">
+      <div className="space-y-2.5 md:hidden">
         {data.map((item) => (
           <div
             key={keyExtractor(item)}
-            className="border-border-subtle bg-bg-panel space-y-3 rounded-xl border p-4 shadow-sm"
+            className="border-border-subtle bg-bg-panel space-y-2 rounded-lg border p-3 shadow-sm"
           >
             <div>
               {primaryColumns.map((col) => (
-                <div key={col.id} className="text-text-primary text-base font-semibold">
+                <div key={col.id} className="text-text-primary text-sm font-semibold">
                   {col.cell(item)}
                 </div>
               ))}
             </div>
             {secondaryColumns.length > 0 && (
-              <div className="border-border-subtle grid grid-cols-2 gap-2 border-t pt-2 text-xs">
+              <div className="border-border-subtle grid grid-cols-2 gap-1.5 border-t pt-2 text-xs">
                 {secondaryColumns.map((col) => (
                   <div key={col.id}>
-                    <span className="text-text-muted block">{col.mobileLabel || col.header}</span>
+                    {/* token-check-ignore: compact mobile label size */}
+                    <span className="text-text-muted block text-[10px]">
+                      {col.mobileLabel || col.header}
+                    </span>
                     <span className="text-text-primary font-medium">{col.cell(item)}</span>
                   </div>
                 ))}
               </div>
             )}
             {actions && (
-              <div className="border-border-subtle flex justify-end border-t pt-2">
+              <div className="border-border-subtle flex justify-end border-t pt-1.5">
                 {actions(item)}
               </div>
             )}
@@ -161,23 +172,25 @@ export function DataTable<T>({
 
       {/* Simple Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex items-center justify-between pt-1">
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="h-7 px-2 text-xs"
             disabled={page <= 1}
             onClick={() => onPageChange?.(page - 1)}
           >
             Previous
           </Button>
-          <span className="text-text-muted text-sm">
+          <span className="text-text-muted text-xs">
             Page {page} of {totalPages}
           </span>
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="h-7 px-2 text-xs"
             disabled={page >= totalPages}
             onClick={() => onPageChange?.(page + 1)}
           >

@@ -40,6 +40,9 @@ const colorFuncRegex = /\b(rgb|rgba|hsl|hsla|oklch)\s*\(/i;
 const defaultPaletteColorRegex = /\b(bg|text|border|ring|divide|outline)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black)-[0-9a-z]+/i;
 const exactBlackUtilityRegex = /\b(bg|text|border|ring|divide|outline)-black\b/i;
 const moneyLiteralRegex = /(TZS|TSh)\s*\d+/i;
+const forbiddenRoundedRegex = /\brounded-(2xl|3xl)\b/;
+const screenHeightRegex = /\b(min-h-screen|h-screen)\b/;
+const largeTextRegex = /\btext-(3xl|4xl|5xl|6xl|7xl|8xl|9xl)\b/;
 
 for (const filePath of allFiles) {
   const content = fs.readFileSync(filePath, "utf8");
@@ -62,6 +65,8 @@ for (const filePath of allFiles) {
       /(bg|text|border|fill|stroke|w|h|min-w|min-h|max-w|max-h|p|m|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr)-\[([^\]]+)\]/i
     );
 
+    const arbitraryRoundedMatch = line.match(/\brounded-\[([^\]]+)\]/);
+
     if (hexColorRegex.test(line)) {
       violation = "Hex color literal detected";
     } else if (colorFuncRegex.test(line)) {
@@ -72,6 +77,18 @@ for (const filePath of allFiles) {
       !filePath.includes("currency")
     ) {
       violation = "Hardcoded money literal (TZS/TSh followed by digit) detected outside money utilities";
+    } else if (forbiddenRoundedRegex.test(line)) {
+      violation = "Forbidden large border radius class (rounded-2xl / rounded-3xl) detected";
+    } else if (arbitraryRoundedMatch) {
+      const val = arbitraryRoundedMatch[1];
+      const num = parseInt(val, 10);
+      if (!isNaN(num) && num > 10) {
+        violation = "Arbitrary border-radius > 10px detected";
+      }
+    } else if (screenHeightRegex.test(line) && (filePath.includes("shell") || filePath.includes("layout"))) {
+      violation = "Forbidden min-h-screen or h-screen in app shell / layout";
+    } else if (largeTextRegex.test(line) && (filePath.includes("shell") || filePath.includes("dashboard"))) {
+      violation = "Forbidden text-3xl+ text size in app shell / dashboard";
     } else if (arbitraryMatch) {
       const val = arbitraryMatch[2];
       if (!val.includes("var(--") && !val.includes("env(")) {

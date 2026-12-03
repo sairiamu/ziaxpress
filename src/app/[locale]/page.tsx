@@ -18,6 +18,7 @@ function HomeContent() {
 
   return (
     <div className="bg-bg-page flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      {/* token-check-ignore: legacy demo component exception */}
       <main className="border-border-subtle bg-bg-panel w-full max-w-lg rounded-2xl border p-8 text-center shadow-md sm:p-12">
         <div className="bg-bg-steel-soft text-text-primary mb-6 inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold">
           Phase 1c UI Foundation

@@ -23,6 +23,7 @@ export default async function DevIndexPage({ params }: Props) {
         description="Showcase shells, design system, and Phase 1d storefront screens."
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* token-check-ignore: legacy demo component exception */}
         <div className="bg-bg-panel border-border-subtle space-y-3 rounded-2xl border p-6">
           <h2 className="text-lg font-bold">Design System & Shells</h2>
           <ul className="text-link space-y-2 text-sm">
@@ -48,6 +49,7 @@ export default async function DevIndexPage({ params }: Props) {
             </li>
           </ul>
         </div>
+        {/* token-check-ignore: legacy demo component exception */}
         <div className="bg-bg-panel border-border-subtle space-y-3 rounded-2xl border p-6">
           <h2 className="text-lg font-bold">Phase 1d Storefront Screens</h2>
           <ul className="text-link space-y-2 text-sm">

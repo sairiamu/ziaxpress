@@ -74,6 +74,23 @@ export const SEED_REGIONS = [
   "Tabora",
 ];
 
+export function isValidOrderState(fulfilment: OrderStatus, payment: PaymentStatus): boolean {
+  switch (payment) {
+    case "awaiting_payment":
+      return ["placed", "cancelled", "expired"].includes(fulfilment);
+    case "submitted":
+      return ["placed", "processing", "cancelled"].includes(fulfilment);
+    case "confirmed":
+      return ["processing", "shipped", "delivered"].includes(fulfilment);
+    case "rejected":
+      return ["placed", "cancelled"].includes(fulfilment);
+    case "expired":
+      return ["expired", "cancelled"].includes(fulfilment);
+    default:
+      return false;
+  }
+}
+
 // In-memory mutable database
 class SellerFixtureStore {
   private currentSellerId: string = "seller-1";
@@ -99,6 +116,13 @@ class SellerFixtureStore {
     this.seed();
   }
 
+  public reset(): void {
+    this.products = [];
+    this.orders = [];
+    this.deliveryOptions = [];
+    this.seed();
+  }
+
   public getCurrentSellerId(): string {
     return this.currentSellerId;
   }
@@ -121,7 +145,6 @@ class SellerFixtureStore {
     const now = Date.now();
     const day = 86400000;
 
-    // Seed Products for seller-1 (>30 items)
     const brands = [
       "Kitenge Co",
       "Arusha Handcrafted",
@@ -129,25 +152,46 @@ class SellerFixtureStore {
       "Swahili Artisans",
       "Zanzibar Spices Ltd",
     ];
-    const adjectives = [
-      "Authentic Handwoven Premium Quality Traditional East African",
-      "Vibrant Colorful Festival Celebration Special Edition",
-      "Organic Pure Natural Eco-Friendly Artisan Crafted",
-      "Classic Heritage Collector's Item Limited Production",
-    ];
-    const nouns = [
-      "Kitenge Ankara Fabric Dress Material 6 Yards",
-      "Handwoven Iringa Sisal Storage Basket with Leather Handles",
-      "Pure Kilimanjaro Ground Coffee Beans Arabica Blend 1kg",
-      "Maasai Beaded Genuine Leather Comfortable Walking Sandals",
-      "Zanzibar Exotic Spice Collection Gift Box Cloves Cinnamon",
-      "Coconut Wood Carved Kitchen Utensil Serving Spoon Set",
-      "Tingatinga Original Canvas Oil Painting Wildlife Safari",
-      "Embroidered Kofia Hat Traditional Swahili Headwear",
-      "Tabora Pure Wildflower Organic Honey Glass Jar 500ml",
-      "Handcrafted Genuine Leather Laptop Backpack Vintage Brown",
+
+    const shortNouns = [
+      "Kitenge fabric",
+      "Ankara dress",
+      "Iringa basket",
+      "Coffee beans",
+      "Leather sandals",
+      "Spice box",
+      "Wooden spoon",
+      "Canvas art",
+      "Swahili kofia",
+      "Organic honey",
+      "Leather backpack",
+      "Beaded necklace",
+      "Kikoi wrap",
+      "Coconut bowl",
+      "Sisal mat",
+      "Banana gin",
+      "Clay pot",
+      "Brass bangle",
+      "Wooden stool",
+      "Handmade soap",
+      "Canvas tote",
+      "Cotton shirt",
+      "Palm basket",
+      "Beaded belt",
+      "Silver ring",
+      "Woven hat",
+      "Carved mask",
+      "Shell necklace",
+      "Baobab oil",
+      "Mango tray",
+      "Titanium flask",
+      "Silk scarf",
+      "Raffia bag",
+      "Copper kettle",
+      "Bronze statue",
     ];
 
+    // Seed Products for seller-1 (>30 items) with short names <= 24 chars, no parentheses/hash
     for (let i = 1; i <= 35; i++) {
       let status: ProductStatus = "published";
       let expiresAt: string | null = new Date(now + 45 * day).toISOString();
@@ -159,17 +203,19 @@ class SellerFixtureStore {
         expiresAt = new Date(now - 5 * day).toISOString();
         status = "published";
       } else if (i === 3) {
-        quantity = 0;
-      } else if (i === 4 || i > 30) {
+        quantity = 0; // out of stock
+      } else if (i === 4 || i === 12 || i === 20) {
+        quantity = 3; // low stock <= 5
+      } else if (i > 30) {
         status = "draft";
         expiresAt = null;
       }
 
-      const titleLong = `${adjectives[i % adjectives.length]} ${nouns[i % nouns.length]} #${i}`;
+      const title = shortNouns[(i - 1) % shortNouns.length] || "Item";
       this.products.push({
         id: `prod-${i}`,
         sellerId: "seller-1",
-        title: titleLong,
+        title,
         brand: brands[i % brands.length] || "General Brand",
         price: i * 3500 + 10000,
         quantity,
@@ -186,7 +232,7 @@ class SellerFixtureStore {
       this.products.push({
         id: `seller2-prod-${i}`,
         sellerId: "seller-2",
-        title: `Seller 2 Exclusive Product ${i}`,
+        title: `Fresh crop ${i}`,
         brand: "Other Brand",
         price: 20000,
         quantity: 10,
@@ -198,22 +244,7 @@ class SellerFixtureStore {
       });
     }
 
-    // Seed Orders for seller-1 (>30 items)
-    const orderStatuses: OrderStatus[] = [
-      "placed",
-      "processing",
-      "shipped",
-      "delivered",
-      "cancelled",
-      "expired",
-    ];
-    const paymentStatuses: PaymentStatus[] = [
-      "awaiting_payment",
-      "submitted",
-      "confirmed",
-      "rejected",
-      "expired",
-    ];
+    // Seed Orders for seller-1 (>30 items) conforming to isValidOrderState
     const customers = [
       "Juma Hassan",
       "Baraka Mwakyusa",
@@ -227,10 +258,25 @@ class SellerFixtureStore {
       "Sarah John",
     ];
 
+    const validPairs: Array<{ payment: PaymentStatus; fulfilment: OrderStatus }> = [
+      { payment: "awaiting_payment", fulfilment: "placed" },
+      { payment: "awaiting_payment", fulfilment: "cancelled" },
+      { payment: "awaiting_payment", fulfilment: "expired" },
+      { payment: "submitted", fulfilment: "placed" },
+      { payment: "submitted", fulfilment: "processing" },
+      { payment: "submitted", fulfilment: "cancelled" },
+      { payment: "confirmed", fulfilment: "processing" },
+      { payment: "confirmed", fulfilment: "shipped" },
+      { payment: "confirmed", fulfilment: "delivered" },
+      { payment: "rejected", fulfilment: "placed" },
+      { payment: "rejected", fulfilment: "cancelled" },
+      { payment: "expired", fulfilment: "expired" },
+      { payment: "expired", fulfilment: "cancelled" },
+    ];
+
     for (let i = 1; i <= 35; i++) {
-      const oStatus: OrderStatus = orderStatuses[i % orderStatuses.length] || "placed";
-      const pStatus: PaymentStatus =
-        i === 1 ? "submitted" : paymentStatuses[i % paymentStatuses.length] || "awaiting_payment";
+      const pair = validPairs[(i - 1) % validPairs.length]!;
+      const productTitle = shortNouns[(i - 1) % shortNouns.length] || "Item";
 
       this.orders.push({
         id: `ORD-90${i < 10 ? `0${i}` : i}`,
@@ -240,17 +286,23 @@ class SellerFixtureStore {
         deliveryOptionName: i % 2 === 0 ? "Express Delivery" : "Standard Door Delivery",
         location: `${SEED_REGIONS[i % SEED_REGIONS.length]}, Tanzania`,
         total: i * 12000 + 15000,
-        fulfilmentStatus: oStatus,
-        paymentStatus: pStatus,
+        fulfilmentStatus: pair.fulfilment,
+        paymentStatus: pair.payment,
         createdAt: new Date(now - i * 3600000 * 4).toISOString(),
         items: [
-          { title: `Kitenge Ankara Fabric (6 yards) #${i}`, quantity: 2, unitPrice: 22500 },
+          { title: productTitle, quantity: 2, unitPrice: 22500 },
           ...(i % 3 === 0
-            ? [{ title: `Handwoven Iringa Basket #${i}`, quantity: 1, unitPrice: 18000 }]
+            ? [
+                {
+                  title: shortNouns[(i + 2) % shortNouns.length] || "Accessory",
+                  quantity: 1,
+                  unitPrice: 18000,
+                },
+              ]
             : []),
         ],
         paymentDetails:
-          pStatus === "submitted" || pStatus === "confirmed"
+          pair.payment === "submitted" || pair.payment === "confirmed"
             ? {
                 payerPhone: `+255712${i}34567`,
                 network: "M-Pesa",
@@ -280,7 +332,7 @@ class SellerFixtureStore {
       fulfilmentStatus: "placed",
       paymentStatus: "awaiting_payment",
       createdAt: new Date().toISOString(),
-      items: [{ title: "Seller 2 Item", quantity: 1, unitPrice: 50000 }],
+      items: [{ title: "Fresh crop 1", quantity: 1, unitPrice: 50000 }],
       auditLog: [],
     });
 

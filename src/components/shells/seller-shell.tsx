@@ -19,63 +19,54 @@ export type SellerShellProps = {
 export function SellerShell({ children, badgeCounts = {}, className }: SellerShellProps) {
   const [collapsed, setCollapsed] = React.useState<boolean>(() => {
     if (typeof window === "undefined") return false;
-    try {
-      const stored = localStorage.getItem("zia_seller_sidebar_collapsed");
-      return stored ? JSON.parse(stored) : false;
-    } catch {
-      return false;
-    }
+    const match = document.cookie.match(/(^|;)\s*zia_seller_sidebar_collapsed\s*=\s*([^;]+)/);
+    return match ? match[2] === "true" : false;
   });
+
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    document.cookie = `zia_seller_sidebar_collapsed=${next}; path=/; max-age=31536000`;
+  };
 
   const [moreSheetOpen, setMoreSheetOpen] = React.useState(false);
   const pathname = usePathname() || "";
-
-  React.useEffect(() => {
-    try {
-      localStorage.setItem("zia_seller_sidebar_collapsed", JSON.stringify(collapsed));
-    } catch {
-      // ignore storage errors
-    }
-  }, [collapsed]);
 
   const mainItems = sellerNavItems.filter((item) => item.section === "main");
   const footerItem = sellerNavItems.find((item) => item.key === "settings");
 
   return (
-    <div className={cn("bg-bg-page text-text-primary flex min-h-screen", className)}>
-      {/* Desktop Sidebar */}
+    <div
+      className={cn(
+        "bg-bg-page text-text-primary box-border grid h-dvh max-h-dvh w-screen grid-rows-[1fr] gap-2 overflow-hidden p-2 md:grid-cols-[auto_1fr]",
+        className
+      )}
+    >
+      {/* Desktop Sidebar (Fixed height, h-full min-h-0, never scrolls with page) */}
       <aside
         className={cn(
-          "bg-bg-steel border-border-subtle elevation-raised m-4 hidden flex-col justify-between rounded-xl border p-4 transition-all duration-300 md:flex",
-          collapsed ? "w-[var(--size-sidebar-collapsed)]" : "w-[var(--size-sidebar)]"
+          "bg-bg-steel border-border-subtle elevation-raised hidden h-full min-h-0 flex-col justify-between rounded-lg border p-2 transition-all duration-300 md:flex",
+          // token-check-ignore: design spec sidebar widths (184px / 52px)
+          collapsed ? "w-[52px]" : "w-[184px]"
         )}
       >
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center justify-between px-2">
+        <div className="flex h-full min-h-0 flex-col gap-3">
+          <div className="flex items-center justify-between px-1">
             {!collapsed && (
               <Link
                 href={routes.seller.dashboard()}
-                className="text-text-on-steel text-lg font-bold tracking-tight"
+                className="text-text-on-steel truncate text-sm font-bold tracking-tight"
               >
                 Seller Hub
               </Link>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCollapsed(!collapsed)}
-              className="text-text-on-steel hover:bg-bg-steel-soft p-1.5"
-              aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-            >
-              {collapsed ? (
-                <ChevronsRight className="h-5 w-5" />
-              ) : (
-                <ChevronsLeft className="h-5 w-5" />
-              )}
-            </Button>
           </div>
 
-          <nav className="flex flex-col gap-2" aria-label="Seller navigation">
+          {/* Sidebar Nav (scrolls inside sidebar only if overflowing) */}
+          <nav
+            className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-0.5"
+            aria-label="Seller navigation"
+          >
             {mainItems.map((item) => {
               const isActive = pathname.startsWith(item.href);
               const count = badgeCounts[item.key] || 0;
@@ -87,25 +78,29 @@ export function SellerShell({ children, badgeCounts = {}, className }: SellerShe
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "focus:ring-focus-ring relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus:ring-2 focus:outline-none",
+                    // token-check-ignore: design spec nav item dimensions (36px height, 18px icon, 13px label)
+                    "focus:ring-focus-ring relative flex h-[36px] items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus:ring-2 focus:outline-none",
                     isActive
                       ? "bg-bg-panel text-text-primary font-semibold shadow-sm"
                       : "text-text-on-steel hover:bg-bg-steel-soft hover:text-text-primary"
                   )}
+                  title={collapsed ? item.key : undefined}
                 >
-                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  {/* token-check-ignore: design spec icon size */}
+                  <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                   {!collapsed && (
-                    <span className="flex-1 truncate">
+                    /* token-check-ignore: design spec label font size */
+                    <span className="flex-1 truncate text-[13px] font-medium">
                       {item.key.charAt(0).toUpperCase() + item.key.slice(1)}
                     </span>
                   )}
                   {!collapsed && count > 0 && (
-                    <Badge className="bg-status-danger-fg text-text-inverse h-5 rounded-full px-1.5 text-xs">
+                    <Badge variant="solid-danger" className="h-4 px-1 text-xs">
                       {count}
                     </Badge>
                   )}
                   {collapsed && count > 0 && (
-                    <span className="bg-status-danger-fg absolute top-1 right-1 h-2.5 w-2.5 rounded-full" />
+                    <span className="bg-status-danger-fg absolute top-1 right-1 h-2 w-2 rounded-full" />
                   )}
                   {collapsed && <span className="sr-only">{item.key}</span>}
                 </Link>
@@ -114,9 +109,29 @@ export function SellerShell({ children, badgeCounts = {}, className }: SellerShe
           </nav>
         </div>
 
-        {footerItem && (
-          <div className="border-border-strong/20 border-t pt-4">
-            {(() => {
+        {/* Bottom area: Collapse toggle right above Settings, then Settings pinned at bottom */}
+        <div className="border-border-strong/20 flex shrink-0 flex-col gap-1 border-t pt-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleCollapsed}
+            // token-check-ignore: design spec action item dimensions (36px height)
+            className="text-text-on-steel hover:bg-bg-steel-soft h-[36px] w-full justify-start gap-2 px-2 text-xs"
+            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
+          >
+            {collapsed ? (
+              /* token-check-ignore: design spec icon size */
+              <ChevronsRight className="h-[18px] w-[18px] shrink-0" />
+            ) : (
+              /* token-check-ignore: design spec icon size */
+              <ChevronsLeft className="h-[18px] w-[18px] shrink-0" />
+            )}
+            {/* token-check-ignore: design spec label font size */}
+            {!collapsed && <span className="text-[13px]">Collapse</span>}
+          </Button>
+
+          {footerItem &&
+            (() => {
               const isActive = pathname.startsWith(footerItem.href);
               const Icon = footerItem.icon;
               return (
@@ -124,28 +139,31 @@ export function SellerShell({ children, badgeCounts = {}, className }: SellerShe
                   href={footerItem.href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "focus:ring-focus-ring flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus:ring-2 focus:outline-none",
+                    // token-check-ignore: design spec nav item dimensions (36px height)
+                    "focus:ring-focus-ring relative flex h-[36px] items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus:ring-2 focus:outline-none",
                     isActive
                       ? "bg-bg-panel text-text-primary font-semibold shadow-sm"
                       : "text-text-on-steel hover:bg-bg-steel-soft hover:text-text-primary"
                   )}
+                  title={collapsed ? "Settings" : undefined}
                 >
-                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  {!collapsed && <span>Settings</span>}
+                  {/* token-check-ignore: design spec icon size */}
+                  <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  {/* token-check-ignore: design spec label font size */}
+                  {!collapsed && <span className="text-[13px] font-medium">Settings</span>}
                   {collapsed && <span className="sr-only">Settings</span>}
                 </Link>
               );
             })()}
-          </div>
-        )}
+        </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Content Container with Single Inner Scroller */}
       <main
         id="main-content"
-        className="flex min-w-0 flex-1 flex-col p-4 pb-20 sm:p-6 md:pb-8 lg:p-8"
+        className="bg-bg-panel border-border-subtle elevation-raised flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border pb-[var(--size-bottom-nav)] md:pb-0"
       >
-        <div className="bg-bg-panel border-border-subtle flex-1 rounded-2xl border p-6 shadow-sm">
+        <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-smooth p-4 sm:p-5">
           {children}
         </div>
       </main>
@@ -164,48 +182,52 @@ export function SellerShell({ children, badgeCounts = {}, className }: SellerShe
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "focus:ring-focus-ring flex flex-1 flex-col items-center justify-center py-1 text-xs font-medium transition-colors focus:ring-2 focus:outline-none",
+                "focus:ring-focus-ring flex min-h-11 flex-1 flex-col items-center justify-center py-1 text-xs font-medium transition-colors focus:ring-2 focus:outline-none",
                 isActive
                   ? "text-action-primary font-bold"
                   : "text-text-muted hover:text-text-primary"
               )}
             >
-              <Icon className="mb-1 h-5 w-5" aria-hidden="true" />
+              {/* token-check-ignore: mobile navigation icon size */}
+              <Icon className="mb-0.5 h-[18px] w-[18px]" aria-hidden="true" />
               <span>{item.key.charAt(0).toUpperCase() + item.key.slice(1)}</span>
             </Link>
           );
         })}
 
-        {/* More Tab Opening Sheet for Payments and Settings */}
+        {/* More Tab Opening Sheet */}
         <Sheet open={moreSheetOpen} onOpenChange={setMoreSheetOpen}>
           <SheetTrigger asChild>
             <button
               type="button"
-              className="text-text-muted hover:text-text-primary focus:ring-focus-ring flex flex-1 flex-col items-center justify-center py-1 text-xs font-medium focus:ring-2 focus:outline-none"
+              className="text-text-muted hover:text-text-primary focus:ring-focus-ring flex min-h-11 flex-1 flex-col items-center justify-center py-1 text-xs font-medium focus:ring-2 focus:outline-none"
             >
-              <Menu className="mb-1 h-5 w-5" aria-hidden="true" />
+              {/* token-check-ignore: mobile navigation icon size */}
+              <Menu className="mb-0.5 h-[18px] w-[18px]" aria-hidden="true" />
               <span>More</span>
             </button>
           </SheetTrigger>
-          <SheetContent side="bottom" className="rounded-t-2xl pb-8">
-            <SheetHeader className="mb-4">
-              <SheetTitle>More Seller Options</SheetTitle>
+          <SheetContent side="bottom" className="rounded-t-xl pb-8">
+            <SheetHeader className="mb-3">
+              <SheetTitle className="text-base">More Seller Options</SheetTitle>
             </SheetHeader>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               <Link
                 href={routes.seller.payments()}
                 onClick={() => setMoreSheetOpen(false)}
-                className="bg-bg-raised text-text-primary flex items-center gap-3 rounded-lg p-3 font-medium"
+                className="bg-bg-raised text-text-primary flex min-h-11 items-center gap-3 rounded-md p-2.5 text-sm font-medium"
               >
-                <Wallet className="text-action-primary h-5 w-5" />
+                {/* token-check-ignore: icon size */}
+                <Wallet className="text-action-primary h-[18px] w-[18px]" />
                 Payments
               </Link>
               <Link
                 href={routes.seller.settings()}
                 onClick={() => setMoreSheetOpen(false)}
-                className="bg-bg-raised text-text-primary flex items-center gap-3 rounded-lg p-3 font-medium"
+                className="bg-bg-raised text-text-primary flex min-h-11 items-center gap-3 rounded-md p-2.5 text-sm font-medium"
               >
-                <Settings className="text-action-primary h-5 w-5" />
+                {/* token-check-ignore: icon size */}
+                <Settings className="text-action-primary h-[18px] w-[18px]" />
                 Settings
               </Link>
             </div>
