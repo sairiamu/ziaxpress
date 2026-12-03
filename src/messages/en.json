@@ -133,5 +133,155 @@
   },
   "carousel": {
     "label": "Featured products"
+  },
+  "sellerDashboard": {
+    "title": "Seller Dashboard",
+    "description": "Manage your store performance, orders, and catalogue items.",
+    "pendingReviewBanner": "Your store is pending admin review. You can build your store and draft products; publishing and receiving orders unlock after admin review.",
+    "suspendedBanner": "Your store has been suspended. Please contact support.",
+    "stats": {
+      "needsVerification": "Needs verification",
+      "awaitingPayment": "Awaiting payment",
+      "inProgress": "In progress",
+      "lowOrOutOfStock": "Low or out of stock"
+    },
+    "recentOrders": "Recent Orders",
+    "addProductCta": "Add your first product",
+    "emptyProductsTitle": "No products listed yet",
+    "emptyProductsHint": "Get started by adding your first product to your store catalogue."
+  },
+  "sellerProducts": {
+    "title": "Products & Inventory",
+    "description": "Manage your product catalogue, stock levels, and listing expirations.",
+    "addProduct": "Add product",
+    "tabs": {
+      "all": "All",
+      "drafts": "Drafts",
+      "empty": "Out of Stock",
+      "expired": "Expired"
+    },
+    "searchPlaceholder": "Search products by name...",
+    "sort": {
+      "newest": "Newest",
+      "qtyAsc": "Quantity: low to high",
+      "qtyDesc": "Quantity: high to low",
+      "expiringSoon": "Expiring soon"
+    },
+    "columns": {
+      "name": "Product Name",
+      "qty": "Stock",
+      "expires": "Expiry",
+      "url": "Public Link",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "viewPage": "View public page",
+      "copyLink": "Copy link",
+      "renew": "Renew (90 days)",
+      "publish": "Publish",
+      "unpublish": "Unpublish"
+    },
+    "blockedPublish": "Publishing is blocked until your store is approved by admin.",
+    "noExpiry": "No expiry",
+    "daysLeft": "{days} days left",
+    "expired": "Expired",
+    "linkCopiedToast": "Product public link copied to clipboard!"
+  },
+  "sellerOrders": {
+    "title": "Customer Orders",
+    "description": "Track order fulfillment, payment submissions, and communicate with buyers.",
+    "tabs": {
+      "all": "All",
+      "needsVerification": "Needs verification",
+      "awaitingPayment": "Awaiting payment",
+      "inProgress": "In progress",
+      "delivered": "Delivered",
+      "cancelledExpired": "Cancelled / Expired",
+      "needsAttention": "Needs attention"
+    },
+    "searchPlaceholder": "Search by Order ID, product, or buyer...",
+    "sort": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "highestTotal": "Highest total"
+    },
+    "columns": {
+      "orderId": "Order ID",
+      "product": "Product",
+      "location": "Delivery & Location",
+      "communicate": "Contact Buyer",
+      "total": "Total Amount",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "verifyPaymentButton": "Verify payment",
+    "verifySheet": {
+      "title": "Verify Manual Payment",
+      "description": "Review buyer payment submission and verify against your mobile money / bank statements.",
+      "payerPhone": "Payer Phone",
+      "network": "Network",
+      "reference": "Transaction Reference",
+      "screenshot": "Payment Screenshot",
+      "expectedAmount": "Expected Amount",
+      "warningNote": "Note: Buyer's submitted number and reference are NOT proof until you confirm receipt in your own mobile-money or bank history.",
+      "confirm": "Confirm Payment",
+      "reject": "Reject Payment",
+      "rejectionReasonPrompt": "Enter reason for rejection:",
+      "reasonRequired": "Rejection reason is required."
+    }
+  },
+  "sellerShipping": {
+    "title": "Delivery Options",
+    "description": "Define shipping regions, pickup points, and delivery pricing for your buyers.",
+    "addOption": "Add delivery option",
+    "summary": {
+      "total": "Total options: {count}",
+      "active": "Active options: {count}",
+      "regions": "Regions covered: {count}"
+    },
+    "columns": {
+      "name": "Option Name",
+      "contact": "Contact Phone",
+      "places": "Covered Places",
+      "price": "Price",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "free": "Free",
+    "active": "Active",
+    "inactive": "Inactive",
+    "sheet": {
+      "addTitle": "Add Delivery Option",
+      "editTitle": "Edit Delivery Option",
+      "nameLabel": "Option Name",
+      "namePlaceholder": "e.g., Express Courier Dar es Salaam",
+      "phoneLabel": "Contact Phone (optional)",
+      "phonePlaceholder": "+255712345678",
+      "placesLabel": "Select Covered Regions",
+      "priceLabel": "Delivery Price (TZS)",
+      "activeLabel": "Active for checkout",
+      "save": "Save Delivery Option",
+      "cancel": "Cancel"
+    },
+    "emptyState": {
+      "title": "No delivery options configured",
+      "description": "Buyers cannot check out without at least one active delivery option.",
+      "cta": "Add delivery option"
+    }
+  },
+  "sellerNewProduct": {
+    "title": "Add New Product",
+    "description": "Product creation form placeholder.",
+    "notAvailable": "Product creation form is not available yet in this phase. Real form arrives in Phase 4."
+  },
+  "sellerRenewProduct": {
+    "title": "Renew Product Listing",
+    "description": "Extend listing validity for another 90 days.",
+    "productTitle": "Product: {title}",
+    "currentExpiry": "Current expiry: {date}",
+    "renewButton": "Renew Listing (+90 Days)",
+    "successMessage": "Listing successfully renewed for 90 days!"
   }
 }

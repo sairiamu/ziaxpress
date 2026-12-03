@@ -11,9 +11,8 @@ describe("Status Constants", () => {
   it("matches documented order statuses", () => {
     expect(ORDER_STATUS).toEqual([
       "placed",
-      "confirmed",
-      "preparing",
-      "dispatched",
+      "processing",
+      "shipped",
       "delivered",
       "cancelled",
       "expired",
@@ -32,6 +31,7 @@ describe("Status Constants", () => {
 
   it("matches documented seller application statuses", () => {
     expect(SELLER_APPLICATION_STATUS).toEqual([
+      "pending_review",
       "draft",
       "submitted",
       "in_review",
@@ -43,7 +43,7 @@ describe("Status Constants", () => {
   });
 
   it("matches documented product statuses", () => {
-    expect(PRODUCT_STATUS).toEqual(["draft", "published", "unpublished", "removed"]);
+    expect(PRODUCT_STATUS).toEqual(["draft", "published", "unpublished", "removed", "expired"]);
   });
 
   it("matches documented store statuses", () => {

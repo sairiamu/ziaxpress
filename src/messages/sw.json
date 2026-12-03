@@ -133,5 +133,155 @@
   },
   "carousel": {
     "label": "Bidhaa zilizochaguliwa"
+  },
+  "sellerDashboard": {
+    "title": "Dashibodi ya Muuzaji",
+    "description": "Simamia mwenendo wa duka lako, oda, na bidhaa zako.",
+    "pendingReviewBanner": "Duka lako linasubiri ukaguzi wa msimamizi. Unaweza kujenga duka lako na kuandaa bidhaa; kuchapisha na kupokea oda zitafunguliwa baada ya ukaguzi.",
+    "suspendedBanner": "Duka lako limesimamishwa. Tafadhali wasiliana na msaada.",
+    "stats": {
+      "needsVerification": "Inahitaji uthibitisho",
+      "awaitingPayment": "Inasubiri malipo",
+      "inProgress": "Inaendelea",
+      "lowOrOutOfStock": "Stock ndogo au imeisha"
+    },
+    "recentOrders": "Oda za hivi karibuni",
+    "addProductCta": "Ongeza bidhaa yako ya kwanza",
+    "emptyProductsTitle": "Hakuna bidhaa zilizoorodheshwa bado",
+    "emptyProductsHint": "Anza kwa kuongeza bidhaa yako ya kwanza kwenye orodha ya duka lako."
+  },
+  "sellerProducts": {
+    "title": "Bidhaa na Hifadhi",
+    "description": "Simamia orodha ya bidhaa zako, viwango vya stock, na muda wa kuisha kwa bidhaa.",
+    "addProduct": "Ongeza bidhaa",
+    "tabs": {
+      "all": "Zote",
+      "drafts": "Rasimu",
+      "empty": "Zimeisha Stock",
+      "expired": "Zimepitwa na wakati"
+    },
+    "searchPlaceholder": "Tafuta bidhaa kwa jina...",
+    "sort": {
+      "newest": "Mpya zaidi",
+      "qtyAsc": "Stock: ndogo hadi kubwa",
+      "qtyDesc": "Stock: kubwa hadi ndogo",
+      "expiringSoon": "Zinaisha hivi karibuni"
+    },
+    "columns": {
+      "name": "Jina la Bidhaa",
+      "qty": "Stock",
+      "expires": "Muda wa Kuisha",
+      "url": "Kiungo cha Hadhara",
+      "status": "Hali",
+      "actions": "Vitendo"
+    },
+    "actions": {
+      "edit": "Hariri",
+      "viewPage": "Ondoa/Onyesha ukurasa",
+      "copyLink": "Nakili kiungo",
+      "renew": "Onyesha upya (siku 90)",
+      "publish": "Chapisha",
+      "unpublish": "Ondoa uchapishaji"
+    },
+    "blockedPublish": "Kuchapisha kumezuiwa hadi duka lako liidhinishwe na msimamizi.",
+    "noExpiry": "Haina ukomo",
+    "daysLeft": "Siku {days} zimebaki",
+    "expired": "Imeisha muda",
+    "linkCopiedToast": "Kiungo cha bidhaa kimenakiliwa kwenye ubao wa kunakili!"
+  },
+  "sellerOrders": {
+    "title": "Oda za Wateja",
+    "description": "Fuatilia utimizaji wa oda, malipo yaliyowasilishwa, na wasiliana na wanunuzi.",
+    "tabs": {
+      "all": "Zote",
+      "needsVerification": "Inahitaji uthibitisho",
+      "awaitingPayment": "Inasubiri malipo",
+      "inProgress": "Inaendelea",
+      "delivered": "Imewasilishwa",
+      "cancelledExpired": "Imesitishwa / Imeisha",
+      "needsAttention": "Inahitaji uangalizi"
+    },
+    "searchPlaceholder": "Tafuta kwa namba ya oda, bidhaa, au mnunuzi...",
+    "sort": {
+      "newest": "Mpya zaidi",
+      "oldest": "Ya zamani zaidi",
+      "highestTotal": "Jumla kubwa zaidi"
+    },
+    "columns": {
+      "orderId": "Namba ya Oda",
+      "product": "Bidhaa",
+      "location": "Mahali na Usafirishaji",
+      "communicate": "Wasiliana na Mnunuzi",
+      "total": "Jumla Kuu",
+      "status": "Hali",
+      "actions": "Vitendo"
+    },
+    "verifyPaymentButton": "Thibitisha malipo",
+    "verifySheet": {
+      "title": "Thibitisha Malipo ya Mwongozo",
+      "description": "Pitia malipo yaliyowasilishwa na mnunuzi na uhakiki kwenye rekodi zako za pesa za simu / benki.",
+      "payerPhone": "Namba ya Simu ya Mlipaji",
+      "network": "Mtandao",
+      "reference": "Namba ya Muamala",
+      "screenshot": "Picha ya Malipo",
+      "expectedAmount": "Kiasi Kinachotarajiwa",
+      "warningNote": "Kumbuka: Namba na namba ya muamala iliyowasilishwa na mnunuzi si ushahidi hadi uthibitishe kupokea pesa kwenye akaunti yako mwenyewe.",
+      "confirm": "Thibitisha Malipo",
+      "reject": "Kataa Malipo",
+      "rejectionReasonPrompt": "Weka sababu ya kukataa:",
+      "reasonRequired": "Sababu ya kukataa inahitajika."
+    }
+  },
+  "sellerShipping": {
+    "title": "Chaguo za Usafirishaji",
+    "description": "Weka maeneo ya usafirishaji, vituo vya kuchukua, na bei za usafirishaji kwa wanunuzi wako.",
+    "addOption": "Ongeza chaguo la usafirishaji",
+    "summary": {
+      "total": "Jumla ya chaguo: {count}",
+      "active": "Chaguo hai: {count}",
+      "regions": "Mikoa iliyofunikwa: {count}"
+    },
+    "columns": {
+      "name": "Jina la Chaguo",
+      "contact": "Simu ya Mawasiliano",
+      "places": "Maeneo Yaliyofunikwa",
+      "price": "Bei",
+      "status": "Hali",
+      "actions": "Vitendo"
+    },
+    "free": "Bure",
+    "active": "Hai",
+    "inactive": "Haifanyi kazi",
+    "sheet": {
+      "addTitle": "Ongeza Chaguo la Usafirishaji",
+      "editTitle": "Hariri Chaguo la Usafirishaji",
+      "nameLabel": "Jina la Chaguo",
+      "namePlaceholder": "mf., Usafirishaji wa Haraka Dar es Salaam",
+      "phoneLabel": "Simu ya Mawasiliano (si lazima)",
+      "phonePlaceholder": "+255712345678",
+      "placesLabel": "Chagua Mikoa Inayofunikwa",
+      "priceLabel": "Bei ya Usafirishaji (TZS)",
+      "activeLabel": "Inafanya kazi wakati wa malipo",
+      "save": "Hifadhi Chaguo la Usafirishaji",
+      "cancel": "Ghairi"
+    },
+    "emptyState": {
+      "title": "Hakuna chaguo la usafirishaji lililowekwa",
+      "description": "Wanunuzi hawawezi kukamilisha malipo bila angalau chaguo moja hai la usafirishaji.",
+      "cta": "Ongeza chaguo la usafirishaji"
+    }
+  },
+  "sellerNewProduct": {
+    "title": "Ongeza Bidhaa Mpya",
+    "description": "Fomu ya kuunda bidhaa.",
+    "notAvailable": "Fomu ya kuunda bidhaa haipatikani bado katika awamu hii. Fomu halisi itawasili katika Awamu ya 4."
+  },
+  "sellerRenewProduct": {
+    "title": "Onyesha Upya Orodha ya Bidhaa",
+    "description": "Ongeza muda wa uhalali wa orodha kwa siku nyingine 90.",
+    "productTitle": "Bidhaa: {title}",
+    "currentExpiry": "Muda wa sasa wa kuisha: {date}",
+    "renewButton": "Onyesha Upya Orodha (+Siku 90)",
+    "successMessage": "Orodha imeonyeshwa upya kwa mafanikio kwa siku 90!"
   }
 }

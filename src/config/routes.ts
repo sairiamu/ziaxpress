@@ -22,6 +22,7 @@ export const routes = {
   seller: {
     dashboard: () => `${ACCOUNT_PREFIX}/store/dashboard`,
     products: () => `${ACCOUNT_PREFIX}/store/products`,
+    productsNew: () => `${ACCOUNT_PREFIX}/store/products/new`,
     orders: () => `${ACCOUNT_PREFIX}/store/orders`,
     shipping: () => `${ACCOUNT_PREFIX}/store/shipping`,
     payments: () => `${ACCOUNT_PREFIX}/store/payments`,

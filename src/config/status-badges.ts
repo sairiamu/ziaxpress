@@ -17,15 +17,15 @@ export const PAYMENT_STATUS_BADGE = {
 
 export const ORDER_STATUS_BADGE = {
   placed: "neutral",
-  confirmed: "info",
-  preparing: "info",
-  dispatched: "info",
+  processing: "info",
+  shipped: "info",
   delivered: "success",
   cancelled: "danger",
   expired: "neutral",
 } satisfies Record<OrderStatus, BadgeVariant>;
 
 export const SELLER_APPLICATION_STATUS_BADGE = {
+  pending_review: "warning",
   draft: "neutral",
   submitted: "info",
   in_review: "info",
@@ -40,6 +40,7 @@ export const PRODUCT_STATUS_BADGE = {
   published: "success",
   unpublished: "neutral",
   removed: "danger",
+  expired: "warning",
 } satisfies Record<ProductStatus, BadgeVariant>;
 
 export const STORE_STATUS_BADGE = {

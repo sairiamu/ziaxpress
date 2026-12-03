@@ -1,0 +1,435 @@
+/**
+ * In-memory seller fixture store for dev & test use.
+ * Implements seller isolation, >30 products, >30 orders, delivery options, and mutations.
+ */
+import {
+  OrderStatus,
+  PaymentStatus,
+  ProductStatus,
+  SellerApplicationStatus,
+} from "@/config/statuses";
+
+export type SellerProfile = {
+  id: string;
+  name: string;
+  sellerStatus: SellerApplicationStatus;
+};
+
+export type FixtureProductItem = {
+  id: string;
+  sellerId: string;
+  title: string;
+  brand: string;
+  price: number;
+  quantity: number;
+  slug: string;
+  status: ProductStatus;
+  expiresAt: string | null; // ISO string
+  createdAt: string;
+  thumbnail: string;
+};
+
+export type FixtureOrderItem = {
+  id: string;
+  sellerId: string;
+  customerName: string;
+  customerPhone?: string;
+  deliveryOptionName: string;
+  location: string;
+  total: number;
+  fulfilmentStatus: OrderStatus;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+  items: { title: string; quantity: number; unitPrice: number }[];
+  paymentDetails?: {
+    payerPhone: string;
+    network: string;
+    reference: string;
+    screenshotUrl?: string;
+  };
+  auditLog: { timestamp: string; action: string; actor: string; details: string }[];
+  rejectionReason?: string;
+};
+
+export type FixtureDeliveryOption = {
+  id: string;
+  sellerId: string;
+  name: string;
+  contactPhone?: string;
+  places: string[];
+  price: number;
+  active: boolean;
+};
+
+export const SEED_REGIONS = [
+  "Dar es Salaam",
+  "Arusha",
+  "Mwanza",
+  "Dodoma",
+  "Mbeya",
+  "Zanzibar",
+  "Kilimanjaro",
+  "Tanga",
+  "Morogoro",
+  "Tabora",
+];
+
+// In-memory mutable database
+class SellerFixtureStore {
+  private currentSellerId: string = "seller-1";
+
+  private sellers: Record<string, SellerProfile> = {
+    "seller-1": {
+      id: "seller-1",
+      name: "Mama Aisha Textiles & Crafts (Approved)",
+      sellerStatus: "approved",
+    },
+    "seller-2": {
+      id: "seller-2",
+      name: "Kili Fresh Produce (Pending)",
+      sellerStatus: "pending_review",
+    },
+  };
+
+  private products: FixtureProductItem[] = [];
+  private orders: FixtureOrderItem[] = [];
+  private deliveryOptions: FixtureDeliveryOption[] = [];
+
+  constructor() {
+    this.seed();
+  }
+
+  public getCurrentSellerId(): string {
+    return this.currentSellerId;
+  }
+
+  public setCurrentSellerId(id: string): void {
+    this.currentSellerId = id;
+  }
+
+  public getSeller(sellerId: string): SellerProfile {
+    return this.sellers[sellerId] || this.sellers["seller-1"]!;
+  }
+
+  public setSellerStatus(sellerId: string, status: SellerApplicationStatus): void {
+    if (this.sellers[sellerId]) {
+      this.sellers[sellerId]!.sellerStatus = status;
+    }
+  }
+
+  private seed() {
+    const now = Date.now();
+    const day = 86400000;
+
+    // Seed Products for seller-1 (>30 items)
+    const brands = [
+      "Kitenge Co",
+      "Arusha Handcrafted",
+      "Kilimanjaro Roasters",
+      "Swahili Artisans",
+      "Zanzibar Spices Ltd",
+    ];
+    const adjectives = [
+      "Authentic Handwoven Premium Quality Traditional East African",
+      "Vibrant Colorful Festival Celebration Special Edition",
+      "Organic Pure Natural Eco-Friendly Artisan Crafted",
+      "Classic Heritage Collector's Item Limited Production",
+    ];
+    const nouns = [
+      "Kitenge Ankara Fabric Dress Material 6 Yards",
+      "Handwoven Iringa Sisal Storage Basket with Leather Handles",
+      "Pure Kilimanjaro Ground Coffee Beans Arabica Blend 1kg",
+      "Maasai Beaded Genuine Leather Comfortable Walking Sandals",
+      "Zanzibar Exotic Spice Collection Gift Box Cloves Cinnamon",
+      "Coconut Wood Carved Kitchen Utensil Serving Spoon Set",
+      "Tingatinga Original Canvas Oil Painting Wildlife Safari",
+      "Embroidered Kofia Hat Traditional Swahili Headwear",
+      "Tabora Pure Wildflower Organic Honey Glass Jar 500ml",
+      "Handcrafted Genuine Leather Laptop Backpack Vintage Brown",
+    ];
+
+    for (let i = 1; i <= 35; i++) {
+      let status: ProductStatus = "published";
+      let expiresAt: string | null = new Date(now + 45 * day).toISOString();
+      let quantity = 15;
+
+      if (i === 1) {
+        expiresAt = new Date(now + 3 * day).toISOString();
+      } else if (i === 2) {
+        expiresAt = new Date(now - 5 * day).toISOString();
+        status = "published";
+      } else if (i === 3) {
+        quantity = 0;
+      } else if (i === 4 || i > 30) {
+        status = "draft";
+        expiresAt = null;
+      }
+
+      const titleLong = `${adjectives[i % adjectives.length]} ${nouns[i % nouns.length]} #${i}`;
+      this.products.push({
+        id: `prod-${i}`,
+        sellerId: "seller-1",
+        title: titleLong,
+        brand: brands[i % brands.length] || "General Brand",
+        price: i * 3500 + 10000,
+        quantity,
+        slug: `product-${i}-${i}`,
+        status,
+        expiresAt,
+        createdAt: new Date(now - i * day).toISOString(),
+        thumbnail: `https://picsum.photos/seed/prod-${i}/200/200`,
+      });
+    }
+
+    // Seed 5 products for seller-2
+    for (let i = 1; i <= 5; i++) {
+      this.products.push({
+        id: `seller2-prod-${i}`,
+        sellerId: "seller-2",
+        title: `Seller 2 Exclusive Product ${i}`,
+        brand: "Other Brand",
+        price: 20000,
+        quantity: 10,
+        slug: `seller2-prod-${i}`,
+        status: "published",
+        expiresAt: new Date(now + 60 * day).toISOString(),
+        createdAt: new Date().toISOString(),
+        thumbnail: `https://picsum.photos/seed/s2-${i}/200/200`,
+      });
+    }
+
+    // Seed Orders for seller-1 (>30 items)
+    const orderStatuses: OrderStatus[] = [
+      "placed",
+      "processing",
+      "shipped",
+      "delivered",
+      "cancelled",
+      "expired",
+    ];
+    const paymentStatuses: PaymentStatus[] = [
+      "awaiting_payment",
+      "submitted",
+      "confirmed",
+      "rejected",
+      "expired",
+    ];
+    const customers = [
+      "Juma Hassan",
+      "Baraka Mwakyusa",
+      "Neema Kimaro",
+      "Amina Juma",
+      "Rashid Omar",
+      "Grace Mushi",
+      "Hassan Ally",
+      "Zainab Bakari",
+      "David Mollel",
+      "Sarah John",
+    ];
+
+    for (let i = 1; i <= 35; i++) {
+      const oStatus: OrderStatus = orderStatuses[i % orderStatuses.length] || "placed";
+      const pStatus: PaymentStatus =
+        i === 1 ? "submitted" : paymentStatuses[i % paymentStatuses.length] || "awaiting_payment";
+
+      this.orders.push({
+        id: `ORD-90${i < 10 ? `0${i}` : i}`,
+        sellerId: "seller-1",
+        customerName: customers[i % customers.length] || "Customer",
+        customerPhone: i % 2 === 0 ? `+25571${i}234567` : undefined,
+        deliveryOptionName: i % 2 === 0 ? "Express Delivery" : "Standard Door Delivery",
+        location: `${SEED_REGIONS[i % SEED_REGIONS.length]}, Tanzania`,
+        total: i * 12000 + 15000,
+        fulfilmentStatus: oStatus,
+        paymentStatus: pStatus,
+        createdAt: new Date(now - i * 3600000 * 4).toISOString(),
+        items: [
+          { title: `Kitenge Ankara Fabric (6 yards) #${i}`, quantity: 2, unitPrice: 22500 },
+          ...(i % 3 === 0
+            ? [{ title: `Handwoven Iringa Basket #${i}`, quantity: 1, unitPrice: 18000 }]
+            : []),
+        ],
+        paymentDetails:
+          pStatus === "submitted" || pStatus === "confirmed"
+            ? {
+                payerPhone: `+255712${i}34567`,
+                network: "M-Pesa",
+                reference: `TXN987654${i}`,
+              }
+            : undefined,
+        auditLog: [
+          {
+            timestamp: new Date(now - i * 3600000 * 4).toISOString(),
+            action: "ORDER_PLACED",
+            actor: "customer",
+            details: "Order placed successfully",
+          },
+        ],
+      });
+    }
+
+    // Seed 2 orders for seller-2
+    this.orders.push({
+      id: `ORD-S2-01`,
+      sellerId: "seller-2",
+      customerName: "Buyer Two",
+      customerPhone: "+255765432109",
+      deliveryOptionName: "Local Pickup",
+      location: "Arusha, Tanzania",
+      total: 50000,
+      fulfilmentStatus: "placed",
+      paymentStatus: "awaiting_payment",
+      createdAt: new Date().toISOString(),
+      items: [{ title: "Seller 2 Item", quantity: 1, unitPrice: 50000 }],
+      auditLog: [],
+    });
+
+    // Seed Delivery Options for seller-1
+    this.deliveryOptions.push(
+      {
+        id: "del-1",
+        sellerId: "seller-1",
+        name: "Standard Delivery (Dar es Salaam)",
+        contactPhone: "+255712345678",
+        places: ["Dar es Salaam", "Pwani"],
+        price: 5000,
+        active: true,
+      },
+      {
+        id: "del-2",
+        sellerId: "seller-1",
+        name: "Nationwide Courier (All Regions)",
+        contactPhone: "+255712345678",
+        places: SEED_REGIONS,
+        price: 15000,
+        active: true,
+      },
+      {
+        id: "del-3",
+        sellerId: "seller-1",
+        name: "In-Store Pickup (Kariakoo)",
+        contactPhone: undefined,
+        places: ["Dar es Salaam"],
+        price: 0,
+        active: false,
+      }
+    );
+
+    this.deliveryOptions.push({
+      id: "del-s2-1",
+      sellerId: "seller-2",
+      name: "Arusha Regional Delivery",
+      places: ["Arusha"],
+      price: 10000,
+      active: true,
+    });
+  }
+
+  public getProducts(sellerId: string): FixtureProductItem[] {
+    return this.products.filter((p) => p.sellerId === sellerId);
+  }
+
+  public getOrders(sellerId: string): FixtureOrderItem[] {
+    return this.orders.filter((o) => o.sellerId === sellerId);
+  }
+
+  public getDeliveryOptions(sellerId: string): FixtureDeliveryOption[] {
+    return this.deliveryOptions.filter((d) => d.sellerId === sellerId);
+  }
+
+  public publishProduct(sellerId: string, productId: string): boolean {
+    const seller = this.getSeller(sellerId);
+    if (seller.sellerStatus !== "approved") {
+      throw new Error("Publishing is blocked when seller status is not approved.");
+    }
+    const product = this.products.find((p) => p.id === productId && p.sellerId === sellerId);
+    if (!product) return false;
+    product.status = "published";
+    return true;
+  }
+
+  public unpublishProduct(sellerId: string, productId: string): boolean {
+    const product = this.products.find((p) => p.id === productId && p.sellerId === sellerId);
+    if (!product) return false;
+    product.status = "unpublished";
+    return true;
+  }
+
+  public renewProduct(sellerId: string, productId: string): boolean {
+    const product = this.products.find((p) => p.id === productId && p.sellerId === sellerId);
+    if (!product) return false;
+    const LISTING_DURATION_DAYS = 90;
+    const now = Date.now();
+    product.expiresAt = new Date(now + LISTING_DURATION_DAYS * 86400000).toISOString();
+    if (product.status === "expired" || product.status === "unpublished") {
+      product.status = "published";
+    }
+    return true;
+  }
+
+  public verifyPayment(
+    sellerId: string,
+    orderId: string,
+    action: "confirm" | "reject",
+    rejectionReason?: string
+  ): boolean {
+    const order = this.orders.find((o) => o.id === orderId && o.sellerId === sellerId);
+    if (!order) return false;
+
+    if (order.paymentStatus !== "submitted") {
+      throw new Error(`Illegal payment transition from ${order.paymentStatus} to ${action}.`);
+    }
+
+    const oldStatus = order.paymentStatus;
+    if (action === "confirm") {
+      order.paymentStatus = "confirmed";
+    } else {
+      if (!rejectionReason) throw new Error("Rejection reason is required");
+      order.paymentStatus = "rejected";
+      order.rejectionReason = rejectionReason;
+    }
+
+    order.auditLog.push({
+      timestamp: new Date().toISOString(),
+      action: `PAYMENT_${action.toUpperCase()}`,
+      actor: sellerId,
+      details: `Payment transitioned from ${oldStatus} to ${order.paymentStatus}${rejectionReason ? `: ${rejectionReason}` : ""}`,
+    });
+
+    return true;
+  }
+
+  public toggleDeliveryOption(sellerId: string, optionId: string): boolean {
+    const option = this.deliveryOptions.find((d) => d.id === optionId && d.sellerId === sellerId);
+    if (!option) return false;
+    option.active = !option.active;
+    return true;
+  }
+
+  public deleteDeliveryOption(sellerId: string, optionId: string): boolean {
+    const index = this.deliveryOptions.findIndex(
+      (d) => d.id === optionId && d.sellerId === sellerId
+    );
+    if (index === -1) return false;
+    this.deliveryOptions.splice(index, 1);
+    return true;
+  }
+
+  public addDeliveryOption(
+    sellerId: string,
+    data: { name: string; contactPhone?: string; places: string[]; price: number; active: boolean }
+  ): FixtureDeliveryOption {
+    const newOpt: FixtureDeliveryOption = {
+      id: `del-${Date.now()}`,
+      sellerId,
+      ...data,
+    };
+    this.deliveryOptions.push(newOpt);
+    return newOpt;
+  }
+}
+
+export const sellerStore = new SellerFixtureStore();
+export function getCurrentSeller(): string {
+  return sellerStore.getCurrentSellerId();
+}

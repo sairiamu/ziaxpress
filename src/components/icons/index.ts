@@ -36,5 +36,8 @@ export {
   CreditCard,
   Smartphone,
   Share2,
+  Copy,
+  Trash2,
+  Edit,
   LayoutDashboard as Dashboard,
 } from "lucide-react";
