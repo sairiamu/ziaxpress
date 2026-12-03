@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/i18n/**"],
+    ignores: ["src/components/ui/**", "src/components/icons/**", "src/i18n/**"],
     rules: {
       "no-console": ["error", { allow: ["warn", "error"] }],
       "@typescript-eslint/no-explicit-any": "error",
@@ -29,6 +29,17 @@ const eslintConfig = defineConfig([
               ],
               message:
                 "Please import navigation utilities from '@/i18n/navigation' instead.",
+            },
+            {
+              name: "lucide-react",
+              message: "Please import icons from '@/components/icons' instead.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@radix-ui/*"],
+              message:
+                "Radix UI primitives can only be imported in src/components/ui/.",
             },
           ],
         },

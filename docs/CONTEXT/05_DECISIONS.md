@@ -70,3 +70,9 @@ Append-only. Never silently edit an agreed decision; add a new entry that supers
 - D-031 CONFIRMED: sellers give a mobile-money phone number and a bank/card account number; buyer pays manually (no online card checkout in MVP).
 - D-032 AGREED: next-intl approved for i18n.
 - Phase 0 review: functionally complete; close-out prompt issued (branch rename to main, push, measured contrast test, evidence). Phase 0b (i18n) prompt issued. Phase 0 stays 🟨 until evidence is reviewed.
+
+
+- D-033 AGREED (interpretation to confirm): buyer payment submission requires payer phone, network, transaction reference AND a screenshot. Implemented as one configuration constant so it can be relaxed later. Resolves Q-020. Update SPEC 07 accordingly.
+- D-034 AGREED: shadcn/ui is the UI base (resolves P-106). Source lives in src/components/ui and is ours to edit; third-party primitives are imported only there.
+- D-035 AGREED: new-seller trust safeguards (resolves P-107): admin phone check, report-seller button, fast suspend, new-seller order cap. Exact cap numbers remain OPEN (Q-023).
+- Phase 0 and 0b: implemented; evidence incomplete; housekeeping prompt issued. Status 🟨 until evidence is reviewed.

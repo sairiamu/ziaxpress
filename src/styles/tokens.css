@@ -45,6 +45,9 @@
   --radius-xl: 0.75rem;
   --radius-full: 9999px;
 
+  /* Touch Target */
+  --size-touch-min: 2.75rem; /* 44px */
+
   /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgba(36, 36, 36, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(36, 36, 36, 0.1), 0 2px 4px -1px rgba(36, 36, 36, 0.06);
@@ -91,6 +94,7 @@
   --color-border-strong: var(--color-ash);
   --color-action-primary: var(--color-orange);
   --color-action-primary-hover: var(--color-orange-600);
+  --color-action-primary-subtle: var(--color-orange-100);
   --color-on-action-primary: var(--color-charcoal);
   --color-focus-ring: var(--color-charcoal);
   --color-focus-ring-inverse: var(--color-white);
