@@ -40,19 +40,19 @@ export function ProductCard({
   return (
     <Card
       className={cn(
-        "group bg-bg-panel border-border-subtle relative flex flex-col overflow-hidden transition-all duration-200",
+        "group bg-bg-storefront-card text-text-on-steel border-border-subtle relative flex flex-col overflow-hidden transition-all duration-200",
         "@media (hover: hover):hover:-translate-y-1 @media (hover: hover):hover:shadow-lg",
         className
       )}
     >
-      <div className="relative">
+      <div className="bg-bg-steel-soft relative">
         <ProductMedia title={title} />
         {badge && <div className="absolute top-2 left-2 z-10">{badge}</div>}
       </div>
       <CardContent className="flex flex-1 flex-col justify-between p-4">
         <div>
-          {storeName && <p className="text-text-muted mb-1 text-xs">{storeName}</p>}
-          <h3 className="text-text-primary mb-2 line-clamp-2 text-sm font-semibold">
+          {storeName && <p className="text-text-on-steel mb-1 text-xs opacity-90">{storeName}</p>}
+          <h3 className="text-text-on-steel mb-2 line-clamp-2 text-sm font-semibold">
             <Link
               href={href}
               className="focus:ring-focus-ring rounded-sm focus:ring-2 focus:outline-none"
@@ -63,8 +63,10 @@ export function ProductCard({
           </h3>
         </div>
         <div>
-          <div className="text-text-primary mb-3 text-base font-bold">
-            {isPriceFrom && <span className="text-text-muted mr-1 text-xs font-normal">From</span>}
+          <div className="text-text-on-steel mb-3 text-base font-bold">
+            {isPriceFrom && (
+              <span className="text-text-on-steel mr-1 text-xs font-normal opacity-85">From</span>
+            )}
             {formatTzs(price)}
           </div>
           <Button
@@ -77,7 +79,7 @@ export function ProductCard({
             className={cn(
               "relative z-10 h-9 w-full rounded-full text-xs font-semibold",
               isSoldOut
-                ? "bg-bg-steel text-text-muted cursor-not-allowed"
+                ? "bg-bg-steel text-text-on-steel cursor-not-allowed opacity-75"
                 : "bg-action-primary text-on-action-primary hover:bg-action-primary-hover"
             )}
           >

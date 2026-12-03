@@ -13,32 +13,32 @@ export function LanguageSwitcher() {
   const enPath = isSw ? pathname.replace(/^\/sw/, "/en") : isEn ? pathname : `/en${pathname}`;
 
   return (
-    <div className="flex items-center gap-1.5 text-sm" aria-label="Language selector">
-      <Globe className="text-text-muted h-4 w-4" aria-hidden="true" />
-      <Link
-        href={enPath}
-        aria-current={isEn ? "page" : undefined}
-        className={`rounded px-2 py-1 transition-colors ${
-          isEn
-            ? "bg-action-primary text-on-action-primary font-semibold"
-            : "text-text-muted hover:text-text-primary"
-        }`}
-      >
-        English
-      </Link>
-      <span className="text-border-strong" aria-hidden="true">
-        /
-      </span>
+    <div className="flex items-center gap-1.5 text-xs font-semibold" aria-label="Language selector">
+      <Globe className="text-text-muted h-3.5 w-3.5" aria-hidden="true" />
       <Link
         href={swPath}
         aria-current={isSw ? "page" : undefined}
-        className={`rounded px-2 py-1 transition-colors ${
+        className={`rounded px-1.5 py-0.5 transition-colors ${
           isSw
-            ? "bg-action-primary text-on-action-primary font-semibold"
+            ? "bg-action-primary text-on-action-primary font-bold"
             : "text-text-muted hover:text-text-primary"
         }`}
       >
-        Kiswahili
+        SW
+      </Link>
+      <span className="text-border-strong" aria-hidden="true">
+        |
+      </span>
+      <Link
+        href={enPath}
+        aria-current={isEn ? "page" : undefined}
+        className={`rounded px-1.5 py-0.5 transition-colors ${
+          isEn
+            ? "bg-action-primary text-on-action-primary font-bold"
+            : "text-text-muted hover:text-text-primary"
+        }`}
+      >
+        EN
       </Link>
     </div>
   );

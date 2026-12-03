@@ -22,7 +22,11 @@
     "sell": "Uza",
     "menu": "Menyu",
     "account": "Akaunti",
-    "skipToContent": "Ruka hadi maudhui"
+    "skipToContent": "Ruka hadi maudhui",
+    "openMenu": "Fungua menyu",
+    "sellerDashboard": "Dashibodi ya muuzaji",
+    "settings": "Mipangilio",
+    "logout": "Ondoka"
   },
   "language": {
     "label": "Lugha",

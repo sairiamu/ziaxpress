@@ -1,6 +1,8 @@
+/* eslint-disable no-console */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { BADGE_VARIANT_TOKENS } from "@/components/ui/badge";
 
 function parseCssVariables(cssContent: string): {
   root: Record<string, string>;
@@ -51,7 +53,7 @@ function resolveColor(colorValue: string, vars: Record<string, string>): string 
 }
 
 function hexToRgb(hex: string): [number, number, number] {
-  let cleanHex = hex.replace("#", "");
+  let cleanHex = hex.replace("#", "").trim();
   if (cleanHex.length === 3) {
     cleanHex = cleanHex
       .split("")
@@ -62,12 +64,13 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
 
+function linearize(v: number): number {
+  const val = v / 255;
+  return val <= 0.04045 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
+}
+
 function getLuminance(r: number, g: number, b: number): number {
-  const a = [r, g, b].map((v) => {
-    const val = v / 255;
-    return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
-  });
-  return a[0]! * 0.2126 + a[1]! * 0.7152 + a[2]! * 0.0722;
+  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
 }
 
 function getContrastRatio(hex1: string, hex2: string): number {
@@ -85,7 +88,32 @@ describe("WCAG Contrast Ratio Enforcement & Border Token Checks (Light & Dark Th
   const cssContent = fs.readFileSync(realCssPath, "utf8");
   const { root: lightVars, dark: darkVars } = parseCssVariables(cssContent);
 
-  function testTheme(vars: Record<string, string>) {
+  it("reproduces known contrast values within 0.02", () => {
+    const checks = [
+      { hex1: "#242424", hex2: "#E6E6E6", expected: 12.44 },
+      { hex1: "#242424", hex2: "#FFFFFF", expected: 15.52 },
+      { hex1: "#333333", hex2: "#E6E6E6", expected: 10.12 },
+      { hex1: "#333333", hex2: "#FFFFFF", expected: 12.63 },
+      { hex1: "#F2F5F7", hex2: "#333333", expected: 11.54 },
+      { hex1: "#F2F5F7", hex2: "#4D4D4D", expected: 7.72 },
+      { hex1: "#A3A3A3", hex2: "#4D4D4D", expected: 3.35 },
+      { hex1: "#767676", hex2: "#FFFFFF", expected: 4.54 },
+      { hex1: "#666666", hex2: "#E6E6E6", expected: 4.6 },
+      { hex1: "#666666", hex2: "#FFFFFF", expected: 5.74 },
+      { hex1: "#CCCCCC", hex2: "#4D4D4D", expected: 5.26 },
+      { hex1: "#CCCCCC", hex2: "#333333", expected: 7.87 },
+      { hex1: "#CCCCCC", hex2: "#666666", expected: 3.58 },
+      { hex1: "#FFFFFF", hex2: "#A32116", expected: 7.54 },
+      { hex1: "#FFFFFF", hex2: "#242424", expected: 15.52 },
+    ];
+
+    for (const c of checks) {
+      const ratio = getContrastRatio(c.hex1, c.hex2);
+      expect(Math.abs(ratio - c.expected)).toBeLessThanOrEqual(0.02);
+    }
+  });
+
+  function testTheme(themeName: string, vars: Record<string, string>) {
     const bgPage = resolveColor(vars["color-bg-page"] || "", vars);
     const bgPanel = resolveColor(vars["color-bg-panel"] || "", vars);
     const bgRaised = resolveColor(vars["color-bg-raised"] || "", vars);
@@ -117,9 +145,9 @@ describe("WCAG Contrast Ratio Enforcement & Border Token Checks (Light & Dark Th
       { name: "text-primary on bg-page", fg: textPrimary, bg: bgPage, min: 4.5 },
       { name: "text-primary on bg-panel", fg: textPrimary, bg: bgPanel, min: 4.5 },
       { name: "text-primary on bg-raised", fg: textPrimary, bg: bgRaised, min: 4.5 },
+      // D-055: text-muted only on bg-page and bg-panel
       { name: "text-muted on bg-page", fg: textMuted, bg: bgPage, min: 4.5 },
       { name: "text-muted on bg-panel", fg: textMuted, bg: bgPanel, min: 4.5 },
-      { name: "text-muted on bg-raised", fg: textMuted, bg: bgRaised, min: 4.5 },
       { name: "text-on-steel on bg-steel", fg: textOnSteel, bg: bgSteel, min: 4.5 },
       { name: "text-on-steel on bg-steel-soft", fg: textOnSteel, bg: bgSteelSoft, min: 4.5 },
       {
@@ -153,18 +181,30 @@ describe("WCAG Contrast Ratio Enforcement & Border Token Checks (Light & Dark Th
       { name: "focus-ring on bg-panel", fg: focusRing, bg: bgPanel, min: 3.0 },
     ];
 
+    console.log(`\n=== Contrast Pairs for ${themeName} Theme ===`);
     for (const pair of pairs) {
       const ratio = getContrastRatio(pair.fg, pair.bg);
+      console.log(`[${themeName}] ${pair.name}: ${ratio.toFixed(2)}:1 (min ${pair.min})`);
       expect(ratio).toBeGreaterThanOrEqual(pair.min);
     }
   }
 
   it("meets WCAG contrast requirements in Light theme", () => {
-    testTheme(lightVars);
+    testTheme("Light", lightVars);
   });
 
   it("meets WCAG contrast requirements in Dark theme", () => {
-    testTheme(darkVars);
+    testTheme("Dark", darkVars);
+  });
+
+  it("tests badge variant token pairs for WCAG contrast >= 4.5", () => {
+    for (const [variantName, pair] of Object.entries(BADGE_VARIANT_TOKENS)) {
+      const fgResolved = resolveColor(pair.fg, lightVars);
+      const bgResolved = resolveColor(pair.bg, lightVars);
+      const ratio = getContrastRatio(fgResolved, bgResolved);
+      console.log(`Badge variant '${variantName}': ${ratio.toFixed(2)}:1`);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("ensures all border tokens are non-black and have adequate luminance", () => {

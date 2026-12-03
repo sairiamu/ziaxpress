@@ -17,17 +17,17 @@ export function StoreCard({ name, location, productCount, href, className }: Sto
   return (
     <Card
       className={cn(
-        "group bg-bg-panel border-border-subtle relative flex flex-col overflow-hidden p-5 transition-all duration-200",
+        "group bg-bg-storefront-card text-text-on-steel border-border-subtle relative flex flex-col overflow-hidden p-5 transition-all duration-200",
         "@media (hover: hover):hover:-translate-y-1 @media (hover: hover):hover:shadow-lg",
         className
       )}
     >
       <div className="mb-3 flex items-center gap-4">
-        <div className="bg-bg-steel text-text-on-steel flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-bold">
+        <div className="bg-bg-steel-soft text-text-on-steel flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-bold">
           {initial}
         </div>
         <div>
-          <h3 className="text-text-primary text-base font-semibold">
+          <h3 className="text-text-on-steel text-base font-semibold">
             <Link
               href={href}
               className="focus:ring-focus-ring rounded-sm focus:ring-2 focus:outline-none"
@@ -36,10 +36,10 @@ export function StoreCard({ name, location, productCount, href, className }: Sto
               {name}
             </Link>
           </h3>
-          <p className="text-text-muted text-xs">{location}</p>
+          <p className="text-text-on-steel text-xs opacity-90">{location}</p>
         </div>
       </div>
-      <div className="text-text-muted text-xs">
+      <div className="text-text-on-steel text-xs opacity-85">
         {productCount} {productCount === 1 ? "product" : "products"}
       </div>
     </Card>

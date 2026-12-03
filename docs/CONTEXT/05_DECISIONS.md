@@ -97,3 +97,10 @@ Append-only. Never silently edit an agreed decision; add a new entry that supers
 - D-048 AGREED: UI-first staging with fixtures. 1c = shells + composite components; 1d = storefront screens; 1e = seller dashboard screens. Fixtures live only under src/dev and dev routes; real data arrives in later phases.
 - D-049 AGREED: styled native <select> (NativeSelect), not a Radix Select, for low-end phones.
 - D-050 AGREED: route layout P-104 adopted: public /, buyer /account/**, seller tools /account/store/**, admin /admin/**.
+- D-051 AGREED: products have an optional `brand` attribute (the "Brand" filter in the designs). Filter options come from existing brand values.
+- D-052 AGREED: product page has "Order now" (primary) and "Add to cart" (secondary); Order now = add to cart then go to checkout (Phase 6). Share = native share sheet or copy link now; WhatsApp/Facebook/Telegram/X targets arrive in Phase 5.
+- D-053 AGREED: search and filters live in URL parameters (q, place, min, max, category, brand, sort, tab, page): shareable, server-renderable, works without JavaScript.
+- D-054 AGREED: page-level view components take typed view models and are fed by fixtures in dev pages now and by real data in later phases.
+- D-055 AGREED: text-muted is never used on steel or on dark raised surfaces; there, use text-on-steel or text-primary. Solid status badges use white text.
+- D-056 AGREED: theme toggle lives in footer and account menu, not in the header.
+- Review of 1b and 1c: not accepted; correction prompt (Part A) issued together with Phase 1d storefront screens (Part B).

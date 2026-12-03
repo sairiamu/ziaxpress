@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/composites/empty-state";
 import { PageHeader } from "@/components/composites/page-header";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { formatTzs } from "@/lib/money";
 
 export function CompositesDemo() {
   return (
@@ -47,7 +48,7 @@ export function CompositesDemo() {
             </Avatar>
             <div>
               <div className="font-semibold">Amina Seller</div>
-              <div className="text-text-muted text-xs">Verified Merchant</div>
+              <div className="text-text-muted text-xs">Seller</div>
             </div>
           </div>
         </div>
@@ -56,7 +57,7 @@ export function CompositesDemo() {
       <section className="space-y-4">
         <h2 className="border-border-subtle border-b pb-2 text-xl font-bold">4. StatCards</h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          <StatCard label="Total Revenue" value="TZS 2,450,000" hint="+12% from last week" />
+          <StatCard label="Total Revenue" value={formatTzs(2450000)} hint="+12% from last week" />
           <StatCard label="Active Orders" value="8" hint="Requires attention" />
           <StatCard label="Store Rating" value="4.9 / 5.0" />
         </div>

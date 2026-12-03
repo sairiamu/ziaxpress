@@ -4,6 +4,8 @@ import path from "node:path";
 const SRC_DIR = path.resolve("src");
 const EXCLUDES = [
   path.normalize("src/config/brand.ts"),
+  path.normalize("src/lib/money.ts"),
+  path.normalize("src/config/currency.ts"),
 ];
 
 function getAllFiles(dir, fileList = []) {
@@ -37,6 +39,7 @@ const hexColorRegex = /#[0-9a-fA-F]{3,8}\b/;
 const colorFuncRegex = /\b(rgb|rgba|hsl|hsla|oklch)\s*\(/i;
 const defaultPaletteColorRegex = /\b(bg|text|border|ring|divide|outline)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black)-[0-9a-z]+/i;
 const exactBlackUtilityRegex = /\b(bg|text|border|ring|divide|outline)-black\b/i;
+const moneyLiteralRegex = /(TZS|TSh)\s*\d+/i;
 
 for (const filePath of allFiles) {
   const content = fs.readFileSync(filePath, "utf8");
@@ -44,7 +47,7 @@ for (const filePath of allFiles) {
 
   lines.forEach((line, index) => {
     const lineNum = index + 1;
-    if (line.includes("token-check-ignore")) {
+    if (line.includes("token-check-ignore") || line.includes("i18n-ignore")) {
       return; // allowed via escape comment
     }
 
@@ -57,6 +60,8 @@ for (const filePath of allFiles) {
       violation = "Hex color literal detected";
     } else if (colorFuncRegex.test(line)) {
       violation = "CSS color function (rgb/hsl/oklch) detected";
+    } else if (moneyLiteralRegex.test(line) && !filePath.includes("money") && !filePath.includes("currency")) {
+      violation = "Hardcoded money literal (TZS/TSh followed by digit) detected outside money utilities";
     } else if (arbitraryMatch) {
       const val = arbitraryMatch[2];
       if (!val.includes("var(--") && !val.includes("env(")) {
@@ -74,7 +79,7 @@ for (const filePath of allFiles) {
 }
 
 if (hasError) {
-  console.error("\nToken check failed. Use design tokens from src/styles/tokens.css instead of hardcoded values, or add `// token-check-ignore: <reason>` if justified.");
+  console.error("\nToken check failed. Use design tokens from src/styles/tokens.css instead of hardcoded values, format money via formatTzs, or add `// token-check-ignore: <reason>` if justified.");
   process.exit(1);
 } else {
   console.log("✅ Token check passed successfully.");

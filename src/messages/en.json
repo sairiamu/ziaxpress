@@ -22,7 +22,11 @@
     "sell": "Sell",
     "menu": "Menu",
     "account": "Account",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "sellerDashboard": "Seller dashboard",
+    "settings": "Settings",
+    "logout": "Log out"
   },
   "language": {
     "label": "Language",

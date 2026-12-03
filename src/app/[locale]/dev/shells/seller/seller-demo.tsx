@@ -76,7 +76,11 @@ export function SellerDemo({ isLoading, isEmpty }: SellerDemoProps) {
             <Button variant="outline" size="sm" onClick={() => {}}>
               Export CSV
             </Button>
-            <Button size="sm" className="bg-action-primary text-on-action-primary" onClick={() => {}}>
+            <Button
+              size="sm"
+              className="bg-action-primary text-on-action-primary"
+              onClick={() => {}}
+            >
               New Product
             </Button>
           </div>
