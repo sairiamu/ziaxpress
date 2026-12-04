@@ -73,10 +73,14 @@
     border-color: var(--color-border-subtle);
     outline-color: var(--color-focus-ring);
   }
-  html,
+  html {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
   body {
-    height: 100dvh;
-    overflow: hidden;
+    min-height: 100dvh;
+    overflow-x: hidden;
     margin: 0;
     padding: 0;
   }

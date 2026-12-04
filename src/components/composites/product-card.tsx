@@ -5,6 +5,7 @@ import { ProductMedia } from "./product-media";
 import { formatTzs } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 export type ProductCardProps = {
   title: string;
@@ -37,7 +38,16 @@ export function ProductCard({
   className,
   mediaClassName,
 }: ProductCardProps) {
+  const t = useTranslations("productCard");
   const isSoldOut = action === "soldOut";
+  const translatedActionLabel =
+    actionLabel === "Sold out"
+      ? t("soldOut")
+      : actionLabel === "Choose options"
+        ? t("chooseOptions")
+        : actionLabel === "Add to cart"
+          ? t("addToCart")
+          : actionLabel;
 
   return (
     <Card
@@ -48,10 +58,10 @@ export function ProductCard({
       )}
     >
       <div className="bg-bg-steel-soft relative">
-        <ProductMedia title={title} className={mediaClassName} />
+        <ProductMedia title={title} className={cn("aspect-[4/3]", mediaClassName)} />
         {badge && <div className="absolute top-2 left-2 z-10">{badge}</div>}
       </div>
-      <CardContent className="flex flex-1 flex-col justify-between p-4">
+      <CardContent className="flex flex-1 flex-col justify-between p-3">
         <div>
           {storeName && <p className="text-text-on-steel mb-1 text-xs opacity-90">{storeName}</p>}
           <h3 className="text-text-on-steel mb-2 line-clamp-2 text-sm font-semibold">
@@ -79,13 +89,13 @@ export function ProductCard({
               onAction?.();
             }}
             className={cn(
-              "relative z-10 h-9 w-full rounded-full text-xs font-semibold",
+              "relative z-10 h-9 w-full rounded-lg text-xs font-semibold",
               isSoldOut
                 ? "bg-bg-steel text-text-on-steel cursor-not-allowed opacity-75"
                 : "bg-action-primary text-on-action-primary hover:bg-action-primary-hover"
             )}
           >
-            {actionLabel}
+            {translatedActionLabel}
           </Button>
         </div>
       </CardContent>

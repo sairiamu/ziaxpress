@@ -48,6 +48,7 @@ export default async function HomePage({ params, searchParams }: Props) {
     {
       id: "slide-ad-1",
       type: "ad" as const,
+      sponsored: true,
       ad: {
         title: "Sell on ZiaXpress",
         subtitle: "Reach thousands of buyers across Tanzania with secure mobile money.",
@@ -65,7 +66,19 @@ export default async function HomePage({ params, searchParams }: Props) {
     { slug: "food", name: "Food & Spices" },
     { slug: "art", name: "Art & Paintings" },
   ];
-  const brands = ["Mama Aisha", "Ruaha", "Arusha Gems", "Kibo", "Stone Town", "Simiyu", "Coast", "Dar Art", "Swahili", "Miombo", "Safari"];
+  const brands = [
+    "Mama Aisha",
+    "Ruaha",
+    "Arusha Gems",
+    "Kibo",
+    "Stone Town",
+    "Simiyu",
+    "Coast",
+    "Dar Art",
+    "Swahili",
+    "Miombo",
+    "Safari",
+  ];
 
   return (
     <div className="flex min-h-screen flex-col">

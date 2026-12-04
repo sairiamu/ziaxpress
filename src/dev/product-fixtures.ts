@@ -82,7 +82,8 @@ export const PRODUCT_FIXTURES: Record<string, ProductPageVM> = {
     slug: "iringa-basket",
     title: "Handwoven Iringa Basket",
     price: 18000,
-    description: "Durable handwoven basket made from natural grasses in Iringa. Excellent for storage and decor.",
+    description:
+      "Durable handwoven basket made from natural grasses in Iringa. Excellent for storage and decor.",
     brand: "Ruaha Crafts",
     condition: "new",
     categorySlug: "crafts",
@@ -91,9 +92,7 @@ export const PRODUCT_FIXTURES: Record<string, ProductPageVM> = {
     isExpired: false,
     images: [{ id: "img1", alt: "Iringa basket single view" }],
     optionGroups: [],
-    variants: [
-      { id: "v-single", optionValueIds: {}, priceTzs: 18000, stock: 8 },
-    ],
+    variants: [{ id: "v-single", optionValueIds: {}, priceTzs: 18000, stock: 8 }],
     store: {
       slug: "ruaha-crafts",
       name: "Ruaha Crafts",
@@ -131,11 +130,12 @@ export const PRODUCT_FIXTURES: Record<string, ProductPageVM> = {
     categoryName: "Food & Coffee",
     listedDate: "2024-09-15",
     isExpired: false,
-    images: [{ id: "img1", alt: "Coffee bean bag" }, { id: "img2", alt: "Beans close up" }],
-    optionGroups: [],
-    variants: [
-      { id: "v-out", optionValueIds: {}, priceTzs: 25000, stock: 0 },
+    images: [
+      { id: "img1", alt: "Coffee bean bag" },
+      { id: "img2", alt: "Beans close up" },
     ],
+    optionGroups: [],
+    variants: [{ id: "v-out", optionValueIds: {}, priceTzs: 25000, stock: 0 }],
     store: {
       slug: "kibo-roasters",
       name: "Kibo Roasters",
@@ -177,9 +177,7 @@ Care Instructions: Clean gently with warm soapy water and a soft cloth. Avoid ul
       { id: "img3", alt: "Box packaging" },
     ],
     optionGroups: [],
-    variants: [
-      { id: "v-p1", optionValueIds: {}, priceTzs: 350000, stock: 3 },
-    ],
+    variants: [{ id: "v-p1", optionValueIds: {}, priceTzs: 350000, stock: 3 }],
     store: {
       slug: "arusha-gems",
       name: "Arusha Gems & Jewelry",

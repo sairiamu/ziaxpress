@@ -3,6 +3,11 @@
     "appName": "ZiaXpress",
     "comingSoon": "Coming soon"
   },
+  "productCard": {
+    "addToCart": "Add to cart",
+    "chooseOptions": "Choose options",
+    "soldOut": "Sold out"
+  },
   "meta": {
     "title": "ZiaXpress - Multi-vendor Marketplace Tanzania",
     "description": "Discover products from trusted independent sellers in Tanzania."
@@ -115,6 +120,8 @@
     "allPlaces": "All places",
     "allCategories": "All categories",
     "allBrands": "All brands",
+    "showMore": "Show more",
+    "showLess": "Show less",
     "remove": "Remove filter {name}"
   },
   "paymentBox": {

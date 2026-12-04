@@ -62,10 +62,9 @@ export default async function PublicProductPage({ params }: Props) {
       "@type": "Offer",
       priceCurrency: "TZS",
       price: product.variants[0]?.priceTzs || 0,
-      availability:
-        product.variants.some((v: { stock: number }) => v.stock > 0)
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
+      availability: product.variants.some((v: { stock: number }) => v.stock > 0)
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
     },
   };
 

@@ -1,4 +1,4 @@
-import { FIXTURE_PRODUCTS, FIXTURE_STORES, FixtureProduct } from "./fixtures";
+import { FIXTURE_PRODUCTS, FIXTURE_STORES } from "./fixtures";
 import { SearchParamsState } from "@/modules/catalogue/search-params";
 import { ProductCardVM, StoreVM, SearchResultsVM } from "@/modules/catalogue/view-models";
 
@@ -13,7 +13,7 @@ export function queryFixtureProducts(params: SearchParamsState): SearchResultsVM
   const instock = params.instock;
 
   // 1. Filter products
-  let filtered = FIXTURE_PRODUCTS.filter((p) => {
+  const filtered = FIXTURE_PRODUCTS.filter((p) => {
     // D-045: Expired listings never shown publicly
     if (p.isExpired) return false;
 
@@ -74,10 +74,7 @@ export function queryFixtureProducts(params: SearchParamsState): SearchResultsVM
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const currentPage = Math.min(Math.max(1, params.page), totalPages);
 
-  const paginatedProducts = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+  const paginatedProducts = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const productCardVMs: ProductCardVM[] = paginatedProducts.map((p) => ({
     id: p.id,
@@ -135,7 +132,11 @@ export function getFixtureSuggestions(q: string) {
   ).slice(0, 3);
 
   const matchedProducts = FIXTURE_PRODUCTS.filter(
-    (p) => !p.isExpired && (p.title.toLowerCase().includes(query) || p.storeName.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query))
+    (p) =>
+      !p.isExpired &&
+      (p.title.toLowerCase().includes(query) ||
+        p.storeName.toLowerCase().includes(query) ||
+        p.brand.toLowerCase().includes(query))
   ).slice(0, 3);
 
   return { shops: matchedShops, products: matchedProducts };

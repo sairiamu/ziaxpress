@@ -22,7 +22,10 @@ describe("Product Fixtures and Utilities", () => {
   it("generates correct WhatsApp contact URL with prefilled message", () => {
     const product = lookupProductFixture("kitenge-fabric");
     const phone = product?.store.callPhone || "";
-    const url = whatsappUrl(phone, `Hello, I am interested in ${product?.title}: https://ziaxpress.com/p/${product?.slug}`);
+    const url = whatsappUrl(
+      phone,
+      `Hello, I am interested in ${product?.title}: https://ziaxpress.com/p/${product?.slug}`
+    );
     expect(url).toContain("https://wa.me/255712345678");
     expect(url).toContain("Kitenge");
   });

@@ -66,7 +66,7 @@ describe("Fixture Query and URL round-trip", () => {
     expect(suggestions.shops.length).toBeGreaterThan(0);
     expect(suggestions.products.length).toBeGreaterThan(0);
     // D-045: expired items should not be suggested
-    const hasExpired = suggestions.products.some((p: any) => p.isExpired);
+    const hasExpired = suggestions.products.some((p) => p.isExpired);
     expect(hasExpired).toBe(false);
   });
 });

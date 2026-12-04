@@ -3,6 +3,11 @@
     "appName": "ZiaXpress",
     "comingSoon": "Inakuja hivi karibuni"
   },
+  "productCard": {
+    "addToCart": "Ongeza kwenye kikapu",
+    "chooseOptions": "Chagua bidhaa",
+    "soldOut": "Imeisha"
+  },
   "meta": {
     "title": "ZiaXpress - Soko la Wauzaji Wengi Tanzania",
     "description": "Gundua bidhaa kutoka kwa wauzaji huru nchini Tanzania."
@@ -115,6 +120,8 @@
     "allPlaces": "Mahali popote",
     "allCategories": "Aina zote",
     "allBrands": "Chapa zote",
+    "showMore": "Onyesha zaidi",
+    "showLess": "Onyesha machache",
     "remove": "Ondoa kichujio {name}"
   },
   "paymentBox": {

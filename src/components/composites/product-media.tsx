@@ -7,17 +7,15 @@ export type ProductMediaProps = {
   className?: string;
 };
 
-export function ProductMedia({ title = "Product", children, className }: ProductMediaProps) {
-  const initial = title.charAt(0).toUpperCase();
-
+export function ProductMedia({ children, className }: ProductMediaProps) {
   return (
     <div
       className={cn(
-        "bg-bg-steel-soft text-text-on-steel relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-t-xl text-3xl font-bold",
+        "bg-bg-steel-soft text-text-on-steel relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-t-xl",
         className
       )}
     >
-      {children || <span aria-hidden="true">{initial}</span>}
+      {children}
     </div>
   );
 }

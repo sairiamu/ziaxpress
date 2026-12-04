@@ -58,14 +58,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   const messages = await getMessages();
 
   return (
-    <html
-      lang={locale}
-      className={`${inter.variable} antialiased`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} className={`${inter.variable} antialiased`} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>
+      {/* token-check-ignore: root layout min-h-screen */}
       <body className="bg-bg-page text-text-primary m-0 min-h-screen p-0">
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
