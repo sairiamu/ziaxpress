@@ -1,0 +1,57 @@
+import "server-only";
+import { redirect } from "@/i18n/navigation";
+import type { User } from "@supabase/supabase-js";
+import type { Locale } from "@/config/app";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { localeLoginDestination } from "@/lib/auth/redirect";
+
+function redirectToLogin(locale: Locale, next?: string): never {
+  return redirect(localeLoginDestination(locale, next));
+}
+
+export async function getCurrentUser(): Promise<User | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims?.sub) return null;
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user || userData.user.id !== data.claims.sub) return null;
+  return userData.user;
+}
+
+export async function requireUser(locale: Locale, next?: string): Promise<User> {
+  const user = await getCurrentUser();
+  if (!user) redirectToLogin(locale, next);
+  return user;
+}
+
+export async function requireVerifiedEmail(locale: Locale, next?: string): Promise<User> {
+  const user = await requireUser(locale, next);
+  if (!user.email_confirmed_at) redirectToLogin(locale, next);
+  return user;
+}
+
+export async function requireSeller(locale: Locale, next?: string): Promise<User> {
+  const user = await requireVerifiedEmail(locale, next);
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("seller_profiles")
+    .select("status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error || !data || data.status === "none") redirectToLogin(locale, next);
+  return user;
+}
+
+export async function requireAdmin(locale: Locale, next?: string): Promise<User> {
+  const user = await requireUser(locale, next);
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("platform_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error || !data) redirectToLogin(locale, next);
+  return user;
+}

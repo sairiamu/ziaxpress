@@ -35,3 +35,7 @@ export const serverEnv = {
   ...clientEnv,
   ...parsed.data,
 };
+
+export function getSupabaseServiceRoleKey(): string {
+  return z.string().min(1).parse(serverEnv.SUPABASE_SERVICE_ROLE_KEY);
+}
