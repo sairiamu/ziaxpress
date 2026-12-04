@@ -117,3 +117,40 @@ export async function renewProductStubAction(productId: string): Promise<{ succe
   revalidatePath("/[locale]/account/store/products", "page");
   return { success: true };
 }
+
+export async function adjustStockAction(data: {
+  productId: string;
+  quantity: number;
+  mode: "add" | "remove" | "set";
+  reason: string;
+}): Promise<{ success: boolean; error?: string }> {
+  const sellerId = getCurrentSeller();
+  try {
+    sellerStore.adjustStock(
+      sellerId,
+      data.productId,
+      data.quantity,
+      data.mode,
+      data.reason,
+      sellerId,
+      "manual"
+    );
+    revalidatePath("/[locale]/account/store/products", "page");
+    revalidatePath("/[locale]/dev/seller/products", "page");
+    revalidatePath("/[locale]/account/store/dashboard", "page");
+    return { success: true };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to adjust stock";
+    return { success: false, error: msg };
+  }
+}
+
+export async function markStockAlertReadAction(
+  alertId: string | "all"
+): Promise<{ success: boolean }> {
+  const sellerId = getCurrentSeller();
+  sellerStore.markStockAlertRead(sellerId, alertId);
+  revalidatePath("/[locale]/account/store", "layout");
+  revalidatePath("/[locale]/dev/seller", "layout");
+  return { success: true };
+}

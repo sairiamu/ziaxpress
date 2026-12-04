@@ -12,4 +12,5 @@ export const LIMITS = {
   slugMinLength: 3,
   slugMaxLength: 40,
   listingDurationDays: 90,
+  lowStockThreshold: 5,
 } as const;

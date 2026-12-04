@@ -1,5 +1,5 @@
 import "server-only";
-import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
+import { sellerStore, getCurrentSeller, StockMovementItem } from "@/dev/fixtures/seller/store";
 import { CATEGORIES } from "@/dev/fixtures/seller/categories";
 import { LIMITS } from "@/config/limits";
 import { ProductStatus } from "@/config/statuses";
@@ -25,6 +25,7 @@ export type ProductFormModel = {
     brand: string;
     price: number;
     quantity: number;
+    slug: string;
     status: ProductStatus;
     expiresAt: string | null;
     createdAt: string;
@@ -33,6 +34,7 @@ export type ProductFormModel = {
     daysLeft: number | null;
     isPublic: boolean;
   };
+  movements?: StockMovementItem[];
 };
 
 export async function getProductFormModel(
@@ -51,6 +53,8 @@ export async function getProductFormModel(
   }));
 
   let productData;
+  let movements: StockMovementItem[] = [];
+
   if (productId) {
     const raw = sellerStore.getProduct(currentSellerId, productId);
     if (raw) {
@@ -72,6 +76,7 @@ export async function getProductFormModel(
         brand: raw.brand,
         price: raw.price,
         quantity: raw.quantity,
+        slug: raw.slug,
         status,
         expiresAt: mode === "duplicate" ? null : raw.expiresAt,
         createdAt: raw.createdAt,
@@ -80,6 +85,10 @@ export async function getProductFormModel(
         daysLeft,
         isPublic,
       };
+
+      if (mode === "edit") {
+        movements = sellerStore.getStockMovements(currentSellerId, productId);
+      }
     }
   }
 
@@ -90,6 +99,7 @@ export async function getProductFormModel(
     mode,
     productId,
     product: productData,
+    movements,
   };
 }
 
@@ -135,11 +145,13 @@ export async function getProductsData(
   const allCount = mapped.length;
   const draftsCount = mapped.filter((p) => p.status === "draft").length;
   const emptyCount = mapped.filter((p) => p.quantity === 0).length;
+  const lowStockCount = mapped.filter((p) => p.quantity > 0 && p.quantity <= 5).length;
   const expiredCount = mapped.filter((p) => p.isExpired).length;
 
   const filtered = mapped.filter((p) => {
     if (tab === "drafts" && p.status !== "draft") return false;
     if (tab === "empty" && p.quantity !== 0) return false;
+    if (tab === "low" && (p.quantity === 0 || p.quantity > 5)) return false;
     if (tab === "expired" && !p.isExpired) return false;
 
     if (query) {
@@ -173,6 +185,7 @@ export async function getProductsData(
       all: allCount,
       drafts: draftsCount,
       empty: emptyCount,
+      lowStock: lowStockCount,
       expired: expiredCount,
     },
     products: paginated,

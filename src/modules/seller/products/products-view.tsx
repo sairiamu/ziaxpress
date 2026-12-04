@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
@@ -27,6 +28,8 @@ import {
   renewProductStubAction,
 } from "./actions";
 import { PRODUCT_STATUS_BADGE } from "@/config/status-badges";
+import { StockAlertsBanner } from "./stock-alerts-banner";
+import { AdjustStockDialog } from "./adjust-stock-dialog";
 
 type ProductsViewProps = {
   model: ProductsViewModel;
@@ -39,6 +42,15 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
   const [deleteProductId, setDeleteProductId] = React.useState<string | null>(null);
   const [deleteProductName, setDeleteProductName] = React.useState<string>("");
+
+  const [adjustModalProduct, setAdjustModalProduct] = useState<{
+    id: string;
+    title: string;
+    quantity: number;
+  } | null>(null);
+
+  const lowStockCount = model.counts.lowStock;
+  const outOfStockCount = model.counts.empty;
 
   const handleCopyLink = (slug: string) => {
     const url = `${window.location.origin}/p/${slug}`;
@@ -95,11 +107,17 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
     {
       id: "qty",
       header: t("columns.qty"),
-      cell: (item) => (
-        <span className={item.quantity === 0 ? "text-status-danger-fg font-bold" : ""}>
-          {item.quantity}
-        </span>
-      ),
+      cell: (item) => {
+        const isOut = item.quantity === 0;
+        const isLow = item.quantity > 0 && item.quantity <= 5;
+        return (
+          <div className="flex items-center gap-2">
+            <span className={isOut ? "text-status-danger-fg font-bold" : ""}>{item.quantity}</span>
+            {isOut && <Badge variant="solid-danger">{t("badges.outOfStock")}</Badge>}
+            {isLow && <Badge variant="warning">{t("badges.lowStock")}</Badge>}
+          </div>
+        );
+      },
       priority: "secondary",
       mobileLabel: t("columns.qty"),
     },
@@ -167,6 +185,8 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
         }
       />
 
+      <StockAlertsBanner lowStockCount={lowStockCount} outOfStockCount={outOfStockCount} />
+
       {toastMessage && (
         <div
           role="status"
@@ -188,6 +208,9 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
           </TabsTrigger>
           <TabsTrigger value="empty">
             {t("tabs.empty")} ({model.counts.empty})
+          </TabsTrigger>
+          <TabsTrigger value="low">
+            {t("tabs.low")} ({model.counts.lowStock})
           </TabsTrigger>
           <TabsTrigger value="expired">
             {t("tabs.expired")} ({model.counts.expired})
@@ -249,6 +272,17 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
                 <Link href={`${routes.seller.products()}/${item.id}/edit`}>
                   {t("actions.edit")}
                 </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  setAdjustModalProduct({
+                    id: item.id,
+                    title: item.title,
+                    quantity: item.quantity,
+                  })
+                }
+              >
+                {t("actions.adjustStock")}
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href={`${routes.seller.products()}/new?from=${item.id}`}>
@@ -324,6 +358,18 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
           </DropdownMenu>
         )}
       />
+
+      {/* Adjust Stock Dialog */}
+      {adjustModalProduct && (
+        <AdjustStockDialog
+          productId={adjustModalProduct.id}
+          productTitle={adjustModalProduct.title}
+          currentQuantity={adjustModalProduct.quantity}
+          open={Boolean(adjustModalProduct)}
+          onOpenChange={(open) => !open && setAdjustModalProduct(null)}
+          onSuccess={() => setToastMessage("Stock adjusted successfully!")}
+        />
+      )}
 
       {/* Delete Confirmation Modal */}
       <Dialog

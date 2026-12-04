@@ -17,8 +17,10 @@ export async function getDashboardData(
   const inProgressCount = orders.filter((o) =>
     ["placed", "processing", "shipped"].includes(o.fulfilmentStatus)
   ).length;
-  const LOW_STOCK_THRESHOLD = 5;
-  const lowOrOutOfStockCount = products.filter((p) => p.quantity <= LOW_STOCK_THRESHOLD).length;
+
+  const outOfStockCount = products.filter((p) => p.quantity === 0).length;
+  const lowStockCount = products.filter((p) => p.quantity > 0 && p.quantity <= 5).length;
+  const lowOrOutOfStockCount = outOfStockCount + lowStockCount;
 
   // Filter orders by q if provided
   let filteredOrders = orders;
@@ -60,6 +62,8 @@ export async function getDashboardData(
       awaitingPaymentCount,
       inProgressCount,
       lowOrOutOfStockCount,
+      lowStockCount,
+      outOfStockCount,
     },
     recentOrders,
     hasProducts: products.length > 0,

@@ -15,6 +15,7 @@ import { SearchBar } from "@/components/composites/search-bar";
 import { formatTzs } from "@/lib/money";
 import { ORDER_STATUS_BADGE, PAYMENT_STATUS_BADGE } from "@/config/status-badges";
 import { cn } from "@/lib/utils";
+import { StockAlertsBanner } from "@/modules/seller/products/stock-alerts-banner";
 
 type DashboardViewProps = {
   model: DashboardViewModel;
@@ -157,6 +158,11 @@ export function DashboardView({ model, searchQuery = "" }: DashboardViewProps) {
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title={t("title")} description={t("description")} />
+
+      <StockAlertsBanner
+        lowStockCount={model.stats.lowStockCount}
+        outOfStockCount={model.stats.outOfStockCount}
+      />
 
       {model.sellerStatus === "pending_review" && (
         <div className="bg-status-warning-bg text-status-warning-fg border-border-subtle rounded-lg border p-3 text-xs font-medium">

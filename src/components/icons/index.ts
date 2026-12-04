@@ -43,5 +43,6 @@ export {
   Star,
   CheckCircle2,
   RefreshCw,
+  Bell,
   LayoutDashboard as Dashboard,
 } from "lucide-react";

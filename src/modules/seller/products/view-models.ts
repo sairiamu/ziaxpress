@@ -23,6 +23,7 @@ export type ProductsViewModel = {
     all: number;
     drafts: number;
     empty: number;
+    lowStock: number;
     expired: number;
   };
   products: ProductRowViewModel[];

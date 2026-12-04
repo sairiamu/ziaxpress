@@ -158,7 +158,54 @@
       "all": "Zote",
       "drafts": "Rasimu",
       "empty": "Zimeisha Stock",
+      "low": "Hisa Ndogo",
       "expired": "Zimepitwa na wakati"
+    },
+    "badges": {
+      "outOfStock": "Zimeisha",
+      "lowStock": "Hisa ndogo"
+    },
+    "adjustModal": {
+      "title": "Rekebisha Hisa: {title}",
+      "current": "Hisa ya sasa: {count}",
+      "modeLabel": "Njia ya Marekebisho",
+      "modeAdd": "Ongeza vipande",
+      "modeRemove": "Ondoa vipande",
+      "modeSet": "Weka idadi kamili",
+      "quantityLabel": "Idadi",
+      "errorBelowZero": "Hisa haiwezi kuwa chini ya sifuri",
+      "reasonLabel": "Sababu (hiari)",
+      "reasons": {
+        "restock": "Kuongeza hisa",
+        "soldOffline": "Imeuzwa nje ya mtandao",
+        "damaged": "Imeharibika",
+        "correction": "Marekebisho"
+      },
+      "submit": "Hifadhi marekebisho",
+      "cancel": "Ghairi"
+    },
+    "stockHistory": {
+      "title": "Historia ya Mabadiliko ya Hisa",
+      "empty": "Hakuna kumbukumbu za hisa zilizorekodiwa bado.",
+      "columns": {
+        "date": "Tarehe",
+        "delta": "Mabadiliko",
+        "result": "Hisa Mpya",
+        "reason": "Sababu",
+        "source": "Chanzo"
+      }
+    },
+    "stockAlerts": {
+      "bannerLow": "Bidhaa {count} zinapungua hisa.",
+      "bannerOut": "Bidhaa {count} zimeisha kabisa!",
+      "linkLowStock": "Tazama hisa",
+      "bellTooltip": "Arifa za hisa",
+      "sheetTitle": "Arifa za Hisa na Bidhaa",
+      "markAllRead": "Weka zote zimesomwa",
+      "markRead": "Weka imesomwa",
+      "empty": "Hakuna arifa",
+      "alertLow": "{title} inakaribia kuisha (zimebaki {count}).",
+      "alertOut": "{title} imeisha kabisa!"
     },
     "searchPlaceholder": "Tafuta bidhaa kwa jina...",
     "sort": {
@@ -183,7 +230,8 @@
       "copyLink": "Nakili kiungo",
       "renew": "Onyesha upya (siku 90)",
       "publish": "Chapisha",
-      "unpublish": "Ondoa uchapishaji"
+      "unpublish": "Ondoa uchapishaji",
+      "adjustStock": "Rekebisha hisa"
     },
     "deleteModal": {
       "title": "Futa Bidhaa",

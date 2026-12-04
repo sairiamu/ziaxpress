@@ -9,12 +9,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ChevronsLeft, ChevronsRight, Menu, Wallet, Settings } from "@/components/icons";
+import { StockAlertItem } from "@/dev/fixtures/seller/store";
+import { StockNotificationsSheet } from "@/modules/seller/products/stock-notifications-sheet";
 
 export type SellerShellProps = {
   children: React.ReactNode;
   badgeCounts?: Record<string, number>;
   initialCollapsed?: boolean;
   className?: string;
+  stockAlerts?: StockAlertItem[];
 };
 
 export function SellerShell({
@@ -22,6 +25,7 @@ export function SellerShell({
   badgeCounts = {},
   initialCollapsed = false,
   className,
+  stockAlerts = [],
 }: SellerShellProps) {
   const [collapsed, setCollapsed] = React.useState<boolean>(initialCollapsed);
 
@@ -165,6 +169,12 @@ export function SellerShell({
         id="main-content"
         className="bg-bg-panel border-border-subtle elevation-raised flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border pb-[var(--size-bottom-nav)] md:pb-0"
       >
+        <div className="border-border-subtle flex shrink-0 items-center justify-between border-b px-4 py-2 md:px-5">
+          <div className="text-text-muted text-xs font-medium">Seller Workspace</div>
+          <div className="flex items-center gap-2">
+            <StockNotificationsSheet alerts={stockAlerts} />
+          </div>
+        </div>
         <div className="scrollbar-hidden flex h-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-smooth p-4 sm:p-5">
           {children}
         </div>

@@ -33,6 +33,8 @@ import {
 import { parseTzs } from "@/lib/money";
 import { type ProductFormModel } from "./repository";
 import { PRODUCT_STATUS_BADGE } from "@/config/status-badges";
+import { StockHistoryCard } from "./stock-history-card";
+import { AdjustStockDialog } from "./adjust-stock-dialog";
 
 type Props = {
   model: ProductFormModel;
@@ -47,6 +49,7 @@ type ProductImage = {
 
 export function ProductFormView({ model }: Props) {
   const t = useTranslations("sellerNewProduct");
+  const tProducts = useTranslations("sellerProducts");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -75,6 +78,7 @@ export function ProductFormView({ model }: Props) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [adjustModalOpen, setAdjustModalOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cancelBtnRef = useRef<HTMLButtonElement>(null);
@@ -99,178 +103,104 @@ export function ProductFormView({ model }: Props) {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isDirty]);
 
-  useEffect(() => {
-    return () => {
-      images.forEach((img) => {
-        if (img.file && img.previewUrl.startsWith("blob:")) {
-          URL.revokeObjectURL(img.previewUrl);
-        }
-      });
-    };
-  }, [images]);
-
   const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    const digitsOnly = val.replace(/[^0-9]/g, "");
-    if (digitsOnly === "") {
+    const raw = e.target.value.replace(/[^0-9]/g, "");
+    if (!raw) {
       setPriceInput("");
-    } else {
-      const num = parseInt(digitsOnly, 10);
-      setPriceInput(num.toLocaleString("en-US"));
-    }
-  };
-
-  const handleFilesAdded = (fileList: FileList | File[]) => {
-    const newImages: ProductImage[] = [];
-    const incomingFiles = Array.from(fileList);
-
-    if (images.length + incomingFiles.length > LIMITS.productImagesMax) {
-      setErrors((prev) => ({
-        ...prev,
-        images: t("images.errors.maxFiles", { max: LIMITS.productImagesMax }),
-      }));
       return;
     }
+    const num = parseInt(raw, 10);
+    setPriceInput(num.toLocaleString("en-US"));
+  };
 
-    for (const file of incomingFiles) {
-      let fileError: string | undefined;
-      const allowedTypes = LIMITS.allowedImageTypes as readonly string[];
-      if (!allowedTypes.includes(file.type)) {
-        fileError = t("images.errors.type");
-      } else if (file.size > LIMITS.imageMaxSizeBytes) {
-        fileError = t("images.errors.size");
+  const handleFilesAdded = (fileList: FileList) => {
+    const newImgs: ProductImage[] = [];
+    const maxAllowed = LIMITS.productImagesMax - images.length;
+    const filesToProcess = Array.from(fileList).slice(0, maxAllowed);
+
+    for (const file of filesToProcess) {
+      if (
+        !LIMITS.allowedImageTypes.includes(
+          file.type as unknown as (typeof LIMITS.allowedImageTypes)[number]
+        )
+      ) {
+        setToastMessage("Invalid image format. Allowed: JPEG, PNG, WebP.");
+        continue;
       }
-
-      newImages.push({
-        id: `img-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+      if (file.size > LIMITS.imageMaxSizeBytes) {
+        setToastMessage("Image size exceeds 5MB limit.");
+        continue;
+      }
+      newImgs.push({
+        id: `img-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
         file,
         previewUrl: URL.createObjectURL(file),
-        error: fileError,
       });
     }
 
-    setImages((prev) => [...prev, ...newImages]);
-    if (errors.images) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next.images;
-        return next;
-      });
+    if (newImgs.length > 0) {
+      setImages((prev) => [...prev, ...newImgs]);
     }
   };
 
   const removeImage = (id: string) => {
-    setImages((prev) => {
-      const target = prev.find((img) => img.id === id);
-      if (target && target.file && target.previewUrl.startsWith("blob:")) {
-        URL.revokeObjectURL(target.previewUrl);
-      }
-      return prev.filter((img) => img.id !== id);
-    });
+    setImages((prev) => prev.filter((img) => img.id !== id));
   };
 
-  const makeCover = (index: number) => {
+  const makeCover = (idx: number) => {
     setImages((prev) => {
       const copy = [...prev];
-      const [item] = copy.splice(index, 1);
-      if (item) {
-        copy.unshift(item);
-      }
+      const [item] = copy.splice(idx, 1);
+      if (item) copy.unshift(item);
       return copy;
     });
   };
 
-  const handleCopyLink = () => {
-    if (!product) return;
-    const url = `${window.location.origin}/p/product-${product.id}`;
-    navigator.clipboard.writeText(url).then(() => {
-      setToastMessage(t("listingInfo.linkCopied"));
-      setTimeout(() => setToastMessage(null), 3000);
-    });
-  };
+  const validate = (isDraft: boolean): boolean => {
+    const errs: Record<string, string> = {};
+    const cleanPrice = parseTzs(priceInput);
+    const parsedQty = parseInt(quantityInput, 10);
 
-  const handleSaveDraft = async () => {
-    setErrors({});
-    setErrorSummaryVisible(false);
-
-    const validationResult = productDraftSchema.safeParse({
+    const schema = isDraft ? productDraftSchema : productPublishSchema;
+    const result = schema.safeParse({
       title,
       description,
       category,
       brand,
-      price: priceInput,
-      quantity: quantityInput,
+      price: cleanPrice,
+      quantity: parsedQty,
+      imageCount: images.length,
     });
 
-    if (!validationResult.success) {
-      const fieldErrors: Record<string, string> = {};
-      validationResult.error.issues.forEach((issue) => {
-        if (issue.path[0]) {
-          fieldErrors[issue.path[0].toString()] = issue.message;
+    if (!result.success) {
+      for (const issue of result.error.issues) {
+        const path = issue.path[0]?.toString() || "form";
+        if (!errs[path]) {
+          errs[path] = issue.message;
         }
-      });
-      setErrors(fieldErrors);
-      setErrorSummaryVisible(true);
-      return;
+      }
     }
 
-    startTransition(async () => {
-      const parsedPrice = priceInput ? parseTzs(priceInput) : 0;
-      const parsedQty = quantityInput ? parseInt(quantityInput, 10) : 0;
+    if (!isDraft && !model.sellerApproved) {
+      errs.form = "Publishing is blocked until your store is approved by admin.";
+    }
 
-      await createProductStub({
-        title,
-        description,
-        category,
-        brand,
-        price: parsedPrice,
-        quantity: parsedQty,
-        imageCount: images.length,
-        isDraft: true,
-      });
-
-      setToastMessage(t("toast.successDraft"));
-      setTimeout(() => {
-        router.push(routes.seller.products());
-      }, 500);
-    });
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      setErrorSummaryVisible(true);
+      return false;
+    }
+    setErrorSummaryVisible(false);
+    return true;
   };
 
-  const handlePublish = async () => {
-    setErrors({});
-    setErrorSummaryVisible(false);
-
-    const validationResult = productPublishSchema.safeParse({
-      title,
-      description,
-      category,
-      brand,
-      price: priceInput,
-      quantity: quantityInput,
-    });
-
-    const fieldErrors: Record<string, string> = {};
-    if (!validationResult.success) {
-      validationResult.error.issues.forEach((issue) => {
-        if (issue.path[0]) {
-          fieldErrors[issue.path[0].toString()] = issue.message;
-        }
-      });
-    }
-
-    if (images.length === 0) {
-      fieldErrors.images = t("errors.imageRequired");
-    }
-
-    if (Object.keys(fieldErrors).length > 0) {
-      setErrors(fieldErrors);
-      setErrorSummaryVisible(true);
-      return;
-    }
+  const handleSaveDraft = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate(true)) return;
 
     startTransition(async () => {
-      const parsedPrice = parseTzs(priceInput);
-      const parsedQty = parseInt(quantityInput, 10);
+      const cleanPrice = parseTzs(priceInput);
+      const parsedQty = parseInt(quantityInput, 10) || 0;
 
       if (isEdit && product) {
         await updateProductStubAction(product.id, {
@@ -278,94 +208,67 @@ export function ProductFormView({ model }: Props) {
           description,
           category,
           brand,
-          price: parsedPrice,
+          price: cleanPrice,
           quantity: parsedQty,
-          status: "published",
+          status: "draft",
         });
-        setToastMessage(t("toast.successUpdate"));
+        setToastMessage(t("toast.successEdit", { defaultValue: "Draft updated successfully!" }));
       } else {
         await createProductStub({
           title,
           description,
           category,
           brand,
-          price: parsedPrice,
+          price: cleanPrice,
+          quantity: parsedQty,
+          imageCount: images.length,
+          isDraft: true,
+        });
+        setToastMessage(t("toast.successCreate", { defaultValue: "Draft created successfully!" }));
+      }
+      setTimeout(() => {
+        router.push(routes.seller.products());
+      }, 500);
+    });
+  };
+
+  const handlePublish = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate(false)) return;
+
+    startTransition(async () => {
+      const cleanPrice = parseTzs(priceInput);
+      const parsedQty = parseInt(quantityInput, 10) || 0;
+
+      if (isEdit && product) {
+        await updateProductStubAction(product.id, {
+          title,
+          description,
+          category,
+          brand,
+          price: cleanPrice,
+          quantity: parsedQty,
+          status: "published",
+        });
+        setToastMessage(t("toast.successEdit", { defaultValue: "Product updated successfully!" }));
+      } else {
+        await createProductStub({
+          title,
+          description,
+          category,
+          brand,
+          price: cleanPrice,
           quantity: parsedQty,
           imageCount: images.length,
           isDraft: false,
         });
-        setToastMessage(t("toast.successPublish"));
+        setToastMessage(
+          t("toast.successCreate", { defaultValue: "Product published successfully!" })
+        );
       }
-
       setTimeout(() => {
         router.push(routes.seller.products());
       }, 500);
-    });
-  };
-
-  const handleSaveChanges = async () => {
-    setErrors({});
-    setErrorSummaryVisible(false);
-
-    const validationResult = productPublishSchema.safeParse({
-      title,
-      description,
-      category,
-      brand,
-      price: priceInput,
-      quantity: quantityInput,
-    });
-
-    const fieldErrors: Record<string, string> = {};
-    if (!validationResult.success) {
-      validationResult.error.issues.forEach((issue) => {
-        if (issue.path[0]) {
-          fieldErrors[issue.path[0].toString()] = issue.message;
-        }
-      });
-    }
-
-    if (images.length === 0) {
-      fieldErrors.images = t("errors.imageRequired");
-    }
-
-    if (Object.keys(fieldErrors).length > 0) {
-      setErrors(fieldErrors);
-      setErrorSummaryVisible(true);
-      return;
-    }
-
-    startTransition(async () => {
-      if (!product) return;
-      const parsedPrice = parseTzs(priceInput);
-      const parsedQty = parseInt(quantityInput, 10);
-
-      await updateProductStubAction(product.id, {
-        title,
-        description,
-        category,
-        brand,
-        price: parsedPrice,
-        quantity: parsedQty,
-      });
-
-      setToastMessage(t("toast.successUpdate"));
-      setTimeout(() => {
-        router.push(routes.seller.products());
-      }, 500);
-    });
-  };
-
-  const handleRenew = async () => {
-    if (!product) return;
-    startTransition(async () => {
-      await renewProductStubAction(product.id);
-      setToastMessage(
-        t("toast.successRenew", { defaultValue: "Product renewed successfully for 90 days!" })
-      );
-      setTimeout(() => {
-        router.refresh();
-      }, 300);
     });
   };
 
@@ -373,62 +276,71 @@ export function ProductFormView({ model }: Props) {
     if (!product) return;
     startTransition(async () => {
       await deleteProductStubAction(product.id);
-      setToastMessage(t("toast.successDelete"));
-      setTimeout(() => {
-        router.push(routes.seller.products());
-      }, 500);
+      router.push(routes.seller.products());
     });
   };
 
-  const handleCancel = () => {
-    if (isDirty) {
-      setShowCancelModal(true);
-    } else {
-      router.push(routes.seller.products());
-    }
+  const handleRenew = async () => {
+    if (!product) return;
+    startTransition(async () => {
+      await renewProductStubAction(product.id);
+      setToastMessage(t("toast.successRenew", { defaultValue: "Product renewed for 90 days!" }));
+      router.refresh();
+    });
   };
 
-  const pageTitle = isEdit
-    ? t("editTitle", { name: product?.title || "" })
+  const handleCopyLink = () => {
+    if (!product) return;
+    const url = `${window.location.origin}/p/${product.slug}`;
+    navigator.clipboard.writeText(url).then(() => {
+      setToastMessage(t("toast.linkCopied", { defaultValue: "Public link copied to clipboard!" }));
+    });
+  };
+
+  const headerTitle = isEdit
+    ? t("titleEdit", { defaultValue: "Edit Product" })
     : isDuplicate
-      ? t("duplicateTitle")
-      : t("title");
+      ? t("titleDuplicate", { defaultValue: "Duplicate Product" })
+      : t("titleCreate", { defaultValue: "Add Product" });
 
   return (
-    <div className="flex flex-col gap-6 pb-28">
+    <div className="flex flex-col gap-6 pb-12">
+      <PageHeader title={headerTitle} description={t("description")} />
+
       {toastMessage && (
-        <div className="bg-status-success/15 text-status-success-fg border-status-success-fg/30 flex items-center gap-3 rounded-md border p-4 shadow-md">
+        <div
+          role="status"
+          aria-live="polite"
+          className="bg-status-success/15 text-status-success-fg border-status-success-fg/30 flex items-center gap-3 rounded-md border p-3 text-sm font-medium shadow-sm"
+        >
           <CheckCircle2 className="h-5 w-5 shrink-0" />
-          <span className="font-medium">{toastMessage}</span>
+          <span>{toastMessage}</span>
         </div>
       )}
-
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <PageHeader title={pageTitle} description={t("description")} />
-        <Button variant="outline" onClick={handleCancel} className="self-start sm:self-auto">
-          {t("backToProducts")}
-        </Button>
-      </div>
 
       {errorSummaryVisible && Object.keys(errors).length > 0 && (
         <div
           role="alert"
-          className="bg-status-danger/15 text-status-danger-fg border-status-danger-fg/30 flex items-start gap-3 rounded-md border p-4 shadow-md"
+          aria-live="assertive"
+          className="bg-status-danger-bg text-status-danger-fg border-status-danger-fg/30 flex items-start gap-3 rounded-md border p-4 text-sm font-medium shadow-sm"
         >
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
           <div className="flex flex-col gap-1">
-            <p className="font-semibold">{t("errors.summary")}</p>
-            <ul className="list-disc space-y-1 pl-4 text-sm">
-              {Object.entries(errors).map(([key, msg]) => (
-                <li key={key}>{msg}</li>
+            <p className="font-bold">
+              {t("errors.summaryTitle", { defaultValue: "Please fix the following errors:" })}
+            </p>
+            <ul className="list-disc pl-4 text-xs">
+              {Object.entries(errors).map(([field, msg]) => (
+                <li key={field}>{msg}</li>
               ))}
             </ul>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <form className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
+          {/* Basic Info Card */}
           <Card variant="raised">
             <CardHeader>
               <CardTitle>{t("basicInfo.title")}</CardTitle>
@@ -457,38 +369,6 @@ export function ProductFormView({ model }: Props) {
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="product-description" className="font-medium">
-                    {t("basicInfo.descriptionLabel")}{" "}
-                    <span className="text-status-danger-fg">*</span>
-                  </Label>
-                  <span className="text-text-muted text-xs">
-                    {t("basicInfo.charCount", { count: description.length, max: 2000 })}
-                  </span>
-                </div>
-                <textarea
-                  id="product-description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder={t("basicInfo.descriptionPlaceholder")}
-                  maxLength={2000}
-                  rows={5}
-                  className={`bg-bg-input text-text-primary w-full rounded-md border p-3 text-sm shadow-sm transition-colors focus:ring-2 focus:outline-none ${
-                    errors.description
-                      ? "border-status-danger-fg ring-status-danger-fg ring-1"
-                      : "border-border-strong focus:ring-focus-ring"
-                  }`}
-                  aria-invalid={Boolean(errors.description)}
-                  aria-describedby={errors.description ? "desc-error" : undefined}
-                />
-                {errors.description && (
-                  <p id="desc-error" className="text-status-danger-fg text-xs">
-                    {errors.description}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
                 <Label htmlFor="product-category" className="font-medium">
                   {t("basicInfo.categoryLabel")} <span className="text-status-danger-fg">*</span>
                 </Label>
@@ -496,27 +376,33 @@ export function ProductFormView({ model }: Props) {
                   id="product-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  error={Boolean(errors.category)}
-                  aria-invalid={Boolean(errors.category)}
-                  aria-describedby={errors.category ? "cat-error" : undefined}
+                  aria-label={t("basicInfo.categoryLabel")}
                 >
-                  <option value="">{t("basicInfo.categoryPlaceholder")}</option>
                   {model.categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       {cat.name}
                     </option>
                   ))}
                 </NativeSelect>
-                {errors.category && (
-                  <p id="cat-error" className="text-status-danger-fg text-xs">
-                    {errors.category}
-                  </p>
-                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="product-description" className="font-medium">
+                  {t("basicInfo.descLabel")}
+                </Label>
+                <textarea
+                  id="product-description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={t("basicInfo.descPlaceholder")}
+                  rows={4}
+                  className="bg-bg-input border-border-strong text-text-primary focus:ring-focus-ring w-full rounded-md border p-3 text-sm focus:ring-2 focus:outline-none"
+                />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="product-brand" className="font-medium">
-                  {t("basicInfo.brandLabel")}
+                  {t("basicInfo.brandLabel")} <span className="text-status-danger-fg">*</span>
                 </Label>
                 <Input
                   id="product-brand"
@@ -529,6 +415,7 @@ export function ProductFormView({ model }: Props) {
             </CardContent>
           </Card>
 
+          {/* Pricing & Stock Card */}
           <Card variant="raised">
             <CardHeader>
               <CardTitle>{t("pricingStock.title")}</CardTitle>
@@ -562,20 +449,46 @@ export function ProductFormView({ model }: Props) {
                 <Label htmlFor="product-quantity" className="font-medium">
                   {t("pricingStock.stockLabel")} <span className="text-status-danger-fg">*</span>
                 </Label>
-                <Input
-                  id="product-quantity"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  step={1}
-                  value={quantityInput}
-                  onChange={(e) => setQuantityInput(e.target.value)}
-                  placeholder={t("pricingStock.stockPlaceholder")}
-                  error={Boolean(errors.quantity)}
-                  aria-invalid={Boolean(errors.quantity)}
-                  aria-describedby={errors.quantity ? "qty-error" : undefined}
-                />
-                <p className="text-text-muted text-xs">{t("pricingStock.stockHint")}</p>
+                {isEdit ? (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="product-quantity"
+                      type="number"
+                      inputMode="numeric"
+                      value={quantityInput}
+                      readOnly
+                      disabled
+                      className="bg-bg-steel/20 cursor-not-allowed"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setAdjustModalOpen(true)}
+                      className="shrink-0 text-xs"
+                    >
+                      {tProducts("actions.adjustStock", { defaultValue: "Adjust stock" })}
+                    </Button>
+                  </div>
+                ) : (
+                  <Input
+                    id="product-quantity"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step={1}
+                    value={quantityInput}
+                    onChange={(e) => setQuantityInput(e.target.value)}
+                    placeholder={t("pricingStock.stockPlaceholder")}
+                    error={Boolean(errors.quantity)}
+                    aria-invalid={Boolean(errors.quantity)}
+                    aria-describedby={errors.quantity ? "qty-error" : undefined}
+                  />
+                )}
+                <p className="text-text-muted text-xs">
+                  {isEdit
+                    ? "Stock is managed via audited adjustments."
+                    : t("pricingStock.stockHint")}
+                </p>
                 {errors.quantity && (
                   <p id="qty-error" className="text-status-danger-fg text-xs">
                     {errors.quantity}
@@ -779,85 +692,77 @@ export function ProductFormView({ model }: Props) {
                   type="button"
                   variant="destructive"
                   size="sm"
-                  className="gap-2"
                   onClick={() => setShowDeleteModal(true)}
+                  className="w-full"
                 >
-                  <Trash2 className="h-4 w-4" />
-                  <span>{t("dangerZone.deleteButton")}</span>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  {t("dangerZone.deleteButton")}
                 </Button>
               </CardContent>
             </Card>
           )}
 
-          <Card variant="raised">
-            <CardHeader>
-              <CardTitle>{t("listing.title")}</CardTitle>
-              <CardDescription>{t("listing.description")}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-text-muted text-sm leading-relaxed">
-                {t("listing.infoText", { days: model.listingDurationDays })}
-              </p>
-
-              {!model.sellerApproved && (
-                <div className="bg-status-warning/15 text-status-warning-fg border-status-warning-fg/30 flex items-start gap-2.5 rounded-md border p-3 text-xs leading-normal">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{t("listing.unapprovedNotice")}</span>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      <div className="bg-bg-panel/95 border-border fixed inset-x-0 bottom-0 z-20 border-t p-4 shadow-lg backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <Button type="button" variant="outline" onClick={handleCancel}>
-            {t("actions.cancel")}
-          </Button>
-          <div className="flex items-center gap-3">
-            {isEdit ? (
-              <>
-                <Button
-                  type="button"
-                  variant="primary"
-                  disabled={isPending}
-                  loading={isPending}
-                  onClick={handleSaveChanges}
-                >
-                  {t("actions.saveChanges")}
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={isPending}
-                  loading={isPending}
-                  onClick={handleSaveDraft}
-                >
-                  {t("actions.saveDraft")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="primary"
-                  disabled={isPending}
-                  loading={isPending}
-                  onClick={handlePublish}
-                >
-                  {model.sellerApproved ? t("actions.publish") : t("actions.submitForReview")}
-                </Button>
-              </>
-            )}
+          {/* Action buttons footer */}
+          <div className="flex flex-col gap-3">
+            <Button
+              type="button"
+              onClick={handlePublish}
+              disabled={isPending}
+              className="bg-action-primary text-on-action-primary w-full"
+            >
+              {isPending ? t("actions.saving") : t("actions.savePublish")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleSaveDraft}
+              disabled={isPending}
+              className="w-full"
+            >
+              {t("actions.saveDraft")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                if (isDirty) setShowCancelModal(true);
+                else router.push(routes.seller.products());
+              }}
+              className="w-full"
+            >
+              {t("actions.cancel")}
+            </Button>
           </div>
         </div>
-      </div>
+      </form>
 
+      {/* Stock Movement History Card for Edit Mode */}
+      {isEdit && model.movements && (
+        <div className="mt-4">
+          <StockHistoryCard movements={model.movements} />
+        </div>
+      )}
+
+      {/* Adjust Stock Dialog */}
+      {isEdit && product && (
+        <AdjustStockDialog
+          productId={product.id}
+          productTitle={product.title}
+          currentQuantity={product.quantity}
+          open={adjustModalOpen}
+          onOpenChange={setAdjustModalOpen}
+          onSuccess={() => {
+            setToastMessage("Stock adjusted successfully!");
+            router.refresh();
+          }}
+        />
+      )}
+
+      {/* Cancel Confirmation Modal */}
       <Dialog open={showCancelModal} onOpenChange={setShowCancelModal}>
         <DialogContent>
-          <DialogTitle>{t("confirmModal.title")}</DialogTitle>
-          <DialogDescription>{t("confirmModal.description")}</DialogDescription>
+          <DialogTitle>{t("cancelModal.title")}</DialogTitle>
+          <DialogDescription>{t("cancelModal.description")}</DialogDescription>
           <div className="mt-6 flex justify-end gap-3">
             <Button
               type="button"
@@ -866,22 +771,20 @@ export function ProductFormView({ model }: Props) {
               autoFocus
               onClick={() => setShowCancelModal(false)}
             >
-              {t("confirmModal.stay")}
+              {t("cancelModal.continueEditing")}
             </Button>
             <Button
               type="button"
               variant="destructive"
-              onClick={() => {
-                setShowCancelModal(false);
-                router.push(routes.seller.products());
-              }}
+              onClick={() => router.push(routes.seller.products())}
             >
-              {t("confirmModal.leave")}
+              {t("cancelModal.discard")}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
+      {/* Delete Confirmation Modal */}
       <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
         <DialogContent>
           <DialogTitle>{t("deleteModal.title")}</DialogTitle>
@@ -897,13 +800,7 @@ export function ProductFormView({ model }: Props) {
             >
               {t("deleteModal.cancel")}
             </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={isPending}
-              loading={isPending}
-              onClick={handleDelete}
-            >
+            <Button type="button" variant="destructive" onClick={handleDelete}>
               {t("deleteModal.confirm")}
             </Button>
           </div>

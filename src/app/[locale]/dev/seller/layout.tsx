@@ -19,6 +19,11 @@ export default async function SellerDevLayout({ children, params }: Props) {
   const sellerId = getCurrentSeller();
   const orders = sellerStore.getOrders(sellerId);
   const needsVerification = orders.filter((o) => o.paymentStatus === "submitted").length;
+  const stockAlerts = sellerStore.getStockAlerts(sellerId);
 
-  return <SellerShell badgeCounts={{ orders: needsVerification }}>{children}</SellerShell>;
+  return (
+    <SellerShell badgeCounts={{ orders: needsVerification }} stockAlerts={stockAlerts}>
+      {children}
+    </SellerShell>
+  );
 }

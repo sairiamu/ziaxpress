@@ -158,7 +158,54 @@
       "all": "All",
       "drafts": "Drafts",
       "empty": "Out of Stock",
+      "low": "Low Stock",
       "expired": "Expired"
+    },
+    "badges": {
+      "outOfStock": "Out of stock",
+      "lowStock": "Low stock"
+    },
+    "adjustModal": {
+      "title": "Adjust Stock: {title}",
+      "current": "Current stock: {count}",
+      "modeLabel": "Adjustment Mode",
+      "modeAdd": "Add units",
+      "modeRemove": "Remove units",
+      "modeSet": "Set exact quantity",
+      "quantityLabel": "Quantity",
+      "errorBelowZero": "Cannot reduce stock below 0",
+      "reasonLabel": "Reason (optional)",
+      "reasons": {
+        "restock": "Restock",
+        "soldOffline": "Sold offline",
+        "damaged": "Damaged",
+        "correction": "Correction"
+      },
+      "submit": "Save adjustment",
+      "cancel": "Cancel"
+    },
+    "stockHistory": {
+      "title": "Stock Movement History",
+      "empty": "No stock movements recorded yet.",
+      "columns": {
+        "date": "Date",
+        "delta": "Change",
+        "result": "New Stock",
+        "reason": "Reason",
+        "source": "Source"
+      }
+    },
+    "stockAlerts": {
+      "bannerLow": "{count} products are running low on stock.",
+      "bannerOut": "{count} products are completely out of stock!",
+      "linkLowStock": "View stock items",
+      "bellTooltip": "Stock notifications",
+      "sheetTitle": "Stock & Inventory Alerts",
+      "markAllRead": "Mark all as read",
+      "markRead": "Mark as read",
+      "empty": "No notifications",
+      "alertLow": "{title} is running low ({count} left).",
+      "alertOut": "{title} is out of stock!"
     },
     "searchPlaceholder": "Search products by name...",
     "sort": {
@@ -183,7 +230,8 @@
       "copyLink": "Copy link",
       "renew": "Renew (90 days)",
       "publish": "Publish",
-      "unpublish": "Unpublish"
+      "unpublish": "Unpublish",
+      "adjustStock": "Adjust stock"
     },
     "deleteModal": {
       "title": "Delete Product",

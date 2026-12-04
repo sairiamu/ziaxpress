@@ -31,6 +31,30 @@ export type FixtureProductItem = {
   deletedAt?: string | null;
 };
 
+export type StockMovementItem = {
+  id: string;
+  productId: string;
+  sellerId: string;
+  delta: number;
+  previousStock: number;
+  resultingStock: number;
+  reason: string;
+  source: "manual" | "order" | "cancel" | "expiry";
+  actor: string;
+  createdAt: string;
+};
+
+export type StockAlertItem = {
+  id: string;
+  sellerId: string;
+  productId: string;
+  productTitle: string;
+  quantity: number;
+  type: "low_stock" | "out_of_stock";
+  createdAt: string;
+  read: boolean;
+};
+
 export type FixtureOrderItem = {
   id: string;
   sellerId: string;
@@ -135,6 +159,8 @@ class SellerFixtureStore {
   private products: FixtureProductItem[] = [];
   private orders: FixtureOrderItem[] = [];
   private deliveryOptions: FixtureDeliveryOption[] = [];
+  private stockMovements: StockMovementItem[] = [];
+  private stockAlerts: StockAlertItem[] = [];
   private paymentInstructions: Record<
     string,
     { mobileMoney: MobileMoneyInstruction[]; bankTransfer: BankTransferInstruction[] }
@@ -172,6 +198,8 @@ class SellerFixtureStore {
     this.products = [];
     this.orders = [];
     this.deliveryOptions = [];
+    this.stockMovements = [];
+    this.stockAlerts = [];
     this.paymentInstructions = {};
     this.settings = {};
     this.seed();
@@ -192,6 +220,51 @@ class SellerFixtureStore {
   public setSellerStatus(sellerId: string, status: SellerApplicationStatus): void {
     if (this.sellers[sellerId]) {
       this.sellers[sellerId]!.sellerStatus = status;
+    }
+  }
+
+  private checkStockCrossing(product: FixtureProductItem, oldQty: number, newQty: number) {
+    if (newQty > 5) {
+      for (const alert of this.stockAlerts) {
+        if (alert.productId === product.id && !alert.read) {
+          alert.read = true;
+        }
+      }
+      return;
+    }
+
+    if (oldQty > 0 && newQty === 0) {
+      const hasUnreadOut = this.stockAlerts.some(
+        (a) => a.productId === product.id && a.type === "out_of_stock" && !a.read
+      );
+      if (!hasUnreadOut) {
+        this.stockAlerts.unshift({
+          id: `alert-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          sellerId: product.sellerId,
+          productId: product.id,
+          productTitle: product.title,
+          quantity: 0,
+          type: "out_of_stock",
+          createdAt: new Date().toISOString(),
+          read: false,
+        });
+      }
+    } else if (oldQty > 5 && newQty > 0 && newQty <= 5) {
+      const hasUnreadLow = this.stockAlerts.some(
+        (a) => a.productId === product.id && a.type === "low_stock" && !a.read
+      );
+      if (!hasUnreadLow) {
+        this.stockAlerts.unshift({
+          id: `alert-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          sellerId: product.sellerId,
+          productId: product.id,
+          productTitle: product.title,
+          quantity: newQty,
+          type: "low_stock",
+          createdAt: new Date().toISOString(),
+          read: false,
+        });
+      }
     }
   }
 
@@ -265,7 +338,7 @@ class SellerFixtureStore {
       }
 
       const title = shortNouns[(i - 1) % shortNouns.length] || "Item";
-      this.products.push({
+      const pItem: FixtureProductItem = {
         id: `prod-${i}`,
         sellerId: "seller-1",
         title,
@@ -277,7 +350,11 @@ class SellerFixtureStore {
         expiresAt,
         createdAt: new Date(now - i * day).toISOString(),
         thumbnail: `https://picsum.photos/seed/prod-${i}/200/200`,
-      });
+      };
+      this.products.push(pItem);
+      if (quantity <= 5) {
+        this.checkStockCrossing(pItem, 10, quantity);
+      }
     }
 
     for (let i = 1; i <= 5; i++) {
@@ -293,6 +370,7 @@ class SellerFixtureStore {
         expiresAt: new Date(now + 60 * day).toISOString(),
         createdAt: new Date().toISOString(),
         thumbnail: `https://picsum.photos/seed/s2-${i}/200/200`,
+        deletedAt: null,
       });
     }
 
@@ -427,9 +505,6 @@ class SellerFixtureStore {
     return this.products.find((p) => p.id === productId && p.sellerId === sellerId && !p.deletedAt);
   }
 
-  /**
-   * NOTE: Server derives seller and checks ownership.
-   */
   public updateProductStub(
     sellerId: string,
     productId: string,
@@ -449,7 +524,11 @@ class SellerFixtureStore {
     if (data.description !== undefined) product.description = data.description;
     if (data.brand !== undefined) product.brand = data.brand;
     if (data.price !== undefined) product.price = data.price;
-    if (data.quantity !== undefined) product.quantity = data.quantity;
+    if (data.quantity !== undefined && data.quantity !== product.quantity) {
+      const oldQty = product.quantity;
+      product.quantity = data.quantity;
+      this.checkStockCrossing(product, oldQty, data.quantity);
+    }
     if (data.status !== undefined) product.status = data.status;
     return true;
   }
@@ -485,6 +564,9 @@ class SellerFixtureStore {
     };
 
     this.products.unshift(newProduct);
+    if (newProduct.quantity <= 5) {
+      this.checkStockCrossing(newProduct, 10, newProduct.quantity);
+    }
     return newProduct;
   }
 
@@ -502,6 +584,7 @@ class SellerFixtureStore {
     }
   ): FixtureProductItem {
     const now = Date.now();
+    const qty = data.quantity ?? 10;
     const newProduct: FixtureProductItem = {
       id: `prod-new-${now}-${Math.random().toString(36).substr(2, 4)}`,
       sellerId,
@@ -509,7 +592,7 @@ class SellerFixtureStore {
       description: data.description || "",
       brand: data.brand || "General Brand",
       price: data.price || 10000,
-      quantity: data.quantity ?? 10,
+      quantity: qty,
       slug: `product-new-${now}`,
       status: data.status,
       expiresAt: data.status === "published" ? new Date(now + 90 * 86400000).toISOString() : null,
@@ -518,7 +601,89 @@ class SellerFixtureStore {
       deletedAt: null,
     };
     this.products.unshift(newProduct);
+    this.checkStockCrossing(newProduct, 10, qty);
     return newProduct;
+  }
+
+  public adjustStock(
+    sellerId: string,
+    productId: string,
+    quantityValue: number,
+    mode: "add" | "remove" | "set",
+    reason: string = "",
+    actor: string = sellerId,
+    source: "manual" | "order" | "cancel" | "expiry" = "manual"
+  ): FixtureProductItem {
+    const product = this.getProduct(sellerId, productId);
+    if (!product) {
+      throw new Error("Product not found");
+    }
+
+    const previousStock = product.quantity;
+    let resultingStock = previousStock;
+    let delta = 0;
+
+    if (mode === "add") {
+      delta = quantityValue;
+      resultingStock = previousStock + delta;
+    } else if (mode === "remove") {
+      delta = -quantityValue;
+      resultingStock = previousStock + delta;
+    } else if (mode === "set") {
+      resultingStock = quantityValue;
+      delta = resultingStock - previousStock;
+    }
+
+    if (resultingStock < 0) {
+      throw new Error("Cannot reduce stock below 0");
+    }
+
+    product.quantity = resultingStock;
+    this.checkStockCrossing(product, previousStock, resultingStock);
+
+    this.stockMovements.unshift({
+      id: `mov-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      productId,
+      sellerId,
+      delta,
+      previousStock,
+      resultingStock,
+      reason:
+        reason.trim() ||
+        (mode === "add" ? "Restock" : mode === "remove" ? "Correction" : "Manual set"),
+      source,
+      actor,
+      createdAt: new Date().toISOString(),
+    });
+
+    return product;
+  }
+
+  public getStockMovements(sellerId: string, productId: string): StockMovementItem[] {
+    return this.stockMovements
+      .filter((m) => m.sellerId === sellerId && m.productId === productId)
+      .slice(0, 20);
+  }
+
+  public getStockAlerts(sellerId: string): StockAlertItem[] {
+    return this.stockAlerts
+      .filter((a) => a.sellerId === sellerId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  public markStockAlertRead(sellerId: string, alertId: string | "all"): void {
+    if (alertId === "all") {
+      for (const alert of this.stockAlerts) {
+        if (alert.sellerId === sellerId) {
+          alert.read = true;
+        }
+      }
+    } else {
+      const alert = this.stockAlerts.find((a) => a.id === alertId && a.sellerId === sellerId);
+      if (alert) {
+        alert.read = true;
+      }
+    }
   }
 
   public getOrders(sellerId: string): FixtureOrderItem[] {

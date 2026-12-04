@@ -9,6 +9,8 @@ export type DashboardViewModel = {
     awaitingPaymentCount: number;
     inProgressCount: number;
     lowOrOutOfStockCount: number;
+    lowStockCount: number;
+    outOfStockCount: number;
   };
   recentOrders: {
     id: string;

@@ -35,9 +35,14 @@ async function SellerShellLoader({ children }: { children: React.ReactNode }) {
   const sellerId = requireSeller();
   const orders = sellerStore.getOrders(sellerId);
   const needsVerification = orders.filter((o) => o.paymentStatus === "submitted").length;
+  const stockAlerts = sellerStore.getStockAlerts(sellerId);
 
   return (
-    <SellerShell badgeCounts={{ orders: needsVerification }} initialCollapsed={initialCollapsed}>
+    <SellerShell
+      badgeCounts={{ orders: needsVerification }}
+      initialCollapsed={initialCollapsed}
+      stockAlerts={stockAlerts}
+    >
       {children}
     </SellerShell>
   );
