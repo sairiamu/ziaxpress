@@ -17,6 +17,7 @@ export type ProductCardProps = {
   onAction?: () => void;
   badge?: React.ReactNode;
   className?: string;
+  mediaClassName?: string;
 };
 
 export function ProductCard({
@@ -34,6 +35,7 @@ export function ProductCard({
   onAction,
   badge,
   className,
+  mediaClassName,
 }: ProductCardProps) {
   const isSoldOut = action === "soldOut";
 
@@ -46,7 +48,7 @@ export function ProductCard({
       )}
     >
       <div className="bg-bg-steel-soft relative">
-        <ProductMedia title={title} />
+        <ProductMedia title={title} className={mediaClassName} />
         {badge && <div className="absolute top-2 left-2 z-10">{badge}</div>}
       </div>
       <CardContent className="flex flex-1 flex-col justify-between p-4">

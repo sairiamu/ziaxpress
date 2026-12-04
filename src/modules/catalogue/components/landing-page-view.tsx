@@ -269,13 +269,13 @@ export function LandingPageView({
   const router = useRouter();
   const pathname = usePathname();
 
-  // Sticky compact bar state via IntersectionObserver
-  const heroSentinelRef = React.useRef<HTMLDivElement>(null);
+  // Show the compact bar only after the hero has left the viewport.
+  const heroRef = React.useRef<HTMLElement>(null);
   const [isHeroVisible, setIsHeroVisible] = React.useState(true);
 
   React.useEffect(() => {
-    const sentinel = heroSentinelRef.current;
-    if (!sentinel) return;
+    const hero = heroRef.current;
+    if (!hero) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -284,10 +284,10 @@ export function LandingPageView({
           setIsHeroVisible(entry.isIntersecting);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0 }
     );
 
-    observer.observe(sentinel);
+    observer.observe(hero);
     return () => observer.disconnect();
   }, []);
 
@@ -418,8 +418,10 @@ export function LandingPageView({
 
       {/* STICKY COMPACT BAR (Appears when scrolled past hero) */}
       <div
-        className={`bg-bg-panel/95 border-border-subtle sticky top-0 z-40 border-b backdrop-blur transition-all duration-200 ${
-          isHeroVisible ? "pointer-events-none -translate-y-full opacity-0" : "translate-y-0 opacity-100"
+        className={`bg-bg-panel/95 border-border-subtle fixed top-0 right-0 left-0 z-40 border-b backdrop-blur transition-all duration-200 ${
+          isHeroVisible
+            ? "pointer-events-none -translate-y-full opacity-0"
+            : "translate-y-0 opacity-100"
         }`}
       >
         <div className="mx-auto flex max-w-[var(--size-max-width)] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
@@ -476,6 +478,7 @@ export function LandingPageView({
 
       {/* HERO SECTION */}
       <section
+        ref={heroRef}
         aria-label="Hero section"
         className="bg-bg-steel text-text-on-steel relative flex flex-col justify-between overflow-hidden p-4 sm:p-6 lg:p-8 min-h-[calc(100dvh-4rem)]"
       >
@@ -517,9 +520,6 @@ export function LandingPageView({
           </div>
         </div>
       </section>
-
-      {/* Sentinel for IntersectionObserver */}
-      <div ref={heroSentinelRef} aria-hidden="true" className="h-1 w-full" />
 
       {/* BROWSE SECTION */}
       <main id="main-content" className="mx-auto w-full max-w-[var(--size-max-width)] flex-1 px-4 py-8 sm:px-6">

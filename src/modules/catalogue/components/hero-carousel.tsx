@@ -118,10 +118,10 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
       onBlur={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative mx-auto w-full max-w-4xl overflow-hidden focus:outline-none"
+      className="relative mx-auto w-full max-w-4xl overflow-x-clip focus:outline-none"
     >
       {/* Stage with clamp height */}
-      <div className="relative flex h-[clamp(200px,34dvh,340px)] items-center justify-center">
+      <div className="relative flex h-[clamp(360px,42dvh,400px)] items-center justify-center">
         {slides.map((slide, idx) => {
           const isCurrent = idx === activeIndex;
           const isPrev = idx === (activeIndex - 1 + total) % total;
@@ -146,9 +146,16 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
                 if (isPrev) handlePrev();
                 if (isNext) handleNext();
               }}
-              className={`absolute w-[260px] sm:w-[300px] transition-transform duration-300 ease-out ${transformClass}`}
+              className={`absolute w-[180px] transition-transform duration-300 ease-out sm:w-[200px] ${transformClass}`}
             >
-              {slide.type === "ad" && slide.ad ? (
+              {!isCurrent ? (
+                <div className="bg-bg-storefront-card text-text-on-steel border-border-subtle flex h-[280px] flex-col items-center justify-between rounded-xl border p-2 shadow-lg">
+                  <div className="bg-bg-steel-soft text-text-on-steel flex min-h-0 w-full flex-1 items-center justify-center rounded-lg text-2xl font-bold">
+                    {slide.product?.title.charAt(0) || "Z"}
+                  </div>
+                  <div className="bg-action-primary h-8 w-full shrink-0 rounded-md" />
+                </div>
+              ) : slide.type === "ad" && slide.ad ? (
                 <div className="bg-bg-panel text-text-primary border-border-subtle flex h-[280px] flex-col justify-between rounded-2xl border p-5 text-center shadow-md">
                   <div>
                     {slide.sponsored && (
@@ -177,6 +184,8 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
                   )}
                   <ProductCard
                     title={slide.product.title}
+                    className="w-full [&>div:last-child]:p-3"
+                    mediaClassName="aspect-square"
                     price={slide.product.price}
                     isPriceFrom={slide.product.isPriceFrom}
                     storeName={slide.product.storeName}
