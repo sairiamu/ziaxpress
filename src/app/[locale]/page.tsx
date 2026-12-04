@@ -1,39 +1,86 @@
-import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-
-export const instant = false;
+import { LandingPageView } from "@/modules/catalogue/components/landing-page-view";
+import { MarketplaceFooter } from "@/components/shells/marketplace-footer";
+import { FIXTURE_PRODUCTS } from "@/dev/fixtures";
+import { queryFixtureProducts } from "@/dev/fixture-query";
+import { parseSearchParams } from "@/modules/catalogue/search-params";
+import { FeaturedSlide } from "@/modules/catalogue/view-models";
 
 type Props = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function HomePage({ params }: Props) {
+export const instant = false;
+
+export default async function HomePage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <HomeContent />;
-}
 
-function HomeContent() {
-  const t = useTranslations("common");
+  const rawSp = await searchParams;
+  const parsedSp = parseSearchParams(rawSp);
+  const devState = (rawSp.state as "loading" | "empty" | "error" | undefined) || "default";
+  const signedIn = rawSp.auth === "in";
+
+  const results = queryFixtureProducts(parsedSp);
+
+  // If empty dev state requested, override results
+  const effectiveResults =
+    devState === "empty"
+      ? { ...results, products: [], shops: [], totalCount: 0, totalPages: 1 }
+      : results;
+
+  const carouselSlides: FeaturedSlide[] = [
+    ...FIXTURE_PRODUCTS.slice(0, 3).map((p, idx) => ({
+      id: `slide-prod-${idx}`,
+      type: "product" as const,
+      product: {
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        price: p.price,
+        isPriceFrom: p.isPriceFrom,
+        storeName: p.storeName,
+        action: p.stock <= 0 ? ("soldOut" as const) : p.action,
+        actionLabel: p.stock <= 0 ? "Sold out" : undefined,
+      },
+    })),
+    {
+      id: "slide-ad-1",
+      type: "ad" as const,
+      ad: {
+        title: "Sell on ZiaXpress",
+        subtitle: "Reach thousands of buyers across Tanzania with secure mobile money.",
+        ctaLabel: "Open your store",
+        ctaHref: "/dev/seller/dashboard",
+      },
+    },
+  ];
+
+  const regions = ["Dar es Salaam", "Arusha", "Iringa", "Moshi", "Zanzibar", "Tabora"];
+  const categories = [
+    { slug: "textiles", name: "Textiles & Fabrics" },
+    { slug: "crafts", name: "Handmade Crafts" },
+    { slug: "jewelry", name: "Gems & Jewelry" },
+    { slug: "food", name: "Food & Spices" },
+    { slug: "art", name: "Art & Paintings" },
+  ];
+  const brands = ["Mama Aisha", "Ruaha", "Arusha Gems", "Kibo", "Stone Town", "Simiyu", "Coast", "Dar Art", "Swahili", "Miombo", "Safari"];
 
   return (
-    <div className="bg-bg-page flex min-h-screen flex-col items-center justify-center px-4 py-12">
-      {/* token-check-ignore: legacy demo component exception */}
-      <main className="border-border-subtle bg-bg-panel w-full max-w-lg rounded-2xl border p-8 text-center shadow-md sm:p-12">
-        <div className="bg-bg-steel-soft text-text-primary mb-6 inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold">
-          Phase 1c UI Foundation
-        </div>
-        <h1 className="text-text-primary mb-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          {t("appName")}
-        </h1>
-        <p className="text-text-muted mb-8 text-base leading-relaxed sm:text-lg">
-          {t("comingSoon")}
-        </p>
-        <div className="bg-bg-page text-text-muted border-border-subtle rounded-lg border p-4 text-xs sm:text-sm">
-          Secured with server-side authorization, strict TypeScript, Supabase RLS, and manual
-          mobile-money verification.
-        </div>
-      </main>
+    <div className="flex min-h-screen flex-col">
+      <LandingPageView
+        carouselSlides={carouselSlides}
+        results={effectiveResults}
+        searchParams={parsedSp}
+        regions={regions}
+        categories={categories}
+        brands={brands}
+        signedIn={signedIn}
+        user={signedIn ? { name: "Amina Seller", email: "amina@store.tz" } : undefined}
+        devState={devState}
+      />
+      <MarketplaceFooter />
     </div>
   );
 }

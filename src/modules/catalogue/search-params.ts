@@ -38,6 +38,11 @@ export const searchParamsSchema = z.object({
     .trim()
     .optional()
     .transform((v) => (v ? v : undefined)),
+  condition: z.enum(["new", "used"]).optional(),
+  instock: z
+    .string()
+    .optional()
+    .transform((val) => (val === "true" || val === "1" ? true : undefined)),
   sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
   tab: z.enum(["products", "shops"]).default("products"),
   page: z
@@ -58,6 +63,8 @@ export type SearchParamsState = {
   max?: number;
   category?: string;
   brand?: string;
+  condition?: "new" | "used";
+  instock?: boolean;
   sort: "newest" | "price_asc" | "price_desc";
   tab: "products" | "shops";
   page: number;
@@ -123,6 +130,8 @@ export function toSearchString(
   if (merged.max !== undefined) params.set("max", String(merged.max));
   if (merged.category) params.set("category", merged.category);
   if (merged.brand) params.set("brand", merged.brand);
+  if (merged.condition) params.set("condition", merged.condition);
+  if (merged.instock) params.set("instock", "true");
   if (merged.sort && merged.sort !== "newest") params.set("sort", merged.sort);
   if (merged.tab && merged.tab !== "products") params.set("tab", merged.tab);
   if (merged.page && merged.page > 1) params.set("page", String(merged.page));

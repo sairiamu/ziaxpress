@@ -10,6 +10,19 @@ export type ProductCardVM = {
   actionLabel?: string;
 };
 
+export type FeaturedSlide = {
+  id: string;
+  type: "product" | "ad";
+  product?: ProductCardVM;
+  ad?: {
+    title: string;
+    subtitle: string;
+    image?: { id: string; alt: string };
+    ctaLabel?: string;
+    ctaHref?: string;
+  };
+};
+
 export type ProductDetailVM = {
   id: string;
   slug: string;
