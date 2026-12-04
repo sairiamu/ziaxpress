@@ -1,46 +1,119 @@
 import "server-only";
 import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
+import { CATEGORIES } from "@/dev/fixtures/seller/categories";
+import { LIMITS } from "@/config/limits";
+import { ProductStatus } from "@/config/statuses";
 import { ProductsViewModel, ProductRowViewModel } from "./view-models";
 import { isProductPublic } from "./visibility";
 
+export type ProductFormCategory = {
+  id: string;
+  name: string;
+};
+
+export type ProductFormModel = {
+  categories: ProductFormCategory[];
+  sellerApproved: boolean;
+  listingDurationDays: number;
+  mode: "create" | "edit" | "duplicate";
+  productId?: string;
+  product?: {
+    id: string;
+    title: string;
+    description: string;
+    category: string;
+    brand: string;
+    price: number;
+    quantity: number;
+    status: ProductStatus;
+    expiresAt: string | null;
+    createdAt: string;
+    thumbnail: string;
+    isExpired: boolean;
+    daysLeft: number | null;
+    isPublic: boolean;
+  };
+};
+
+export async function getProductFormModel(
+  locale: string = "en",
+  productId?: string,
+  mode: "create" | "edit" | "duplicate" = "create",
+  now: number = Date.now()
+): Promise<ProductFormModel> {
+  const currentSellerId = sellerStore.getCurrentSellerId();
+  const seller = sellerStore.getSeller(currentSellerId);
+  const sellerApproved = seller.sellerStatus === "approved";
+
+  const categories = CATEGORIES.map((c) => ({
+    id: c.id,
+    name: locale === "sw" ? c.nameSw : c.nameEn,
+  }));
+
+  let productData;
+  if (productId) {
+    const raw = sellerStore.getProduct(currentSellerId, productId);
+    if (raw) {
+      const copySuffix = locale === "sw" ? " (nakala)" : " (copy)";
+      const title = mode === "duplicate" ? `${raw.title}${copySuffix}` : raw.title;
+      const status = mode === "duplicate" ? "draft" : raw.status;
+
+      const expiresAtMs = raw.expiresAt ? new Date(raw.expiresAt).getTime() : null;
+      const isExpired = expiresAtMs !== null && expiresAtMs < now;
+      const daysLeft =
+        expiresAtMs !== null ? Math.ceil((expiresAtMs - now) / (1000 * 60 * 60 * 24)) : null;
+      const isPublic = isProductPublic(raw.status, raw.expiresAt, now);
+
+      productData = {
+        id: raw.id,
+        title,
+        description: raw.description || "",
+        category: categories[0]?.id || "",
+        brand: raw.brand,
+        price: raw.price,
+        quantity: raw.quantity,
+        status,
+        expiresAt: mode === "duplicate" ? null : raw.expiresAt,
+        createdAt: raw.createdAt,
+        thumbnail: raw.thumbnail,
+        isExpired,
+        daysLeft,
+        isPublic,
+      };
+    }
+  }
+
+  return {
+    categories,
+    sellerApproved,
+    listingDurationDays: LIMITS.listingDurationDays,
+    mode,
+    productId,
+    product: productData,
+  };
+}
+
 export async function getProductsData(
   sellerId: string = getCurrentSeller(),
-  params: {
-    tab?: string;
-    q?: string;
-    sort?: string;
-    page?: string | number;
-  } = {},
-  now: Date = new Date()
+  params: { tab?: string; q?: string; sort?: string; page?: string } = {},
+  now: number = Date.now()
 ): Promise<ProductsViewModel> {
   const seller = sellerStore.getSeller(sellerId);
   const rawProducts = sellerStore.getProducts(sellerId);
 
   const tab = params.tab || "all";
-  const q = (params.q || "").toLowerCase();
+  const query = (params.q || "").toLowerCase().trim();
   const sort = params.sort || "newest";
-  const page = Math.max(1, Number(params.page) || 1);
+  const page = parseInt(params.page || "1", 10);
   const pageSize = 10;
-  const nowTime = now.getTime();
-  const day = 86400000;
 
-  // Map products to view models
   const mapped: ProductRowViewModel[] = rawProducts.map((p) => {
-    let expiresAtTime: number | null = null;
-    let daysLeft: number | null = null;
-    let isExpired = false;
-    let isExpiringSoon = false;
-
-    if (p.expiresAt) {
-      expiresAtTime = new Date(p.expiresAt).getTime();
-      const diff = expiresAtTime - nowTime;
-      daysLeft = Math.ceil(diff / day);
-      isExpired = diff <= 0;
-      isExpiringSoon = !isExpired && daysLeft <= 7;
-    }
-
-    const effectiveStatus = isExpired && p.status === "published" ? "expired" : p.status;
-    const isPublic = isProductPublic(p.status, p.expiresAt, nowTime);
+    const expiresAtMs = p.expiresAt ? new Date(p.expiresAt).getTime() : null;
+    const isExpired = expiresAtMs !== null && expiresAtMs < now;
+    const daysLeft =
+      expiresAtMs !== null ? Math.ceil((expiresAtMs - now) / (1000 * 60 * 60 * 24)) : null;
+    const isExpiringSoon = daysLeft !== null && daysLeft <= 7 && daysLeft >= 0;
+    const isPublic = isProductPublic(p.status, p.expiresAt, now);
 
     return {
       id: p.id,
@@ -50,7 +123,7 @@ export async function getProductsData(
       price: p.price,
       quantity: p.quantity,
       slug: p.slug,
-      status: effectiveStatus,
+      status: p.status,
       expiresAt: p.expiresAt,
       daysLeft,
       isExpired,
@@ -59,48 +132,42 @@ export async function getProductsData(
     };
   });
 
-  // Calculate counts for tabs
   const allCount = mapped.length;
   const draftsCount = mapped.filter((p) => p.status === "draft").length;
   const emptyCount = mapped.filter((p) => p.quantity === 0).length;
-  const expiredCount = mapped.filter((p) => p.isExpired || p.status === "expired").length;
+  const expiredCount = mapped.filter((p) => p.isExpired).length;
 
-  // Filter by tab
-  let filtered = mapped;
-  if (tab === "drafts") {
-    filtered = mapped.filter((p) => p.status === "draft");
-  } else if (tab === "empty") {
-    filtered = mapped.filter((p) => p.quantity === 0);
-  } else if (tab === "expired") {
-    filtered = mapped.filter((p) => p.isExpired || p.status === "expired");
-  }
+  const filtered = mapped.filter((p) => {
+    if (tab === "drafts" && p.status !== "draft") return false;
+    if (tab === "empty" && p.quantity !== 0) return false;
+    if (tab === "expired" && !p.isExpired) return false;
 
-  // Filter by search query q
-  if (q) {
-    filtered = filtered.filter(
-      (p) => p.title.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)
+    if (query) {
+      const matchTitle = p.title.toLowerCase().includes(query);
+      const matchBrand = p.brand.toLowerCase().includes(query);
+      if (!matchTitle && !matchBrand) return false;
+    }
+    return true;
+  });
+
+  if (sort === "qty-asc") {
+    filtered.sort((a, b) => a.quantity - b.quantity);
+  } else if (sort === "qty-desc") {
+    filtered.sort((a, b) => b.quantity - a.quantity);
+  } else if (sort === "expiring") {
+    filtered.sort((a, b) => (a.daysLeft ?? 9999) - (b.daysLeft ?? 9999));
+  } else {
+    // newest
+    filtered.sort(
+      (a, b) => new Date(b.expiresAt || 0).getTime() - new Date(a.expiresAt || 0).getTime()
     );
   }
 
-  // Sort
-  filtered.sort((a, b) => {
-    if (sort === "qty-asc") return a.quantity - b.quantity;
-    if (sort === "qty-desc") return b.quantity - a.quantity;
-    if (sort === "expiring") {
-      if (a.daysLeft === null) return 1;
-      if (b.daysLeft === null) return -1;
-      return a.daysLeft - b.daysLeft;
-    }
-    // Default newest
-    return b.id.localeCompare(a.id);
-  });
-
-  // Pagination
-  const totalPages = Math.ceil(filtered.length / pageSize) || 1;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   return {
-    sellerId: seller.id,
+    sellerId,
     sellerStatus: seller.sellerStatus,
     counts: {
       all: allCount,

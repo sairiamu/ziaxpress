@@ -102,4 +102,30 @@ describe("Seller Fixture Store & Business Rules", () => {
       expect(valid).toBe(true);
     }
   });
+
+  it("duplicates product correctly with prefill mapping (status draft, title suffix)", () => {
+    const products = sellerStore.getProducts("seller-1");
+    const source = products[0]!;
+    const duplicate = sellerStore.duplicateProductStub("seller-1", source.id, " (copy)");
+
+    expect(duplicate).toBeDefined();
+    expect(duplicate?.title).toBe(`${source.title} (copy)`);
+    expect(duplicate?.status).toBe("draft");
+    expect(duplicate?.expiresAt).toBeNull();
+    expect(duplicate?.price).toBe(source.price);
+    expect(duplicate?.brand).toBe(source.brand);
+  });
+
+  it("soft deletes product and filters it out from getProducts", () => {
+    const products = sellerStore.getProducts("seller-1");
+    const target = products[0]!;
+    const initialCount = products.length;
+
+    const success = sellerStore.deleteProductStub("seller-1", target.id);
+    expect(success).toBe(true);
+
+    const afterDelete = sellerStore.getProducts("seller-1");
+    expect(afterDelete.length).toBe(initialCount - 1);
+    expect(afterDelete.find((p) => p.id === target.id)).toBeUndefined();
+  });
 });

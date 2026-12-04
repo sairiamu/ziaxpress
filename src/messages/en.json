@@ -177,17 +177,29 @@
     },
     "actions": {
       "edit": "Edit",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
       "viewPage": "View public page",
       "copyLink": "Copy link",
       "renew": "Renew (90 days)",
       "publish": "Publish",
       "unpublish": "Unpublish"
     },
+    "deleteModal": {
+      "title": "Delete Product",
+      "description": "“{name}” will be removed from your store and from the marketplace. Existing orders are not affected.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
     "blockedPublish": "Publishing is blocked until your store is approved by admin.",
     "noExpiry": "No expiry",
     "daysLeft": "{days} days left",
     "expired": "Expired",
-    "linkCopiedToast": "Product public link copied to clipboard!"
+    "linkCopiedToast": "Product public link copied to clipboard!",
+    "toast": {
+      "successDelete": "Product deleted successfully!",
+      "successRenew": "Product renewed successfully for 90 days!"
+    }
   },
   "sellerOrders": {
     "title": "Customer Orders",
@@ -287,8 +299,109 @@
   },
   "sellerNewProduct": {
     "title": "Add New Product",
-    "description": "Product creation form placeholder.",
-    "notAvailable": "Product creation form is not available yet in this phase. Real form arrives in Phase 4."
+    "editTitle": "Edit Product: {name}",
+    "duplicateTitle": "Duplicate Product",
+    "description": "Create a new listing for your store catalogue.",
+    "backToProducts": "Back to products",
+    "basicInfo": {
+      "title": "Basic Information",
+      "description": "Product name, description, category, and brand.",
+      "nameLabel": "Product Name",
+      "namePlaceholder": "e.g., Kitenge Ankara Fabric (6 yards)",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe material, size, origin, and care instructions...",
+      "charCount": "{count} / {max} characters",
+      "categoryLabel": "Category",
+      "categoryPlaceholder": "Select a category...",
+      "brandLabel": "Brand (optional)",
+      "brandPlaceholder": "e.g., Mama Aisha"
+    },
+    "pricingStock": {
+      "title": "Pricing & Stock",
+      "description": "Set your price in Tanzanian Shillings (TZS) and available inventory.",
+      "priceLabel": "Price (TZS)",
+      "pricePlaceholder": "12,500",
+      "stockLabel": "Stock Quantity",
+      "stockPlaceholder": "10",
+      "stockHint": "0 means out of stock"
+    },
+    "images": {
+      "title": "Product Images",
+      "description": "Add up to {max} images. First image will be the cover.",
+      "dropzoneText": "Drag and drop images here, or click to browse",
+      "dropzoneButton": "Browse files",
+      "constraints": "JPEG, PNG, WEBP only. Max 5 MB per file. Up to {max} files.",
+      "coverBadge": "Cover",
+      "makeCover": "Make cover",
+      "remove": "Remove",
+      "errors": {
+        "type": "Invalid image type. Use JPEG, PNG, or WEBP.",
+        "size": "File exceeds 5 MB limit.",
+        "maxFiles": "Maximum {max} images allowed."
+      }
+    },
+    "listing": {
+      "title": "Listing Status",
+      "description": "Visibility and approval details.",
+      "infoText": "Once published and approved, your listing stays visible for {days} days. You can renew it with one click.",
+      "unapprovedNotice": "Your store is pending admin review. Published products will wait for admin approval.",
+      "coverRequired": "At least 1 image is required to publish."
+    },
+    "listingInfo": {
+      "title": "Listing & Status",
+      "status": "Status",
+      "expiresIn": "Expires in {days} days",
+      "expired": "Listing expired",
+      "renew": "Renew (90 days)",
+      "copyLink": "Copy public link",
+      "linkCopied": "Product public link copied to clipboard!"
+    },
+    "dangerZone": {
+      "title": "Danger Zone",
+      "description": "Permanently remove this product from your store.",
+      "deleteButton": "Delete product"
+    },
+    "actions": {
+      "saveDraft": "Save as draft",
+      "saveChanges": "Save changes",
+      "publish": "Publish",
+      "submitForReview": "Submit for review",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "publishing": "Publishing..."
+    },
+    "toast": {
+      "successDraft": "Product saved as draft successfully!",
+      "successPublish": "Product published successfully!",
+      "successUpdate": "Product updated successfully!",
+      "successDelete": "Product deleted successfully!",
+      "successRenew": "Product renewed successfully for 90 days!"
+    },
+    "confirmModal": {
+      "title": "Discard unsaved changes?",
+      "description": "You have unsaved changes. Are you sure you want to leave?",
+      "stay": "Continue editing",
+      "leave": "Discard & leave"
+    },
+    "deleteModal": {
+      "title": "Delete Product",
+      "description": "“{name}” will be removed from your store and from the marketplace. Existing orders are not affected.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "errors": {
+      "summary": "Please fix the errors below before submitting.",
+      "nameRequired": "Product name is required (3-120 characters).",
+      "nameLength": "Product name must be between 3 and 120 characters.",
+      "descriptionRequired": "Description is required (10-2000 characters).",
+      "descriptionLength": "Description must be between 10 and 2000 characters.",
+      "categoryRequired": "Please select a category.",
+      "priceRequired": "Price is required.",
+      "pricePositive": "Price must be a whole number greater than 0.",
+      "stockRequired": "Stock quantity is required.",
+      "stockNonNegative": "Stock quantity must be 0 or a positive whole number.",
+      "imageRequired": "At least one image is required to publish."
+    }
   },
   "sellerRenewProduct": {
     "title": "Renew Product Listing",

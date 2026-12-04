@@ -177,17 +177,29 @@
     },
     "actions": {
       "edit": "Hariri",
+      "duplicate": "Nakili",
+      "delete": "Futa",
       "viewPage": "Ondoa/Onyesha ukurasa",
       "copyLink": "Nakili kiungo",
       "renew": "Onyesha upya (siku 90)",
       "publish": "Chapisha",
       "unpublish": "Ondoa uchapishaji"
     },
+    "deleteModal": {
+      "title": "Futa Bidhaa",
+      "description": "“{name}” itaondolewa kwenye duka lako na kwenye soko. Maagizo yaliyopo hayaathiriwi.",
+      "cancel": "Ghairi",
+      "confirm": "Futa"
+    },
     "blockedPublish": "Kuchapisha kumezuiwa hadi duka lako liidhinishwe na msimamizi.",
     "noExpiry": "Haina ukomo",
     "daysLeft": "Siku {days} zimebaki",
     "expired": "Imeisha muda",
-    "linkCopiedToast": "Kiungo cha bidhaa kimenakiliwa kwenye ubao wa kunakili!"
+    "linkCopiedToast": "Kiungo cha bidhaa kimenakiliwa kwenye ubao wa kunakili!",
+    "toast": {
+      "successDelete": "Bidhaa imefutwa kwa mafanikio!",
+      "successRenew": "Muda wa bidhaa umeongezwa kwa siku 90 kwa mafanikio!"
+    }
   },
   "sellerOrders": {
     "title": "Oda za Wateja",
@@ -287,8 +299,109 @@
   },
   "sellerNewProduct": {
     "title": "Ongeza Bidhaa Mpya",
-    "description": "Fomu ya kuunda bidhaa.",
-    "notAvailable": "Fomu ya kuunda bidhaa haipatikani bado katika awamu hii. Fomu halisi itawasili katika Awamu ya 4."
+    "editTitle": "Hariri Bidhaa: {name}",
+    "duplicateTitle": "Nakili Bidhaa",
+    "description": "Unda orodha mpya ya bidhaa kwenye duka lako.",
+    "backToProducts": "Rudi kwenye bidhaa",
+    "basicInfo": {
+      "title": "Taarifa za Msingi",
+      "description": "Jina la bidhaa, maelezo, aina, na chapa.",
+      "nameLabel": "Jina la Bidhaa",
+      "namePlaceholder": "mf., Kitambaa cha Kitenge (yadi 6)",
+      "descriptionLabel": "Maelezo",
+      "descriptionPlaceholder": "Eleza nyenzo, ukubwa, asili, na maelekezo ya utunzaji...",
+      "charCount": "Herufi {count} / {max}",
+      "categoryLabel": "Aina ya Bidhaa",
+      "categoryPlaceholder": "Chagua aina...",
+      "brandLabel": "Chapa (si lazima)",
+      "brandPlaceholder": "mf., Mama Aisha"
+    },
+    "pricingStock": {
+      "title": "Bei na Stock",
+      "description": "Weka bei yako kwa Shilingi za Tanzania (TZS) na idadi iliyopo.",
+      "priceLabel": "Bei (TZS)",
+      "pricePlaceholder": "12,500",
+      "stockLabel": "Idadi ya Stock",
+      "stockPlaceholder": "10",
+      "stockHint": "0 inamaanisha bidhaa imeisha"
+    },
+    "images": {
+      "title": "Picha za Bidhaa",
+      "description": "Weka hadi picha {max}. Picha ya kwanza itakuwa jalada.",
+      "dropzoneText": "Buruta na uweke picha hapa, au bonyeza kuchagua",
+      "dropzoneButton": "Chagua faili",
+      "constraints": "JPEG, PNG, WEBP pekee. Upeo MB 5 kwa faili. Hadi picha {max}.",
+      "coverBadge": "Jalada",
+      "makeCover": "Fanya jalada",
+      "remove": "Ondoa",
+      "errors": {
+        "type": "Aina ya picha sio sahihi. Tumia JPEG, PNG, au WEBP.",
+        "size": "Faili limezidi kikomo cha MB 5.",
+        "maxFiles": "Upeo wa picha {max} unaruhusiwa."
+      }
+    },
+    "listing": {
+      "title": "Hali ya Orodha",
+      "description": "Muda wa kuonekana na maelezo ya idhini.",
+      "infoText": "Mara inapochapishwa na kuidhinishwa, orodha yako itakaa wazi kwa siku {days}. Unaweza kuionyesha upya kwa kubonyeza mara moja.",
+      "unapprovedNotice": "Duka lako linasubiri ukaguzi wa msimamizi. Bidhaa zilizochapishwa zitasubiri idhini.",
+      "coverRequired": "Angalau picha 1 inahitajika ili kuchapisha."
+    },
+    "listingInfo": {
+      "title": "Hali na Maelezo",
+      "status": "Hali",
+      "expiresIn": "Inaisha baada ya siku {days}",
+      "expired": "Muda wa tangazo umeisha",
+      "renew": "Onyesha upya (siku 90)",
+      "copyLink": "Nakili kiungo cha umma",
+      "linkCopied": "Kiungo cha bidhaa kimenakiliwa kwenye ubao wa kunakili!"
+    },
+    "dangerZone": {
+      "title": "Eneo Hatari",
+      "description": "Ondoa bidhaa hii kabisa kwenye duka lako.",
+      "deleteButton": "Futa bidhaa"
+    },
+    "actions": {
+      "saveDraft": "Hifadhi kama rasimu",
+      "saveChanges": "Hifadhi mabadiliko",
+      "publish": "Chapisha",
+      "submitForReview": "Wasilisha kwa ukaguzi",
+      "cancel": "Ghairi",
+      "saving": "Inahifadhi...",
+      "publishing": "Inachapisha..."
+    },
+    "toast": {
+      "successDraft": "Bidhaa imehifadhiwa kama rasimu kwa mafanikio!",
+      "successPublish": "Bidhaa imechapishwa kwa mafanikio!",
+      "successUpdate": "Bidhaa imesasishwa kwa mafanikio!",
+      "successDelete": "Bidhaa imefutwa kwa mafanikio!",
+      "successRenew": "Muda wa bidhaa umeongezwa kwa siku 90 kwa mafanikio!"
+    },
+    "confirmModal": {
+      "title": "Tupa mabadiliko yasiyohifadhiwa?",
+      "description": "Una mabadiliko ambayo hayajahifadhiwa. Una uhakika unataka kuondoka?",
+      "stay": "Endelea kuhariri",
+      "leave": "Tupa na uondoke"
+    },
+    "deleteModal": {
+      "title": "Futa Bidhaa",
+      "description": "“{name}” itaondolewa kwenye duka lako na kwenye soko. Maagizo yaliyopo hayaathiriwi.",
+      "cancel": "Ghairi",
+      "confirm": "Futa"
+    },
+    "errors": {
+      "summary": "Tafadhali rekebisha makosa hapa chini kabla ya kuwasilisha.",
+      "nameRequired": "Jina la bidhaa linahitajika (herufi 3-120).",
+      "nameLength": "Jina la bidhaa lazima liwe kati ya herufi 3 na 120.",
+      "descriptionRequired": "Maelezo yanahitajika (herufi 10-2000).",
+      "descriptionLength": "Maelezo lazima yawe kati ya herufi 10 na 2000.",
+      "categoryRequired": "Tafadhali chagua aina ya bidhaa.",
+      "priceRequired": "Bei inahitajika.",
+      "pricePositive": "Bei lazima iwe namba kamili kubwa kuliko 0.",
+      "stockRequired": "Idadi ya stock inahitajika.",
+      "stockNonNegative": "Idadi ya stock lazima iwe 0 au namba kamili chanya.",
+      "imageRequired": "Angalau picha moja inahitajika ili kuchapisha."
+    }
   },
   "sellerRenewProduct": {
     "title": "Onyesha Upya Orodha ya Bidhaa",

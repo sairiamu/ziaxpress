@@ -39,5 +39,9 @@ export {
   Copy,
   Trash2,
   Edit,
+  Upload,
+  Star,
+  CheckCircle2,
+  RefreshCw,
   LayoutDashboard as Dashboard,
 } from "lucide-react";

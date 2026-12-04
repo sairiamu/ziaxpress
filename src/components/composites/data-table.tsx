@@ -80,58 +80,55 @@ export function DataTable<T>({
   return (
     <div className={cn("space-y-3", className)}>
       {/* Desktop Table View */}
-      <div className="elevation-raised border-border-subtle bg-bg-panel hidden overflow-hidden rounded-lg border md:block">
-        {/* token-check-ignore: fixed table height calculation */}
-        <div className="max-h-[calc(100dvh-260px)] overflow-auto overscroll-contain">
-          <table className="w-full table-fixed border-collapse text-left text-xs">
-            <caption className="sr-only">{caption}</caption>
-            <thead className="bg-bg-steel-soft text-text-primary border-border-subtle sticky top-0 z-10 border-b font-medium">
-              <tr>
+      <div className="elevation-raised border-border-subtle bg-bg-panel hidden overflow-x-auto rounded-lg border md:block">
+        <table className="w-full table-fixed border-collapse text-left text-xs">
+          <caption className="sr-only">{caption}</caption>
+          <thead className="bg-bg-steel-soft text-text-primary border-border-subtle sticky top-0 z-10 border-b font-medium">
+            <tr>
+              {columns.map((col) => (
+                <th
+                  key={col.id}
+                  style={col.width ? { width: col.width } : undefined}
+                  className={cn(
+                    "overflow-hidden px-3 py-2.5 font-medium text-ellipsis whitespace-nowrap",
+                    col.align === "center" && "text-center",
+                    col.align === "right" && "text-right",
+                    col.id === "customer" && "hidden lg:table-cell",
+                    col.id === "stock" && "hidden md:table-cell"
+                  )}
+                >
+                  {col.header}
+                </th>
+              ))}
+              {actions && <th className="w-16 px-3 py-2.5 text-right font-medium">Actions</th>}
+            </tr>
+          </thead>
+          <tbody className="divide-border-subtle divide-y">
+            {data.map((item) => (
+              <tr
+                key={keyExtractor(item)}
+                className="@media (hover: hover):hover:bg-bg-raised/50 transition-colors"
+              >
                 {columns.map((col) => (
-                  <th
+                  <td
                     key={col.id}
                     style={col.width ? { width: col.width } : undefined}
                     className={cn(
-                      "overflow-hidden px-3 py-2.5 font-medium text-ellipsis whitespace-nowrap",
+                      "text-text-primary overflow-hidden px-3 py-2 text-xs text-ellipsis",
                       col.align === "center" && "text-center",
                       col.align === "right" && "text-right",
                       col.id === "customer" && "hidden lg:table-cell",
                       col.id === "stock" && "hidden md:table-cell"
                     )}
                   >
-                    {col.header}
-                  </th>
+                    {col.cell(item)}
+                  </td>
                 ))}
-                {actions && <th className="w-16 px-3 py-2.5 text-right font-medium">Actions</th>}
+                {actions && <td className="w-16 px-3 py-2 text-right">{actions(item)}</td>}
               </tr>
-            </thead>
-            <tbody className="divide-border-subtle divide-y">
-              {data.map((item) => (
-                <tr
-                  key={keyExtractor(item)}
-                  className="@media (hover: hover):hover:bg-bg-raised/50 transition-colors"
-                >
-                  {columns.map((col) => (
-                    <td
-                      key={col.id}
-                      style={col.width ? { width: col.width } : undefined}
-                      className={cn(
-                        "text-text-primary overflow-hidden px-3 py-2 text-xs text-ellipsis",
-                        col.align === "center" && "text-center",
-                        col.align === "right" && "text-right",
-                        col.id === "customer" && "hidden lg:table-cell",
-                        col.id === "stock" && "hidden md:table-cell"
-                      )}
-                    >
-                      {col.cell(item)}
-                    </td>
-                  ))}
-                  {actions && <td className="w-16 px-3 py-2 text-right">{actions(item)}</td>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {/* Mobile Stacked Cards View */}

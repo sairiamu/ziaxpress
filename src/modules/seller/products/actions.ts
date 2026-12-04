@@ -2,6 +2,7 @@
 
 import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
 import { revalidatePath } from "next/cache";
+import { ProductStatus } from "@/config/statuses";
 
 export async function publishProductAction(formData: FormData) {
   const sellerId = getCurrentSeller();
@@ -11,6 +12,7 @@ export async function publishProductAction(formData: FormData) {
   try {
     sellerStore.publishProduct(sellerId, productId);
     revalidatePath("/[locale]/dev/seller/products", "page");
+    revalidatePath("/[locale]/account/store/products", "page");
     return { success: true };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to publish product";
@@ -26,6 +28,7 @@ export async function unpublishProductAction(formData: FormData) {
   try {
     sellerStore.unpublishProduct(sellerId, productId);
     revalidatePath("/[locale]/dev/seller/products", "page");
+    revalidatePath("/[locale]/account/store/products", "page");
     return { success: true };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to unpublish product";
@@ -41,9 +44,76 @@ export async function renewProductAction(formData: FormData) {
   try {
     sellerStore.renewProduct(sellerId, productId);
     revalidatePath("/[locale]/dev/seller/products", "page");
+    revalidatePath("/[locale]/account/store/products", "page");
     return { success: true };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to renew product";
     return { success: false, error: msg };
   }
+}
+
+export async function createProductStub(data: {
+  title: string;
+  description?: string;
+  category?: string;
+  brand?: string;
+  price?: number;
+  quantity?: number;
+  imageCount: number;
+  isDraft: boolean;
+}): Promise<{ success: boolean; productId: string }> {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const sellerId = getCurrentSeller();
+  const status: ProductStatus = data.isDraft ? "draft" : "published";
+
+  const newProduct = sellerStore.addProductStub(sellerId, {
+    title: data.title,
+    description: data.description,
+    category: data.category,
+    brand: data.brand,
+    price: data.price,
+    quantity: data.quantity,
+    status,
+  });
+
+  revalidatePath("/[locale]/account/store/products", "page");
+  return {
+    success: true,
+    productId: newProduct.id,
+  };
+}
+
+export async function updateProductStubAction(
+  productId: string,
+  data: {
+    title: string;
+    description?: string;
+    category?: string;
+    brand?: string;
+    price?: number;
+    quantity?: number;
+    status?: ProductStatus;
+  }
+): Promise<{ success: boolean }> {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const sellerId = getCurrentSeller();
+  sellerStore.updateProductStub(sellerId, productId, data);
+  revalidatePath("/[locale]/account/store/products", "page");
+  return { success: true };
+}
+
+export async function deleteProductStubAction(productId: string): Promise<{ success: boolean }> {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const sellerId = getCurrentSeller();
+  sellerStore.deleteProductStub(sellerId, productId);
+  revalidatePath("/[locale]/account/store/products", "page");
+  return { success: true };
+}
+
+export async function renewProductStubAction(productId: string): Promise<{ success: boolean }> {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const sellerId = getCurrentSeller();
+  sellerStore.renewProduct(sellerId, productId);
+  revalidatePath("/[locale]/account/store/products", "page");
+  return { success: true };
 }

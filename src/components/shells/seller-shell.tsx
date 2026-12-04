@@ -66,7 +66,7 @@ export function SellerShell({
 
           {/* Sidebar Nav (scrolls inside sidebar only if overflowing) */}
           <nav
-            className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-0.5"
+            className="scrollbar-hidden flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-0.5"
             aria-label="Seller navigation"
           >
             {mainItems.map((item) => {
@@ -165,7 +165,7 @@ export function SellerShell({
         id="main-content"
         className="bg-bg-panel border-border-subtle elevation-raised flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border pb-[var(--size-bottom-nav)] md:pb-0"
       >
-        <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-smooth p-4 sm:p-5">
+        <div className="scrollbar-hidden flex h-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-smooth p-4 sm:p-5">
           {children}
         </div>
       </main>

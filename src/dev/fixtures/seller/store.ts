@@ -19,6 +19,7 @@ export type FixtureProductItem = {
   id: string;
   sellerId: string;
   title: string;
+  description?: string;
   brand: string;
   price: number;
   quantity: number;
@@ -27,6 +28,7 @@ export type FixtureProductItem = {
   expiresAt: string | null;
   createdAt: string;
   thumbnail: string;
+  deletedAt?: string | null;
 };
 
 export type FixtureOrderItem = {
@@ -418,7 +420,105 @@ class SellerFixtureStore {
   }
 
   public getProducts(sellerId: string): FixtureProductItem[] {
-    return this.products.filter((p) => p.sellerId === sellerId);
+    return this.products.filter((p) => p.sellerId === sellerId && !p.deletedAt);
+  }
+
+  public getProduct(sellerId: string, productId: string): FixtureProductItem | undefined {
+    return this.products.find((p) => p.id === productId && p.sellerId === sellerId && !p.deletedAt);
+  }
+
+  /**
+   * NOTE: Server derives seller and checks ownership.
+   */
+  public updateProductStub(
+    sellerId: string,
+    productId: string,
+    data: {
+      title: string;
+      description?: string;
+      category?: string;
+      brand?: string;
+      price?: number;
+      quantity?: number;
+      status?: ProductStatus;
+    }
+  ): boolean {
+    const product = this.getProduct(sellerId, productId);
+    if (!product) return false;
+    product.title = data.title;
+    if (data.description !== undefined) product.description = data.description;
+    if (data.brand !== undefined) product.brand = data.brand;
+    if (data.price !== undefined) product.price = data.price;
+    if (data.quantity !== undefined) product.quantity = data.quantity;
+    if (data.status !== undefined) product.status = data.status;
+    return true;
+  }
+
+  public deleteProductStub(sellerId: string, productId: string): boolean {
+    const product = this.getProduct(sellerId, productId);
+    if (!product) return false;
+    product.deletedAt = new Date().toISOString();
+    return true;
+  }
+
+  public duplicateProductStub(
+    sellerId: string,
+    sourceProductId: string,
+    copySuffix: string = " (copy)"
+  ): FixtureProductItem | undefined {
+    const source = this.getProduct(sellerId, sourceProductId);
+    if (!source) return undefined;
+
+    const newId = `prod-dup-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
+    const newTitle = `${source.title}${copySuffix}`.slice(0, 120);
+    const newSlug = `product-dup-${Date.now()}`;
+
+    const newProduct: FixtureProductItem = {
+      ...source,
+      id: newId,
+      title: newTitle,
+      slug: newSlug,
+      status: "draft",
+      expiresAt: null,
+      createdAt: new Date().toISOString(),
+      deletedAt: null,
+    };
+
+    this.products.unshift(newProduct);
+    return newProduct;
+  }
+
+  public addProductStub(
+    sellerId: string,
+    data: {
+      title: string;
+      description?: string;
+      category?: string;
+      brand?: string;
+      price?: number;
+      quantity?: number;
+      status: ProductStatus;
+      thumbnail?: string;
+    }
+  ): FixtureProductItem {
+    const now = Date.now();
+    const newProduct: FixtureProductItem = {
+      id: `prod-new-${now}-${Math.random().toString(36).substr(2, 4)}`,
+      sellerId,
+      title: data.title,
+      description: data.description || "",
+      brand: data.brand || "General Brand",
+      price: data.price || 10000,
+      quantity: data.quantity ?? 10,
+      slug: `product-new-${now}`,
+      status: data.status,
+      expiresAt: data.status === "published" ? new Date(now + 90 * 86400000).toISOString() : null,
+      createdAt: new Date(now).toISOString(),
+      thumbnail: data.thumbnail || `https://picsum.photos/seed/new-${now}/200/200`,
+      deletedAt: null,
+    };
+    this.products.unshift(newProduct);
+    return newProduct;
   }
 
   public getOrders(sellerId: string): FixtureOrderItem[] {

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,7 +20,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Copy } from "@/components/icons";
-import { publishProductAction, unpublishProductAction } from "./actions";
+import {
+  publishProductAction,
+  unpublishProductAction,
+  deleteProductStubAction,
+  renewProductStubAction,
+} from "./actions";
 import { PRODUCT_STATUS_BADGE } from "@/config/status-badges";
 
 type ProductsViewProps = {
@@ -31,6 +37,8 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
   const t = useTranslations("sellerProducts");
   const router = useRouter();
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+  const [deleteProductId, setDeleteProductId] = React.useState<string | null>(null);
+  const [deleteProductName, setDeleteProductName] = React.useState<string>("");
 
   const handleCopyLink = (slug: string) => {
     const url = `${window.location.origin}/p/${slug}`;
@@ -120,17 +128,18 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
     {
       id: "url",
       header: t("columns.url"),
-      cell: (item) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => handleCopyLink(item.slug)}
-          className="text-text-muted hover:text-text-primary h-8 gap-1.5 text-xs"
-        >
-          <Copy className="h-3.5 w-3.5" />
-          <span>Copy link</span>
-        </Button>
-      ),
+      cell: (item) =>
+        item.isPublic ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleCopyLink(item.slug)}
+            className="text-text-muted hover:text-text-primary h-8 gap-1.5 text-xs"
+          >
+            <Copy className="h-3.5 w-3.5" />
+            <span>Copy link</span>
+          </Button>
+        ) : null,
       priority: "secondary",
       mobileLabel: t("columns.url"),
     },
@@ -162,7 +171,7 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
         <div
           role="status"
           aria-live="polite"
-          className="bg-status-success-bg text-status-success-fg rounded-lg p-3 text-sm font-medium shadow-sm"
+          className="bg-status-success/15 text-status-success-fg border-status-success-fg/30 flex items-center gap-3 rounded-md border p-3 text-sm font-medium shadow-sm"
         >
           {toastMessage}
         </div>
@@ -241,6 +250,11 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
                   {t("actions.edit")}
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={`${routes.seller.products()}/new?from=${item.id}`}>
+                  {t("actions.duplicate")}
+                </Link>
+              </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={!item.isPublic}
                 asChild={item.isPublic}
@@ -250,12 +264,24 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
               >
                 <span>{t("actions.viewPage")}</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleCopyLink(item.slug)}>
-                {t("actions.copyLink")}
-              </DropdownMenuItem>
+              {item.isPublic && (
+                <DropdownMenuItem onClick={() => handleCopyLink(item.slug)}>
+                  {t("actions.copyLink")}
+                </DropdownMenuItem>
+              )}
               {(item.isExpired || (item.daysLeft !== null && item.daysLeft <= 7)) && (
-                <DropdownMenuItem asChild>
-                  <Link href={`/dev/seller/products/${item.id}/renew`}>{t("actions.renew")}</Link>
+                <DropdownMenuItem
+                  onClick={async () => {
+                    await renewProductStubAction(item.id);
+                    setToastMessage(
+                      t("toast.successRenew", {
+                        defaultValue: "Product renewed successfully for 90 days!",
+                      })
+                    );
+                    router.refresh();
+                  }}
+                >
+                  {t("actions.renew")}
                 </DropdownMenuItem>
               )}
               {item.status === "published" ? (
@@ -285,10 +311,56 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
                   {t("actions.publish")}
                 </DropdownMenuItem>
               )}
+              <DropdownMenuItem
+                className="text-status-danger-fg focus:text-status-danger-fg"
+                onClick={() => {
+                  setDeleteProductId(item.id);
+                  setDeleteProductName(item.title);
+                }}
+              >
+                {t("actions.delete")}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}
       />
+
+      {/* Delete Confirmation Modal */}
+      <Dialog
+        open={Boolean(deleteProductId)}
+        onOpenChange={(open) => !open && setDeleteProductId(null)}
+      >
+        <DialogContent>
+          <DialogTitle>{t("deleteModal.title")}</DialogTitle>
+          <DialogDescription>
+            {t("deleteModal.description", { name: deleteProductName })}
+          </DialogDescription>
+          <div className="mt-6 flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              autoFocus
+              onClick={() => setDeleteProductId(null)}
+            >
+              {t("deleteModal.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={async () => {
+                if (deleteProductId) {
+                  await deleteProductStubAction(deleteProductId);
+                  setDeleteProductId(null);
+                  setToastMessage(t("toast.successDelete"));
+                  router.refresh();
+                }
+              }}
+            >
+              {t("deleteModal.confirm")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
