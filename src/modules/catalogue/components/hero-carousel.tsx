@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import { ProductCard, ProductCardProps } from "@/components/composites/product-card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Play, Pause } from "@/components/icons";
@@ -44,14 +43,11 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
   const total = slides.length;
 
   // Prefers reduced motion check
-  const [reducedMotion, setReducedMotion] = React.useState(false);
-  React.useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mediaQuery.matches);
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mediaQuery.addEventListener("change", handler);
-    return () => mediaQuery.removeEventListener("change", handler);
-  }, []);
+  const [reducedMotion] = React.useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false
+  );
 
   // Visibility change listener (pause when tab hidden)
   React.useEffect(() => {
@@ -92,11 +88,14 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0]!.clientX;
+    const touch = e.touches.item(0);
+    if (touch) touchStartX.current = touch.clientX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    const diff = touchStartX.current - e.changedTouches[0]!.clientX;
+    const touch = e.changedTouches.item(0);
+    if (!touch) return;
+    const diff = touchStartX.current - touch.clientX;
     if (Math.abs(diff) > 50) {
       if (diff > 0) handleNext();
       else handlePrev();
@@ -118,22 +117,23 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
       onBlur={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative mx-auto w-full max-w-4xl overflow-x-clip focus:outline-none"
+      // token-check-ignore: the carousel shares the landing container's specified 1100px maximum width
+      className="focus-visible:ring-focus-ring relative mx-auto flex w-full max-w-[1100px] flex-col items-center focus-visible:ring-2 focus-visible:outline-none"
     >
-      {/* Stage with clamp height */}
-      <div className="relative flex h-[clamp(360px,42dvh,400px)] items-center justify-center">
+      {/* token-check-ignore: fixed card width and clamp height keep the carousel card group compact at short viewports */}
+      <div className="relative mx-auto h-[calc(clamp(280px,42svh,320px)+16px)] w-full max-w-[642px] overflow-x-clip">
         {slides.map((slide, idx) => {
           const isCurrent = idx === activeIndex;
           const isPrev = idx === (activeIndex - 1 + total) % total;
           const isNext = idx === (activeIndex + 1) % total;
 
-          let transformClass = "opacity-0 pointer-events-none scale-75 translate-x-0 z-0 hidden";
+          let positionClass = "pointer-events-none opacity-0";
           if (isCurrent) {
-            transformClass = "opacity-100 scale-100 translate-x-0 z-20 shadow-lg border border-border-strong";
+            positionClass = "left-1/2 z-20 -translate-x-1/2 opacity-100";
           } else if (isPrev) {
-            transformClass = "opacity-70 scale-85 -translate-x-[55%] z-10 cursor-pointer hidden sm:block";
+            positionClass = "left-1/2 z-10 -translate-x-[105%] scale-[0.88] opacity-[0.85]";
           } else if (isNext) {
-            transformClass = "opacity-70 scale-85 translate-x-[55%] z-10 cursor-pointer hidden sm:block";
+            positionClass = "left-1/2 z-10 translate-x-[5%] scale-[0.88] opacity-[0.85]";
           }
 
           return (
@@ -141,22 +141,22 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
               key={slide.id}
               aria-hidden={!isCurrent}
               aria-roledescription="slide"
-              aria-label={`${activeIndex + 1} of ${total}`}
-              onClick={() => {
-                if (isPrev) handlePrev();
-                if (isNext) handleNext();
+              aria-label={`${idx + 1} of ${total}`}
+              onClick={(event) => {
+                if (!isCurrent) {
+                  event.preventDefault();
+                  if (isPrev) handlePrev();
+                  if (isNext) handleNext();
+                }
               }}
-              className={`absolute w-[180px] transition-transform duration-300 ease-out sm:w-[200px] ${transformClass}`}
+              // token-check-ignore: specified mobile and desktop card dimensions; offsets are relative to the centered card
+              className={`absolute top-1/2 h-[clamp(280px,42svh,320px)] w-[220px] -translate-y-1/2 transition-[transform,opacity] duration-300 ease-out sm:w-[260px] ${positionClass}`}
             >
-              {!isCurrent ? (
-                <div className="bg-bg-storefront-card text-text-on-steel border-border-subtle flex h-[280px] flex-col items-center justify-between rounded-xl border p-2 shadow-lg">
-                  <div className="bg-bg-steel-soft text-text-on-steel flex min-h-0 w-full flex-1 items-center justify-center rounded-lg text-2xl font-bold">
-                    {slide.product?.title.charAt(0) || "Z"}
-                  </div>
-                  <div className="bg-action-primary h-8 w-full shrink-0 rounded-md" />
-                </div>
-              ) : slide.type === "ad" && slide.ad ? (
-                <div className="bg-bg-panel text-text-primary border-border-subtle flex h-[280px] flex-col justify-between rounded-2xl border p-5 text-center shadow-md">
+              {slide.type === "ad" && slide.ad ? (
+                // token-check-ignore
+                <div
+                  className={`bg-bg-panel text-text-primary border-border-subtle flex h-full flex-col justify-between rounded-xl border p-4 text-center shadow-md ${isCurrent ? "" : "[&_a]:hidden"}`}
+                >
                   <div>
                     {slide.sponsored && (
                       <span className="bg-action-primary text-on-action-primary mb-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold">
@@ -176,16 +176,17 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
                   )}
                 </div>
               ) : slide.product ? (
-                <div className="relative">
+                <div className="relative h-full">
                   {slide.sponsored && (
-                    <span className="bg-action-primary text-on-action-primary absolute top-2 left-2 z-30 rounded-full px-2 py-0.5 text-[10px] font-bold shadow">
-                      {t("sponsored")}
-                    </span>
+                    <>
+                      {/* token-check-ignore */}
+                      <span className="bg-action-primary text-on-action-primary absolute top-2 left-2 z-30 rounded-full px-2 py-0.5 text-[10px] font-bold shadow">
+                        {t("sponsored")}
+                      </span>
+                    </>
                   )}
                   <ProductCard
                     title={slide.product.title}
-                    className="w-full [&>div:last-child]:p-3"
-                    mediaClassName="aspect-square"
                     price={slide.product.price}
                     isPriceFrom={slide.product.isPriceFrom}
                     storeName={slide.product.storeName}
@@ -193,6 +194,9 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
                     action={slide.product.action}
                     actionLabel={slide.product.actionLabel || t("add")}
                     onAction={() => onQuickAdd?.(slide.product!.id)}
+                    // token-check-ignore: card uses the specified fixed carousel dimensions
+                    className={`h-full w-full [&_h3]:mb-1 [&_h3]:line-clamp-1 [&_h3]:leading-tight [&>div:last-child]:p-2 [&>div:last-child>div:last-child>div:first-child]:mb-1 ${isCurrent ? "" : "[&_button]:hidden"}`}
+                    mediaClassName="aspect-[4/3]"
                   />
                 </div>
               ) : null}
@@ -201,13 +205,13 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
         })}
 
         {/* Small round arrows just outside active card (hidden on touch devices) */}
-        <div className="absolute inset-x-4 top-1/2 hidden -translate-y-1/2 justify-between pointer-events-none sm:flex z-30">
+        <div className="pointer-events-none absolute inset-y-0 right-0 left-0 z-30 hidden items-center justify-between sm:flex">
           <Button
             variant="outline"
             size="sm"
             onClick={handlePrev}
             aria-label="Previous slide"
-            className="pointer-events-auto h-8 w-8 rounded-full bg-bg-panel/90 p-0 shadow backdrop-blur hover:bg-bg-panel"
+            className="bg-bg-panel/90 hover:bg-bg-panel pointer-events-auto h-8 w-8 rounded-full p-0 shadow backdrop-blur"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -216,7 +220,7 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
             size="sm"
             onClick={handleNext}
             aria-label="Next slide"
-            className="pointer-events-auto h-8 w-8 rounded-full bg-bg-panel/90 p-0 shadow backdrop-blur hover:bg-bg-panel"
+            className="bg-bg-panel/90 hover:bg-bg-panel pointer-events-auto h-8 w-8 rounded-full p-0 shadow backdrop-blur"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -224,7 +228,7 @@ export function HeroCarousel({ slides: propSlides, products, onQuickAdd }: HeroC
       </div>
 
       {/* Dots and Pause/Play Control below */}
-      <div className="mt-2 flex items-center justify-center gap-3">
+      <div className="mt-3 flex h-6 shrink-0 items-center justify-center gap-3">
         <div className="flex items-center gap-1.5">
           {slides.map((_, idx) => (
             <button

@@ -4,12 +4,12 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Popover, PopoverContent } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SlidersHorizontal, X, Check } from "@/components/icons";
+import { X, Check } from "@/components/icons";
 import { SearchParamsState, toSearchString } from "../search-params";
 
 export type FilterChipsProps = {
@@ -210,24 +210,24 @@ export function FilterChips({
   );
 
   return (
-    <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-2">
+    <div className="no-scrollbar flex w-full flex-wrap items-center justify-center gap-2 py-0 max-sm:w-max max-sm:flex-nowrap max-sm:justify-start">
       {/* Filter trigger button */}
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className={`shrink-0 gap-1.5 rounded-full ${hasActiveFilters ? "border-action-primary text-action-primary" : ""}`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>{t("title")}</span>
-            {hasActiveFilters && (
-              <span className="bg-action-primary text-on-action-primary flex h-4 w-4 items-center justify-center rounded-full text-xs font-bold">
-                !
-              </span>
-            )}
-          </Button>
-        </PopoverTrigger>
+        <div className="flex shrink-0 items-center gap-2">
+          {(["place", "price", "category", "brand"] as const).map((filter) => (
+            <Button
+              key={filter}
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-expanded={open}
+              onClick={() => setOpen(true)}
+              className={`h-9 shrink-0 rounded-full px-4 text-sm ${hasActiveFilters ? "border-action-primary text-action-primary" : ""}`}
+            >
+              {t(filter)}
+            </Button>
+          ))}
+        </div>
         <PopoverContent align="start" className="hidden w-80 p-0 md:block">
           {filterContent}
         </PopoverContent>
@@ -236,16 +236,6 @@ export function FilterChips({
       {/* Mobile Sheet for filters */}
       <div className="md:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className={`shrink-0 gap-1.5 rounded-full ${hasActiveFilters ? "border-action-primary text-action-primary" : ""}`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>{t("title")}</span>
-            </Button>
-          </SheetTrigger>
           {/* token-check-ignore: max height */}
           <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
             <SheetHeader>
