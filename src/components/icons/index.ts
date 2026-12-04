@@ -44,5 +44,7 @@ export {
   CheckCircle2,
   RefreshCw,
   Bell,
+  Play,
+  Pause,
   LayoutDashboard as Dashboard,
 } from "lucide-react";

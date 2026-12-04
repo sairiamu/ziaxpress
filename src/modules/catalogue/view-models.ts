@@ -13,6 +13,7 @@ export type ProductCardVM = {
 export type FeaturedSlide = {
   id: string;
   type: "product" | "ad";
+  sponsored?: boolean;
   product?: ProductCardVM;
   ad?: {
     title: string;

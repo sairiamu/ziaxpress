@@ -60,13 +60,13 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html
       lang={locale}
-      className={`${inter.variable} h-dvh overflow-hidden antialiased`}
+      className={`${inter.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
         <ThemeScript />
       </head>
-      <body className="bg-bg-page text-text-primary m-0 h-dvh overflow-hidden p-0">
+      <body className="bg-bg-page text-text-primary m-0 min-h-screen p-0">
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>

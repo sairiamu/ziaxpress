@@ -124,3 +124,19 @@ export function queryFixtureProducts(params: SearchParamsState): SearchResultsVM
     totalPages,
   };
 }
+
+export function getFixtureSuggestions(q: string) {
+  if (!q || q.trim().length < 2) {
+    return { shops: [], products: [] };
+  }
+  const query = q.trim().toLowerCase();
+  const matchedShops = FIXTURE_STORES.filter(
+    (s) => s.name.toLowerCase().includes(query) || s.location.toLowerCase().includes(query)
+  ).slice(0, 3);
+
+  const matchedProducts = FIXTURE_PRODUCTS.filter(
+    (p) => !p.isExpired && (p.title.toLowerCase().includes(query) || p.storeName.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query))
+  ).slice(0, 3);
+
+  return { shops: matchedShops, products: matchedProducts };
+}

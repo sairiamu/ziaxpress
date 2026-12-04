@@ -90,7 +90,17 @@
     "sortPriceDesc": "Bei: kubwa hadi ndogo",
     "clearAll": "Futa zote",
     "noResultsTitle": "Hakuna matokeo",
-    "noResultsHint": "Jaribu maneno mengine au ondoa vichujio."
+    "noResultsHint": "Jaribu maneno mengine au ondoa vichujio.",
+    "shopsGroup": "Maduka",
+    "productsGroup": "Bidhaa"
+  },
+  "hero": {
+    "h1": "Gundua wauzaji wanaoaminika Tanzania",
+    "scrollForMore": "Geuza chini",
+    "ex1": "Viatu vya wadada",
+    "ex2": "Simu za mkononi",
+    "ex3": "Mama Aisha Textiles",
+    "ex4": "Ruaha Crafts"
   },
   "filters": {
     "title": "Vichujio",
@@ -132,7 +142,11 @@
     "productCount": "{count, plural, one {Bidhaa #} other {Bidhaa #}}"
   },
   "carousel": {
-    "label": "Bidhaa zilizochaguliwa"
+    "label": "Bidhaa zilizochaguliwa",
+    "sponsored": "Imedhaminiwa",
+    "add": "Ongeza",
+    "play": "Cheza",
+    "pause": "Sitisha"
   },
   "sellerDashboard": {
     "title": "Dashibodi ya Muuzaji",

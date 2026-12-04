@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { queryFixtureProducts } from "./fixture-query";
+import { queryFixtureProducts, getFixtureSuggestions } from "./fixture-query";
 import { parseSearchParams, toSearchString } from "@/modules/catalogue/search-params";
 
 describe("Fixture Query and URL round-trip", () => {
@@ -59,5 +59,14 @@ describe("Fixture Query and URL round-trip", () => {
     expect(parsed.category).toBe("food");
     expect(parsed.brand).toBe("Kibo");
     expect(parsed.sort).toBe("price_desc");
+  });
+
+  it("returns typeahead suggestions grouped into shops and products", () => {
+    const suggestions = getFixtureSuggestions("ruaha");
+    expect(suggestions.shops.length).toBeGreaterThan(0);
+    expect(suggestions.products.length).toBeGreaterThan(0);
+    // D-045: expired items should not be suggested
+    const hasExpired = suggestions.products.some((p: any) => p.isExpired);
+    expect(hasExpired).toBe(false);
   });
 });

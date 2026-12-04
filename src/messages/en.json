@@ -90,7 +90,17 @@
     "sortPriceDesc": "Price: high to low",
     "clearAll": "Clear all",
     "noResultsTitle": "No results found",
-    "noResultsHint": "Try different words or remove some filters."
+    "noResultsHint": "Try different words or remove some filters.",
+    "shopsGroup": "Shops",
+    "productsGroup": "Products"
+  },
+  "hero": {
+    "h1": "Discover trusted sellers in Tanzania",
+    "scrollForMore": "Scroll for more",
+    "ex1": "Women's shoes",
+    "ex2": "Mobile phones",
+    "ex3": "Mama Aisha Textiles",
+    "ex4": "Ruaha Crafts"
   },
   "filters": {
     "title": "Filters",
@@ -132,7 +142,11 @@
     "productCount": "{count, plural, one {# product} other {# products}}"
   },
   "carousel": {
-    "label": "Featured products"
+    "label": "Featured products",
+    "sponsored": "Sponsored",
+    "add": "Add",
+    "play": "Play",
+    "pause": "Pause"
   },
   "sellerDashboard": {
     "title": "Seller Dashboard",
