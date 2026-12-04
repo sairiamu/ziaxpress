@@ -5,6 +5,9 @@ const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  devIndicators: {
+    position: "bottom-left",
+  },
   experimental: {
     agentFeedback: true,
   },

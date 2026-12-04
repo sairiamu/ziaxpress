@@ -1,6 +1,6 @@
 /**
  * In-memory seller fixture store for dev & test use.
- * Implements seller isolation, >30 products, >30 orders, delivery options, and mutations.
+ * Implements seller isolation, >30 products, >30 orders, delivery options, payment instructions, settings, and mutations.
  */
 import {
   OrderStatus,
@@ -24,7 +24,7 @@ export type FixtureProductItem = {
   quantity: number;
   slug: string;
   status: ProductStatus;
-  expiresAt: string | null; // ISO string
+  expiresAt: string | null;
   createdAt: string;
   thumbnail: string;
 };
@@ -61,6 +61,29 @@ export type FixtureDeliveryOption = {
   active: boolean;
 };
 
+export type MobileMoneyInstruction = {
+  id: string;
+  network: string;
+  phone: string;
+  accountName: string;
+};
+
+export type BankTransferInstruction = {
+  id: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+};
+
+export type StoreSettingsData = {
+  storeName: string;
+  description: string;
+  callPhone: string;
+  whatsappPhone: string;
+  language: string;
+  theme: string;
+};
+
 export const SEED_REGIONS = [
   "Dar es Salaam",
   "Arusha",
@@ -91,19 +114,18 @@ export function isValidOrderState(fulfilment: OrderStatus, payment: PaymentStatu
   }
 }
 
-// In-memory mutable database
 class SellerFixtureStore {
   private currentSellerId: string = "seller-1";
 
   private sellers: Record<string, SellerProfile> = {
     "seller-1": {
       id: "seller-1",
-      name: "Mama Aisha Textiles & Crafts (Approved)",
+      name: "Mama Aisha Textiles & Crafts",
       sellerStatus: "approved",
     },
     "seller-2": {
       id: "seller-2",
-      name: "Kili Fresh Produce (Pending)",
+      name: "Kili Fresh Produce",
       sellerStatus: "pending_review",
     },
   };
@@ -111,6 +133,34 @@ class SellerFixtureStore {
   private products: FixtureProductItem[] = [];
   private orders: FixtureOrderItem[] = [];
   private deliveryOptions: FixtureDeliveryOption[] = [];
+  private paymentInstructions: Record<
+    string,
+    { mobileMoney: MobileMoneyInstruction[]; bankTransfer: BankTransferInstruction[] }
+  > = {
+    "seller-1": {
+      mobileMoney: [
+        { id: "mm-1", network: "M-Pesa", phone: "+255712345678", accountName: "Mama Aisha" },
+      ],
+      bankTransfer: [
+        {
+          id: "bank-1",
+          bankName: "NMB Bank",
+          accountNumber: "1234567890",
+          accountName: "Mama Aisha Crafts",
+        },
+      ],
+    },
+  };
+  private settings: Record<string, StoreSettingsData> = {
+    "seller-1": {
+      storeName: "Mama Aisha Textiles & Crafts",
+      description: "Authentic Tanzanian crafts and textiles",
+      callPhone: "+255712345678",
+      whatsappPhone: "+255712345678",
+      language: "en",
+      theme: "system",
+    },
+  };
 
   constructor() {
     this.seed();
@@ -120,6 +170,8 @@ class SellerFixtureStore {
     this.products = [];
     this.orders = [];
     this.deliveryOptions = [];
+    this.paymentInstructions = {};
+    this.settings = {};
     this.seed();
   }
 
@@ -191,7 +243,6 @@ class SellerFixtureStore {
       "Bronze statue",
     ];
 
-    // Seed Products for seller-1 (>30 items) with short names <= 24 chars, no parentheses/hash
     for (let i = 1; i <= 35; i++) {
       let status: ProductStatus = "published";
       let expiresAt: string | null = new Date(now + 45 * day).toISOString();
@@ -203,9 +254,9 @@ class SellerFixtureStore {
         expiresAt = new Date(now - 5 * day).toISOString();
         status = "published";
       } else if (i === 3) {
-        quantity = 0; // out of stock
+        quantity = 0;
       } else if (i === 4 || i === 12 || i === 20) {
-        quantity = 3; // low stock <= 5
+        quantity = 3;
       } else if (i > 30) {
         status = "draft";
         expiresAt = null;
@@ -227,7 +278,6 @@ class SellerFixtureStore {
       });
     }
 
-    // Seed 5 products for seller-2
     for (let i = 1; i <= 5; i++) {
       this.products.push({
         id: `seller2-prod-${i}`,
@@ -244,7 +294,6 @@ class SellerFixtureStore {
       });
     }
 
-    // Seed Orders for seller-1 (>30 items) conforming to isValidOrderState
     const customers = [
       "Juma Hassan",
       "Baraka Mwakyusa",
@@ -302,7 +351,9 @@ class SellerFixtureStore {
             : []),
         ],
         paymentDetails:
-          pair.payment === "submitted" || pair.payment === "confirmed"
+          pair.payment === "submitted" ||
+          pair.payment === "confirmed" ||
+          pair.payment === "rejected"
             ? {
                 payerPhone: `+255712${i}34567`,
                 network: "M-Pesa",
@@ -320,7 +371,6 @@ class SellerFixtureStore {
       });
     }
 
-    // Seed 2 orders for seller-2
     this.orders.push({
       id: `ORD-S2-01`,
       sellerId: "seller-2",
@@ -336,7 +386,6 @@ class SellerFixtureStore {
       auditLog: [],
     });
 
-    // Seed Delivery Options for seller-1
     this.deliveryOptions.push(
       {
         id: "del-1",
@@ -366,15 +415,6 @@ class SellerFixtureStore {
         active: false,
       }
     );
-
-    this.deliveryOptions.push({
-      id: "del-s2-1",
-      sellerId: "seller-2",
-      name: "Arusha Regional Delivery",
-      places: ["Arusha"],
-      price: 10000,
-      active: true,
-    });
   }
 
   public getProducts(sellerId: string): FixtureProductItem[] {
@@ -387,6 +427,39 @@ class SellerFixtureStore {
 
   public getDeliveryOptions(sellerId: string): FixtureDeliveryOption[] {
     return this.deliveryOptions.filter((d) => d.sellerId === sellerId);
+  }
+
+  public getPaymentInstructions(sellerId: string) {
+    return (
+      this.paymentInstructions[sellerId] || {
+        mobileMoney: [],
+        bankTransfer: [],
+      }
+    );
+  }
+
+  public savePaymentInstructions(
+    sellerId: string,
+    data: { mobileMoney: MobileMoneyInstruction[]; bankTransfer: BankTransferInstruction[] }
+  ): void {
+    this.paymentInstructions[sellerId] = data;
+  }
+
+  public getSettings(sellerId: string): StoreSettingsData {
+    return (
+      this.settings[sellerId] || {
+        storeName: "My Store",
+        description: "",
+        callPhone: "",
+        whatsappPhone: "",
+        language: "en",
+        theme: "system",
+      }
+    );
+  }
+
+  public saveSettings(sellerId: string, data: StoreSettingsData): void {
+    this.settings[sellerId] = data;
   }
 
   public publishProduct(sellerId: string, productId: string): boolean {

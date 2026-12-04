@@ -62,6 +62,7 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
       header: t("columns.name"),
       cell: (item) => (
         <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={item.thumbnail}
             alt=""

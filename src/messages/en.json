@@ -297,5 +297,75 @@
     "currentExpiry": "Current expiry: {date}",
     "renewButton": "Renew Listing (+90 Days)",
     "successMessage": "Listing successfully renewed for 90 days!"
+  },
+  "sellerPayments": {
+    "title": "Payments & Instructions",
+    "description": "Verify customer payment submissions and configure your receiving instructions.",
+    "tabs": {
+      "toVerify": "To verify",
+      "verified": "Verified",
+      "rejected": "Rejected",
+      "instructions": "Instructions"
+    },
+    "searchPlaceholder": "Search by Order ID, payer phone, or reference...",
+    "sort": {
+      "sortLabel": "Sort",
+      "oldest": "Oldest first",
+      "newest": "Newest first",
+      "highestAmount": "Highest amount"
+    },
+    "columns": {
+      "order": "Order",
+      "payer": "Payer",
+      "network": "Network",
+      "reference": "Reference",
+      "status": "Status",
+      "amount": "Amount"
+    },
+    "actions": {
+      "review": "Review"
+    },
+    "instructions": {
+      "title": "Mobile Money & Bank Receiving Details",
+      "description": "Configure the accounts where buyers will send payments during checkout.",
+      "savedToast": "Payment instructions saved successfully!",
+      "saveButton": "Save instructions",
+      "emptyTitle": "No payment instructions configured",
+      "emptyDescription": "Add payment details so buyers can pay you during checkout."
+    }
+  },
+  "sellerSettings": {
+    "title": "Store Settings",
+    "description": "Manage your store profile, contact numbers, verification status, and preferences.",
+    "profile": {
+      "title": "Store Profile",
+      "subtitle": "Public identity of your shop",
+      "storeName": "Store Name",
+      "description": "Short Description",
+      "descriptionHint": "Maximum 160 characters",
+      "slug": "Store Slug",
+      "slugHint": "Generated automatically from store name",
+      "logo": "Store Logo",
+      "banner": "Store Banner",
+      "availableSoon": "Available soon"
+    },
+    "contact": {
+      "title": "Contact Phones",
+      "subtitle": "Phone numbers for customer support and orders",
+      "callPhone": "Support Call Phone",
+      "whatsappPhone": "WhatsApp Phone"
+    },
+    "verification": {
+      "title": "Admin Verification Status",
+      "subtitle": "Your seller account application review status"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "subtitle": "Language and theme preferences",
+      "language": "Language",
+      "theme": "Theme"
+    },
+    "savedToast": "Settings saved successfully!",
+    "saveButton": "Save changes"
   }
 }

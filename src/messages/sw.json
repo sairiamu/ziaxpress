@@ -297,5 +297,75 @@
     "currentExpiry": "Muda wa sasa wa kuisha: {date}",
     "renewButton": "Onyesha Upya Orodha (+Siku 90)",
     "successMessage": "Orodha imeonyeshwa upya kwa mafanikio kwa siku 90!"
+  },
+  "sellerPayments": {
+    "title": "Malipo na Maelekezo",
+    "description": "Thibitisha malipo yaliyowasilishwa na wateja na sanidi maelekezo yako ya kupokelea.",
+    "tabs": {
+      "toVerify": "Ya kudhibitishwa",
+      "verified": "Yamethibitishwa",
+      "rejected": "Yamekataliwa",
+      "instructions": "Maelekezo"
+    },
+    "searchPlaceholder": "Tafuta kwa Namba ya Oda, simu, au muamala...",
+    "sort": {
+      "sortLabel": "Panga",
+      "oldest": "Ya zamani kwanza",
+      "newest": "Mapya kwanza",
+      "highestAmount": "Kiasi kikubwa zaidi"
+    },
+    "columns": {
+      "order": "Oda",
+      "payer": "Mlipaji",
+      "network": "Mtandao",
+      "reference": "Muamala",
+      "status": "Hali",
+      "amount": "Kiasi"
+    },
+    "actions": {
+      "review": "Pitia"
+    },
+    "instructions": {
+      "title": "Maelezo ya Kupokea Pesa za Simu na Benki",
+      "description": "Sanidi akaunti ambapo wanunuzi watatuma malipo wakati wa kulipa.",
+      "savedToast": "Maelekezo ya malipo yamehifadhiwa kwa mafanikio!",
+      "saveButton": "Hifadhi maelekezo",
+      "emptyTitle": "Hakuna maelekezo ya malipo yaliyowekwa",
+      "emptyDescription": "Ongeza maelekezo ya malipo ili wanunuzi waweze kulipa."
+    }
+  },
+  "sellerSettings": {
+    "title": "Mipangilio ya Duka",
+    "description": "Dhibiti maelezo ya duka lako, namba za mawasiliano, hali ya udhibitisho, na mapendeleo.",
+    "profile": {
+      "title": "Profaili ya Duka",
+      "subtitle": "Utambulisho wa umma wa duka lako",
+      "storeName": "Jina la Duka",
+      "description": "Maelezo Mafupi",
+      "descriptionHint": "Upeo wa herufi 160",
+      "slug": "Kiungo cha Duka",
+      "slugHint": "Imetengenezwa kiotomatiki kutoka kwa jina la duka",
+      "logo": "Nembo ya Duka",
+      "banner": "Bango la Duka",
+      "availableSoon": "Inapatikana hivi karibuni"
+    },
+    "contact": {
+      "title": "Simu za Mawasiliano",
+      "subtitle": "Namba za simu kwa ajili ya msaada na oda",
+      "callPhone": "Simu ya Msaada",
+      "whatsappPhone": "Simu ya WhatsApp"
+    },
+    "verification": {
+      "title": "Hali ya Udhibitisho wa Utawala",
+      "subtitle": "Hali ya ukaguzi wa maombi yako ya muuzaji"
+    },
+    "preferences": {
+      "title": "Mapendeleo",
+      "subtitle": "Mapendeleo ya lugha na mandhari",
+      "language": "Lugha",
+      "theme": "Mandhari"
+    },
+    "savedToast": "Mipangilio imehifadhiwa kwa mafanikio!",
+    "saveButton": "Hifadhi mabadiliko"
   }
 }
