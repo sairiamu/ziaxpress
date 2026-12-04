@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/composites/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/native-select";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import {
   updateStoreProfileSettingsAction,
   updateContactSettingsAction,
@@ -234,6 +235,13 @@ export function SettingsView({ model }: SettingsViewProps) {
             </Button>
           </div>
         </form>
+      </div>
+
+      {/* 5. Account password */}
+      <div className="elevation-raised border-border-subtle bg-bg-panel rounded-xl border p-6 shadow-sm">
+        <h3 className="text-text-primary text-base font-semibold">{t("changePassword.title")}</h3>
+        <p className="text-text-muted mt-1 text-xs">{t("changePassword.subtitle")}</p>
+        <ChangePasswordForm />
       </div>
     </div>
   );

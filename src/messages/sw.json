@@ -55,8 +55,23 @@
     },
     "forgotPassword": {
       "title": "Badilisha nenosiri lako",
-      "description": "Huduma ya kubadilisha nenosiri itapatikana hivi karibuni. Unaweza kuingia kwa nenosiri lako la sasa au kurudi kwenye usajili.",
+      "description": "Weka anwani ya barua pepe ya akaunti yako. Ikiwa inaweza kupokea kiungo cha kuweka upya nenosiri, tutakituma.",
+      "emailLabel": "Anwani ya barua pepe",
+      "emailPlaceholder": "wewe@mfano.co.tz",
+      "submit": "Tuma kiungo cha kuweka upya",
+      "sending": "Inatuma...",
       "backToLogin": "Rudi kwenye kuingia"
+    },
+    "resetPassword": {
+      "title": "Chagua nenosiri jipya",
+      "description": "Weka nenosiri jipya la akaunti yako ya ZiaXpress.",
+      "passwordLabel": "Nenosiri jipya",
+      "confirmPasswordLabel": "Thibitisha nenosiri jipya",
+      "submit": "Hifadhi nenosiri jipya",
+      "saving": "Inahifadhi...",
+      "expiredTitle": "Kiungo cha kuweka upya muda wake umeisha",
+      "expiredDescription": "Kiungo hiki si sahihi au muda wake umeisha. Omba kiungo kipya ili kuendelea.",
+      "requestAnother": "Omba kiungo kipya"
     },
     "account": {
       "title": "Akaunti yako",
@@ -70,12 +85,20 @@
       "emailInvalid": "Weka anwani sahihi ya barua pepe.",
       "passwordRequired": "Weka nenosiri lako.",
       "passwordLength": "Nenosiri lazima liwe na herufi 8 hadi 72.",
+      "currentPasswordRequired": "Weka nenosiri lako la sasa.",
+      "passwordConfirmRequired": "Thibitisha nenosiri lako jipya.",
+      "passwordMismatch": "Manenosiri hayalingani.",
       "termsRequired": "Kubali masharti ili kufungua akaunti.",
       "loginInvalid": "Barua pepe au nenosiri si sahihi.",
       "registrationUnavailable": "Hatukuweza kufungua akaunti kwa sasa. Tafadhali jaribu tena.",
       "resendUnavailable": "Hatukuweza kutuma barua pepe nyingine kwa sasa. Tafadhali jaribu tena baadaye.",
       "resendSent": "Ikiwa anwani hii inaweza kupokea barua pepe ya uthibitishaji, ujumbe mpya umetumwa.",
-      "sellerSetupRetryFailed": "Hatukuweza kukamilisha usanidi wa duka. Tafadhali jaribu tena."
+      "sellerSetupRetryFailed": "Hatukuweza kukamilisha usanidi wa duka. Tafadhali jaribu tena.",
+      "forgotPasswordSent": "Ikiwa akaunti ipo kwa anwani hii, kiungo cha kuweka upya nenosiri kimetumwa.",
+      "passwordResetInvalid": "Kiungo hiki si sahihi au muda wake umeisha. Omba kiungo kipya ili kuendelea.",
+      "passwordResetFailed": "Hatukuweza kubadilisha nenosiri lako. Omba kiungo kipya cha kuweka upya kisha ujaribu tena.",
+      "passwordChangeFailed": "Nenosiri lako la sasa halikuweza kuthibitishwa, kwa hiyo nenosiri halikubadilishwa.",
+      "passwordChanged": "Nenosiri lako limebadilishwa."
     }
   },
   "productCard": {
@@ -629,6 +652,14 @@
       "subtitle": "Mapendeleo ya lugha na mandhari",
       "language": "Lugha",
       "theme": "Mandhari"
+    },
+    "changePassword": {
+      "title": "Badilisha nenosiri",
+      "subtitle": "Thibitisha nenosiri lako la sasa kabla ya kuchagua jipya.",
+      "currentPasswordLabel": "Nenosiri la sasa",
+      "newPasswordLabel": "Nenosiri jipya",
+      "submit": "Badilisha nenosiri",
+      "saving": "Inabadilisha..."
     },
     "savedToast": "Mipangilio imehifadhiwa kwa mafanikio!",
     "saveButton": "Hifadhi mabadiliko"

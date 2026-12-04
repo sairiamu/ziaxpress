@@ -55,8 +55,23 @@
     },
     "forgotPassword": {
       "title": "Reset your password",
-      "description": "Password reset will be available soon. You can log in with your current password or return to registration.",
+      "description": "Enter the email address on your account. If it can receive a reset link, we will send one.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "submit": "Send reset link",
+      "sending": "Sending...",
       "backToLogin": "Back to log in"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "description": "Set a new password for your ZiaXpress account.",
+      "passwordLabel": "New password",
+      "confirmPasswordLabel": "Confirm new password",
+      "submit": "Save new password",
+      "saving": "Saving...",
+      "expiredTitle": "Reset link expired",
+      "expiredDescription": "This password reset link is invalid or has expired. Request a new link to continue.",
+      "requestAnother": "Request a new reset link"
     },
     "account": {
       "title": "Your account",
@@ -70,12 +85,20 @@
       "emailInvalid": "Enter a valid email address.",
       "passwordRequired": "Enter your password.",
       "passwordLength": "Your password must be between 8 and 72 characters.",
+      "currentPasswordRequired": "Enter your current password.",
+      "passwordConfirmRequired": "Confirm your new password.",
+      "passwordMismatch": "The passwords do not match.",
       "termsRequired": "Accept the terms to create an account.",
       "loginInvalid": "Email or password is incorrect.",
       "registrationUnavailable": "We could not complete registration right now. Please try again.",
       "resendUnavailable": "We could not request another email right now. Please try again later.",
       "resendSent": "If this address can receive a confirmation email, a new message has been sent.",
-      "sellerSetupRetryFailed": "We could not finish seller setup. Please try again."
+      "sellerSetupRetryFailed": "We could not finish seller setup. Please try again.",
+      "forgotPasswordSent": "If an account exists for this address, a password reset link has been sent.",
+      "passwordResetInvalid": "This password reset link is invalid or has expired. Request a new link to continue.",
+      "passwordResetFailed": "We could not update your password. Request a new reset link and try again.",
+      "passwordChangeFailed": "Your current password could not be verified, so your password was not changed.",
+      "passwordChanged": "Your password has been changed."
     }
   },
   "productCard": {
@@ -629,6 +652,14 @@
       "subtitle": "Language and theme preferences",
       "language": "Language",
       "theme": "Theme"
+    },
+    "changePassword": {
+      "title": "Change password",
+      "subtitle": "Verify your current password before choosing a new one.",
+      "currentPasswordLabel": "Current password",
+      "newPasswordLabel": "New password",
+      "submit": "Change password",
+      "saving": "Changing..."
     },
     "savedToast": "Settings saved successfully!",
     "saveButton": "Save changes"

@@ -10,13 +10,17 @@ import type { AuthActionState } from "@/modules/auth/action-state";
 import {
   getFormDataRecord,
   authErrorKeys,
+  changePasswordSchema,
+  forgotPasswordSchema,
   loginSchema,
   registerSchema,
   resendSchema,
+  resetPasswordSchema,
   type AuthErrorKey,
 } from "@/modules/auth/schemas";
 import { getCurrentUser } from "@/server/auth/guards";
 import { ensurePendingSellerProfile } from "@/server/auth/seller-intent";
+import { clearRecoverySession, hasRecoverySession } from "@/server/auth/recovery-session";
 
 function fieldErrorsFromZod(error: {
   issues: Array<{ path: PropertyKey[]; message: string }>;
@@ -26,7 +30,9 @@ function fieldErrorsFromZod(error: {
     const field = issue.path[0];
     if (
       typeof field !== "string" ||
-      !["fullName", "email", "password", "terms"].includes(field) ||
+      !["fullName", "email", "password", "confirmPassword", "currentPassword", "terms"].includes(
+        field
+      ) ||
       !authErrorKeys.includes(issue.message as AuthErrorKey)
     )
       return null;
@@ -39,6 +45,13 @@ function confirmationUrl(locale: Locale, next: string, intent: "customer" | "sel
   const url = new URL(`/${locale}/auth/confirm`, serverEnv.NEXT_PUBLIC_APP_URL);
   url.searchParams.set("next", safeRedirectPath(next, locale));
   url.searchParams.set("intent", intent);
+  return url.toString();
+}
+
+function recoveryUrl(locale: Locale): string {
+  const url = new URL(`/${locale}/auth/confirm`, serverEnv.NEXT_PUBLIC_APP_URL);
+  url.searchParams.set("type", "recovery");
+  url.searchParams.set("next", `/${locale}/reset-password`);
   return url.toString();
 }
 
@@ -139,6 +152,83 @@ export async function resendConfirmationAction(
   return error
     ? { status: "error", message: "resendUnavailable" }
     : { status: "sent", message: "resendSent" };
+}
+
+export async function requestPasswordResetAction(
+  _previousState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
+  const parsed = forgotPasswordSchema.safeParse(getFormDataRecord(formData));
+  if (!parsed.success) {
+    const fieldErrors = fieldErrorsFromZod(parsed.error);
+    return fieldErrors
+      ? { status: "error", fieldErrors }
+      : { status: "sent", message: "forgotPasswordSent" };
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+      redirectTo: recoveryUrl(parsed.data.locale),
+    });
+  } catch {
+    // Keep the response identical for unknown addresses and transient auth failures.
+  }
+
+  return { status: "sent", message: "forgotPasswordSent" };
+}
+
+export async function resetPasswordAction(
+  _previousState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
+  const parsed = resetPasswordSchema.safeParse(getFormDataRecord(formData));
+  if (!parsed.success) {
+    const fieldErrors = fieldErrorsFromZod(parsed.error);
+    return fieldErrors
+      ? { status: "error", fieldErrors }
+      : { status: "error", message: "passwordResetFailed" };
+  }
+
+  const user = await getCurrentUser();
+  if (!user || !(await hasRecoverySession(user.id))) {
+    return { status: "error", message: "passwordResetInvalid" };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return { status: "error", message: "passwordResetFailed" };
+
+  await clearRecoverySession();
+  return redirect({ href: "/account", locale: parsed.data.locale });
+}
+
+export async function changePasswordAction(
+  _previousState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
+  const parsed = changePasswordSchema.safeParse(getFormDataRecord(formData));
+  if (!parsed.success) {
+    const fieldErrors = fieldErrorsFromZod(parsed.error);
+    return fieldErrors
+      ? { status: "error", fieldErrors }
+      : { status: "error", message: "passwordChangeFailed" };
+  }
+
+  const user = await getCurrentUser();
+  if (!user?.email) return { status: "error", message: "passwordChangeFailed" };
+
+  const supabase = await createSupabaseServerClient();
+  const { error: reauthError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: parsed.data.currentPassword,
+  });
+  if (reauthError) return { status: "error", message: "passwordChangeFailed" };
+
+  const { error: updateError } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (updateError) return { status: "error", message: "passwordChangeFailed" };
+
+  return { status: "sent", message: "passwordChanged" };
 }
 
 export async function retrySellerSetupAction(

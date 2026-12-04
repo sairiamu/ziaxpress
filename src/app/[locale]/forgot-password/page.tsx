@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
+import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale } from "@/config/app";
-import { routes } from "@/config/routes";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -26,12 +25,7 @@ async function ForgotPasswordContent({ params }: Props) {
 
   return (
     <AuthCard title={t("title")} description={t("description")}>
-      <Link
-        href={routes.login()}
-        className="text-link focus-visible:ring-focus-ring block rounded-sm text-center text-sm font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
-      >
-        {t("backToLogin")}
-      </Link>
+      <ForgotPasswordForm locale={locale as Locale} />
     </AuthCard>
   );
 }

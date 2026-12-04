@@ -7,6 +7,9 @@ export const authErrorKeys = [
   "emailInvalid",
   "passwordRequired",
   "passwordLength",
+  "currentPasswordRequired",
+  "passwordConfirmRequired",
+  "passwordMismatch",
   "termsRequired",
 ] as const;
 
@@ -49,8 +52,32 @@ export const resendSchema = z.object({
   next: z.string().optional(),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: registrationFields.email,
+  locale: z.enum(["sw", "en"]),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: registrationFields.password,
+    confirmPassword: z.string().min(1, "passwordConfirmRequired").max(72, "passwordLength"),
+    locale: z.enum(["sw", "en"]),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "passwordMismatch",
+  });
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "currentPasswordRequired").max(72, "passwordLength"),
+  password: registrationFields.password,
+});
+
 export type RegistrationField = keyof typeof registrationFields;
 export type LoginField = keyof typeof loginFields;
+export type ForgotPasswordField = keyof typeof forgotPasswordSchema.shape;
+export type ResetPasswordField = "password" | "confirmPassword";
+export type ChangePasswordField = keyof typeof changePasswordSchema.shape;
 
 export function getFormDataRecord(formData: FormData): Record<string, FormDataEntryValue> {
   return Object.fromEntries(formData.entries());

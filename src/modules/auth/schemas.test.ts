@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, registerSchema, registrationFields } from "./schemas";
+import {
+  changePasswordSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  registrationFields,
+  resetPasswordSchema,
+} from "./schemas";
 
 describe("auth form schemas", () => {
   it("normalizes full name and email while keeping seller intent outside metadata", () => {
@@ -45,6 +52,38 @@ describe("auth form schemas", () => {
     ).toMatchObject({ success: true });
     expect(
       loginSchema.safeParse({ email: "not-an-email", password: "p", locale: "fr" }).success
+    ).toBe(false);
+  });
+
+  it("validates reset email and matching new passwords", () => {
+    expect(forgotPasswordSchema.safeParse({ email: "a@example.com", locale: "en" }).success).toBe(
+      true
+    );
+    expect(
+      resetPasswordSchema.safeParse({
+        password: "new password",
+        confirmPassword: "different password",
+        locale: "en",
+      }).success
+    ).toBe(false);
+    expect(
+      resetPasswordSchema.safeParse({
+        password: "new password",
+        confirmPassword: "new password",
+        locale: "sw",
+      }).success
+    ).toBe(true);
+  });
+
+  it("requires a current password and enforces the shared new password rules", () => {
+    expect(
+      changePasswordSchema.safeParse({ currentPassword: "", password: "new password" }).success
+    ).toBe(false);
+    expect(
+      changePasswordSchema.safeParse({
+        currentPassword: "correct horse",
+        password: "short",
+      }).success
     ).toBe(false);
   });
 });

@@ -5,10 +5,14 @@ const mocks = vi.hoisted(() => ({
   signUp: vi.fn(),
   signInWithPassword: vi.fn(),
   resend: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
+  updateUser: vi.fn(),
   signOut: vi.fn(),
   redirect: vi.fn(),
   getCurrentUser: vi.fn(),
   ensurePendingSellerProfile: vi.fn(),
+  hasRecoverySession: vi.fn(),
+  clearRecoverySession: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -21,6 +25,8 @@ vi.mock("@/lib/supabase/server", () => ({
       signUp: mocks.signUp,
       signInWithPassword: mocks.signInWithPassword,
       resend: mocks.resend,
+      resetPasswordForEmail: mocks.resetPasswordForEmail,
+      updateUser: mocks.updateUser,
       signOut: mocks.signOut,
     },
   })),
@@ -30,8 +36,20 @@ vi.mock("@/server/auth/guards", () => ({ getCurrentUser: mocks.getCurrentUser })
 vi.mock("@/server/auth/seller-intent", () => ({
   ensurePendingSellerProfile: mocks.ensurePendingSellerProfile,
 }));
+vi.mock("@/server/auth/recovery-session", () => ({
+  hasRecoverySession: mocks.hasRecoverySession,
+  clearRecoverySession: mocks.clearRecoverySession,
+}));
 
-import { loginAction, logoutAction, registerAction, resendConfirmationAction } from "./actions";
+import {
+  changePasswordAction,
+  loginAction,
+  logoutAction,
+  registerAction,
+  requestPasswordResetAction,
+  resendConfirmationAction,
+  resetPasswordAction,
+} from "./actions";
 
 function registrationForm(intent: "customer" | "seller" = "customer") {
   const formData = new FormData();
@@ -53,8 +71,11 @@ describe("auth server actions", () => {
       error: null,
     });
     mocks.resend.mockResolvedValue({ error: null });
+    mocks.resetPasswordForEmail.mockResolvedValue({ error: null });
+    mocks.updateUser.mockResolvedValue({ error: null });
     mocks.signOut.mockResolvedValue({ error: null });
     mocks.getCurrentUser.mockResolvedValue(null);
+    mocks.hasRecoverySession.mockResolvedValue(false);
     mocks.ensurePendingSellerProfile.mockResolvedValue(undefined);
     mocks.redirect.mockImplementation((destination: { href: string; locale: string }) => {
       throw new Error(`REDIRECT:${destination.locale}:${destination.href}`);
@@ -141,5 +162,83 @@ describe("auth server actions", () => {
 
     await expect(logoutAction(formData)).rejects.toThrow("REDIRECT:en:/");
     expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("uses one response for both accepted and rejected reset-email requests", async () => {
+    const formData = new FormData();
+    formData.set("email", "amina@example.com");
+    formData.set("locale", "sw");
+
+    const accepted = await requestPasswordResetAction(initialAuthActionState, formData);
+    mocks.resetPasswordForEmail.mockResolvedValueOnce({ error: new Error("address unknown") });
+    const rejected = await requestPasswordResetAction(initialAuthActionState, formData);
+
+    expect(accepted).toEqual({ status: "sent", message: "forgotPasswordSent" });
+    expect(rejected).toEqual(accepted);
+    const redirectTo = mocks.resetPasswordForEmail.mock.calls[0]?.[1].redirectTo as string;
+    const callbackUrl = new URL(redirectTo);
+    expect(callbackUrl.pathname).toBe("/sw/auth/confirm");
+    expect(callbackUrl.searchParams.get("type")).toBe("recovery");
+    expect(callbackUrl.searchParams.get("next")).toBe("/sw/reset-password");
+  });
+
+  it("updates the password only after a verified recovery session", async () => {
+    mocks.getCurrentUser.mockResolvedValue({ id: "user-1", email: "amina@example.com" });
+    mocks.hasRecoverySession.mockResolvedValue(true);
+    const formData = new FormData();
+    formData.set("password", "new secure password");
+    formData.set("confirmPassword", "new secure password");
+    formData.set("locale", "en");
+
+    await expect(resetPasswordAction(initialAuthActionState, formData)).rejects.toThrow(
+      "REDIRECT:en:/account"
+    );
+    expect(mocks.updateUser).toHaveBeenCalledWith({ password: "new secure password" });
+    expect(mocks.clearRecoverySession).toHaveBeenCalledOnce();
+  });
+
+  it("does not update a password without a valid recovery session", async () => {
+    mocks.getCurrentUser.mockResolvedValue({ id: "user-1", email: "amina@example.com" });
+    const formData = new FormData();
+    formData.set("password", "new secure password");
+    formData.set("confirmPassword", "new secure password");
+    formData.set("locale", "en");
+
+    await expect(resetPasswordAction(initialAuthActionState, formData)).resolves.toEqual({
+      status: "error",
+      message: "passwordResetInvalid",
+    });
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("does not change a password when current-password reauthentication fails", async () => {
+    mocks.getCurrentUser.mockResolvedValue({ id: "user-1", email: "amina@example.com" });
+    mocks.signInWithPassword.mockResolvedValue({ error: new Error("invalid credentials") });
+    const formData = new FormData();
+    formData.set("currentPassword", "wrong current password");
+    formData.set("password", "new secure password");
+
+    await expect(changePasswordAction(initialAuthActionState, formData)).resolves.toEqual({
+      status: "error",
+      message: "passwordChangeFailed",
+    });
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("rechecks the current password before changing it", async () => {
+    mocks.getCurrentUser.mockResolvedValue({ id: "user-1", email: "amina@example.com" });
+    const formData = new FormData();
+    formData.set("currentPassword", "correct current password");
+    formData.set("password", "new secure password");
+
+    await expect(changePasswordAction(initialAuthActionState, formData)).resolves.toEqual({
+      status: "sent",
+      message: "passwordChanged",
+    });
+    expect(mocks.signInWithPassword).toHaveBeenCalledWith({
+      email: "amina@example.com",
+      password: "correct current password",
+    });
+    expect(mocks.updateUser).toHaveBeenCalledWith({ password: "new secure password" });
   });
 });

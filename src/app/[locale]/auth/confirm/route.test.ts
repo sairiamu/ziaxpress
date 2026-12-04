@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
   redirect: vi.fn(),
   ensurePendingSellerProfile: vi.fn(),
+  grantRecoverySession: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -14,6 +15,9 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/server/auth/seller-intent", () => ({
   ensurePendingSellerProfile: mocks.ensurePendingSellerProfile,
+}));
+vi.mock("@/server/auth/recovery-session", () => ({
+  grantRecoverySession: mocks.grantRecoverySession,
 }));
 vi.mock("@/i18n/navigation", () => ({ redirect: mocks.redirect }));
 
@@ -38,6 +42,7 @@ describe("email confirmation route", () => {
       error: null,
     });
     mocks.ensurePendingSellerProfile.mockResolvedValue(undefined);
+    mocks.grantRecoverySession.mockResolvedValue(undefined);
     mocks.redirect.mockImplementation((destination: { href: string; locale: string }) => {
       throw new Error(`REDIRECT:${destination.locale}:${destination.href}`);
     });
@@ -73,13 +78,24 @@ describe("email confirmation route", () => {
     const routeContext = { params: Promise.resolve({ locale: "en" }) };
     await expect(
       GET(request("token_hash=hash-1&type=recovery&next=%2F%2Fevil.test"), routeContext)
-    ).rejects.toThrow("REDIRECT:en:/verify-email?");
+    ).rejects.toThrow("REDIRECT:en:/reset-password?error=invalid_or_expired");
 
     expect(mocks.verifyOtp).not.toHaveBeenCalled();
-    const destination = mocks.redirect.mock.calls[0]?.[0] as { href: string };
-    expect(new URL(destination.href, "https://ziaxpress.test").searchParams.get("next")).toBe(
-      "/account"
-    );
+    expect(mocks.grantRecoverySession).not.toHaveBeenCalled();
+  });
+
+  it("verifies recovery OTPs, grants a short recovery session, and routes to reset password", async () => {
+    const routeContext = { params: Promise.resolve({ locale: "en" }) };
+    await expect(
+      GET(
+        request("token_hash=recovery-hash&type=recovery&next=%2Fen%2Freset-password"),
+        routeContext
+      )
+    ).rejects.toThrow("REDIRECT:en:/reset-password");
+
+    expect(mocks.verifyOtp).toHaveBeenCalledWith({ token_hash: "recovery-hash", type: "recovery" });
+    expect(mocks.getUser).toHaveBeenCalledOnce();
+    expect(mocks.grantRecoverySession).toHaveBeenCalledWith("user-1", "en");
   });
 
   it("sends invalid or expired token hashes back to the verification screen", async () => {

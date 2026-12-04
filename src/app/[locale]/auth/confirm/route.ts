@@ -3,8 +3,13 @@ import { SUPPORTED_LOCALES, type Locale } from "@/config/app";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ensurePendingSellerProfile } from "@/server/auth/seller-intent";
+import { grantRecoverySession } from "@/server/auth/recovery-session";
 
 type RouteContext = { params: Promise<{ locale: string }> };
+
+function invalidRecoveryHref(locale: Locale) {
+  return { href: "/reset-password?error=invalid_or_expired", locale };
+}
 
 function verifyHref(
   locale: Locale,
@@ -24,6 +29,23 @@ export async function GET(request: Request, { params }: RouteContext): Promise<n
   const intent = url.searchParams.get("intent") === "seller" ? "seller" : "customer";
   const tokenHash = url.searchParams.get("token_hash");
   const emailOtpType = url.searchParams.get("type");
+
+  if (emailOtpType === "recovery") {
+    if (!tokenHash || url.searchParams.get("next") !== `/${locale}/reset-password`) {
+      return redirect(invalidRecoveryHref(locale));
+    }
+
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+    if (error) return redirect(invalidRecoveryHref(locale));
+
+    const { data, error: userError } = await supabase.auth.getUser();
+    if (userError || !data.user) return redirect(invalidRecoveryHref(locale));
+
+    await grantRecoverySession(data.user.id, locale);
+    return redirect({ href: "/reset-password", locale });
+  }
+
   const otpType = emailOtpType === "email" || emailOtpType === "signup" ? emailOtpType : null;
 
   if (!tokenHash || !otpType) {

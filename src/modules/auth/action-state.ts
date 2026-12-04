@@ -1,4 +1,11 @@
-import type { AuthErrorKey, LoginField, RegistrationField } from "./schemas";
+import type {
+  AuthErrorKey,
+  ChangePasswordField,
+  ForgotPasswordField,
+  LoginField,
+  RegistrationField,
+  ResetPasswordField,
+} from "./schemas";
 
 export type AuthActionState = {
   status: "idle" | "error" | "sent";
@@ -7,8 +14,23 @@ export type AuthActionState = {
     | "registrationUnavailable"
     | "resendUnavailable"
     | "resendSent"
-    | "sellerSetupRetryFailed";
-  fieldErrors?: Partial<Record<RegistrationField | LoginField | "terms", AuthErrorKey>>;
+    | "sellerSetupRetryFailed"
+    | "forgotPasswordSent"
+    | "passwordResetInvalid"
+    | "passwordResetFailed"
+    | "passwordChangeFailed"
+    | "passwordChanged";
+  fieldErrors?: Partial<
+    Record<
+      | RegistrationField
+      | LoginField
+      | ForgotPasswordField
+      | ResetPasswordField
+      | ChangePasswordField
+      | "terms",
+      AuthErrorKey
+    >
+  >;
 };
 
 export const initialAuthActionState: AuthActionState = { status: "idle" };
