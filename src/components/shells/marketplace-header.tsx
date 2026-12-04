@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import { SearchBar } from "@/components/composites/search-bar";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ShoppingCart, Menu, Store, Settings, LogOut, Moon } from "@/components/icons";
+import { logoutAction } from "@/server/auth/actions";
 
 export type MarketplaceHeaderProps = {
   user?: { name: string; email?: string } | null;
@@ -34,6 +35,7 @@ export function MarketplaceHeader({
 }: MarketplaceHeaderProps) {
   const t = useTranslations("header");
   const tFooter = useTranslations("footer");
+  const locale = useLocale();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (
@@ -130,10 +132,18 @@ export function MarketplaceHeader({
                       <ThemeToggle />
                     </div>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-status-danger-fg focus:text-status-danger-fg cursor-pointer">
-                      <LogOut className="mr-2 h-4 w-4" />
-                      {t("logout")}
-                    </DropdownMenuItem>
+                    <form action={logoutAction}>
+                      <input type="hidden" name="locale" value={locale} />
+                      <DropdownMenuItem asChild>
+                        <button
+                          type="submit"
+                          className="text-status-danger-fg focus:text-status-danger-fg flex w-full cursor-pointer items-center"
+                        >
+                          <LogOut className="mr-2 h-4 w-4" />
+                          {t("logout")}
+                        </button>
+                      </DropdownMenuItem>
+                    </form>
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
@@ -148,7 +158,7 @@ export function MarketplaceHeader({
                       {t("register")}
                     </Button>
                   </Link>
-                  <Link href={routes.seller.dashboard()}>
+                  <Link href={routes.registerSeller()}>
                     <Button
                       size="sm"
                       className="bg-action-primary text-on-action-primary hover:bg-action-primary-hover font-semibold"
@@ -225,7 +235,7 @@ export function MarketplaceHeader({
                           </Button>
                         </Link>
                         <Link
-                          href={routes.seller.dashboard()}
+                          href={routes.registerSeller()}
                           onClick={() => setMobileMenuOpen(false)}
                         >
                           <Button className="bg-action-primary text-on-action-primary w-full">

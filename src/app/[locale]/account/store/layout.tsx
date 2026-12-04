@@ -2,8 +2,10 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { SellerShell } from "@/components/shells/seller-shell";
 import { sellerStore } from "@/dev/fixtures/seller/store";
-import { requireSeller } from "@/lib/auth";
+import { requireSeller as requireFixtureSeller } from "@/lib/auth";
+import { requireSeller as requireAuthenticatedSeller } from "@/server/auth/guards";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Locale } from "@/config/app";
 
 type Props = {
   children: React.ReactNode;
@@ -27,12 +29,15 @@ function SellerShellSkeleton() {
   );
 }
 
-async function SellerShellLoader({ children }: { children: React.ReactNode }) {
+async function SellerShellLoader({ children, params }: Props) {
+  const { locale } = await params;
+  await requireAuthenticatedSeller(locale as Locale, "/account/store");
+
   const cookieStore = await cookies();
   const collapsedCookie = cookieStore.get("zia_seller_sidebar_collapsed")?.value;
   const initialCollapsed = collapsedCookie === "true";
 
-  const sellerId = requireSeller();
+  const sellerId = requireFixtureSeller();
   const orders = sellerStore.getOrders(sellerId);
   const needsVerification = orders.filter((o) => o.paymentStatus === "submitted").length;
   const stockAlerts = sellerStore.getStockAlerts(sellerId);
@@ -51,7 +56,7 @@ async function SellerShellLoader({ children }: { children: React.ReactNode }) {
 export default function AccountStoreLayout({ children, params }: Props) {
   return (
     <Suspense fallback={<SellerShellSkeleton />}>
-      <SellerShellLoader>{children}</SellerShellLoader>
+      <SellerShellLoader params={params}>{children}</SellerShellLoader>
     </Suspense>
   );
 }

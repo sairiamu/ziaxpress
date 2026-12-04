@@ -18,6 +18,7 @@ describe("Link and Route Href Integrity (Fix 6)", () => {
       routes.cart(),
       routes.login(),
       routes.register(),
+      routes.registerSeller(),
       routes.search("query"),
       routes.seller.dashboard(),
       routes.seller.products(),

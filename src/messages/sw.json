@@ -3,6 +3,81 @@
     "appName": "ZiaXpress",
     "comingSoon": "Inakuja hivi karibuni"
   },
+  "auth": {
+    "register": {
+      "title": "Fungua akaunti",
+      "sellerTitle": "Anza kuuza",
+      "description": "Fungua akaunti moja ununue kutoka kwa wauzaji huru kote Tanzania.",
+      "sellerDescription": "Fungua akaunti yako ili uanze kuweka mazingira ya duka lako.",
+      "fullNameLabel": "Jina kamili",
+      "fullNamePlaceholder": "mf. Amina Mwinyi",
+      "emailLabel": "Anwani ya barua pepe",
+      "emailPlaceholder": "wewe@mfano.co.tz",
+      "passwordLabel": "Nenosiri",
+      "termsLabel": "Ninakubali Masharti ya Matumizi na Sera ya Faragha.",
+      "showPassword": "Onyesha",
+      "hidePassword": "Ficha",
+      "submit": "Fungua akaunti",
+      "sellerSubmit": "Anza kuuza",
+      "submitting": "Inafungua akaunti...",
+      "loginPrompt": "Tayari una akaunti?",
+      "loginLink": "Ingia"
+    },
+    "login": {
+      "title": "Ingia",
+      "description": "Weka anwani yako ya barua pepe na nenosiri ili kuendelea.",
+      "emailLabel": "Anwani ya barua pepe",
+      "emailPlaceholder": "wewe@mfano.co.tz",
+      "passwordLabel": "Nenosiri",
+      "showPassword": "Onyesha",
+      "hidePassword": "Ficha",
+      "forgotPassword": "Umesahau nenosiri?",
+      "submit": "Ingia",
+      "submitting": "Inaingia...",
+      "registerPrompt": "Huna akaunti ya ZiaXpress?",
+      "registerLink": "Fungua akaunti"
+    },
+    "verifyEmail": {
+      "title": "Angalia kikasha chako",
+      "description": "Tumetuma kiungo cha uthibitishaji kwenye barua pepe yako. Fungua kiungo hicho ili kuthibitisha anwani yako na kuendelea.",
+      "sellerDescription": "Tumetuma kiungo cha uthibitishaji kwenye barua pepe yako. Thibitisha anwani yako ili uendelee kwenye eneo lako la muuzaji.",
+      "sentTo": "Kiungo cha uthibitishaji kimetumwa kwa",
+      "emailLabel": "Anwani ya barua pepe",
+      "emailPlaceholder": "wewe@mfano.co.tz",
+      "resend": "Tuma tena barua pepe ya uthibitishaji",
+      "resendCountdown": "Tuma tena baada ya sekunde {seconds}",
+      "sending": "Inatuma...",
+      "useDifferentEmail": "Tumia barua pepe nyingine",
+      "tryAgain": "Kamilisha usanidi wa duka",
+      "retrying": "Inakamilisha usanidi...",
+      "invalidLink": "Kiungo hiki cha uthibitishaji si sahihi au muda wake umeisha. Omba kiungo kipya hapa chini.",
+      "sellerSetupFailed": "Barua pepe yako imethibitishwa, lakini hatukuweza kukamilisha usanidi wa akaunti ya muuzaji. Omba kiungo kipya au ingia tena."
+    },
+    "forgotPassword": {
+      "title": "Badilisha nenosiri lako",
+      "description": "Huduma ya kubadilisha nenosiri itapatikana hivi karibuni. Unaweza kuingia kwa nenosiri lako la sasa au kurudi kwenye usajili.",
+      "backToLogin": "Rudi kwenye kuingia"
+    },
+    "account": {
+      "title": "Akaunti yako",
+      "description": "Akaunti yako iko tayari. Zana za akaunti zitaonekana hapa zitakapopatikana.",
+      "continueShopping": "Endelea kununua"
+    },
+    "errors": {
+      "nameRequired": "Weka jina lako kamili.",
+      "nameLength": "Jina lako lazima liwe na herufi 2 hadi 120.",
+      "emailRequired": "Weka anwani yako ya barua pepe.",
+      "emailInvalid": "Weka anwani sahihi ya barua pepe.",
+      "passwordRequired": "Weka nenosiri lako.",
+      "passwordLength": "Nenosiri lazima liwe na herufi 8 hadi 72.",
+      "termsRequired": "Kubali masharti ili kufungua akaunti.",
+      "loginInvalid": "Barua pepe au nenosiri si sahihi.",
+      "registrationUnavailable": "Hatukuweza kufungua akaunti kwa sasa. Tafadhali jaribu tena.",
+      "resendUnavailable": "Hatukuweza kutuma barua pepe nyingine kwa sasa. Tafadhali jaribu tena baadaye.",
+      "resendSent": "Ikiwa anwani hii inaweza kupokea barua pepe ya uthibitishaji, ujumbe mpya umetumwa.",
+      "sellerSetupRetryFailed": "Hatukuweza kukamilisha usanidi wa duka. Tafadhali jaribu tena."
+    }
+  },
   "productCard": {
     "addToCart": "Ongeza kwenye kikapu",
     "chooseOptions": "Chagua bidhaa",

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import { LanguageSwitcher } from "./language-switcher";
@@ -14,6 +15,7 @@ async function CurrentYear() {
 }
 
 export function MarketplaceFooter({ className }: { className?: string }) {
+  const t = useTranslations("footer");
   return (
     <footer
       className={cn(
@@ -43,8 +45,8 @@ export function MarketplaceFooter({ className }: { className?: string }) {
               </Link>
             </li>
             <li>
-              <Link href={routes.seller.dashboard()} className="font-semibold hover:underline">
-                Sell on ZiaXpress
+              <Link href={routes.registerSeller()} className="font-semibold hover:underline">
+                {t("sellOnZia")}
               </Link>
             </li>
           </ul>

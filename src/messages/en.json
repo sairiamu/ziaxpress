@@ -3,6 +3,81 @@
     "appName": "ZiaXpress",
     "comingSoon": "Coming soon"
   },
+  "auth": {
+    "register": {
+      "title": "Create your account",
+      "sellerTitle": "Start selling",
+      "description": "Create one account to shop with independent sellers across Tanzania.",
+      "sellerDescription": "Create your account to start setting up your seller workspace.",
+      "fullNameLabel": "Full name",
+      "fullNamePlaceholder": "e.g. Amina Mwinyi",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "termsLabel": "I agree to the Terms of Service and Privacy Policy.",
+      "showPassword": "Show",
+      "hidePassword": "Hide",
+      "submit": "Create account",
+      "sellerSubmit": "Start selling",
+      "submitting": "Creating account...",
+      "loginPrompt": "Already have an account?",
+      "loginLink": "Log in"
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Enter your email address and password to continue.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "showPassword": "Show",
+      "hidePassword": "Hide",
+      "forgotPassword": "Forgot password?",
+      "submit": "Log in",
+      "submitting": "Logging in...",
+      "registerPrompt": "New to ZiaXpress?",
+      "registerLink": "Create an account"
+    },
+    "verifyEmail": {
+      "title": "Check your inbox",
+      "description": "We sent a confirmation link to your email. Open it to verify your address and continue.",
+      "sellerDescription": "We sent a confirmation link to your email. Verify your address to continue to your seller workspace.",
+      "sentTo": "Confirmation link sent to",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "resend": "Resend confirmation email",
+      "resendCountdown": "Resend in {seconds} seconds",
+      "sending": "Sending...",
+      "useDifferentEmail": "Use a different email",
+      "tryAgain": "Finish seller setup",
+      "retrying": "Finishing setup...",
+      "invalidLink": "This confirmation link is invalid or has expired. Request a new link below.",
+      "sellerSetupFailed": "Your email is verified, but we could not finish setting up seller access. Request a new link or log in again."
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "description": "Password reset will be available soon. You can log in with your current password or return to registration.",
+      "backToLogin": "Back to log in"
+    },
+    "account": {
+      "title": "Your account",
+      "description": "Your account is ready. Account tools will appear here as they become available.",
+      "continueShopping": "Continue shopping"
+    },
+    "errors": {
+      "nameRequired": "Enter your full name.",
+      "nameLength": "Your name must be 2 to 120 characters long.",
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordLength": "Your password must be between 8 and 72 characters.",
+      "termsRequired": "Accept the terms to create an account.",
+      "loginInvalid": "Email or password is incorrect.",
+      "registrationUnavailable": "We could not complete registration right now. Please try again.",
+      "resendUnavailable": "We could not request another email right now. Please try again later.",
+      "resendSent": "If this address can receive a confirmation email, a new message has been sent.",
+      "sellerSetupRetryFailed": "We could not finish seller setup. Please try again."
+    }
+  },
   "productCard": {
     "addToCart": "Add to cart",
     "chooseOptions": "Choose options",

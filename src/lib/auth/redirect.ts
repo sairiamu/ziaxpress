@@ -2,9 +2,14 @@ import type { Locale } from "@/config/app";
 
 const ENCODED_PATH_SEPARATOR_OR_COLON = /%(?:2f|5c|3a)/i;
 
-export function safeRedirectPath(next: string | null | undefined, locale: Locale): string {
+export function safeRedirectPath(next: unknown, locale: Locale): string {
   if (locale !== "sw" && locale !== "en") return "/account";
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\"))
+  if (
+    typeof next !== "string" ||
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.includes("\\")
+  )
     return "/account";
   if (ENCODED_PATH_SEPARATOR_OR_COLON.test(next)) return "/account";
 

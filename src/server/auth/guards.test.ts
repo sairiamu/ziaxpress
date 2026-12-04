@@ -59,7 +59,7 @@ describe("server auth guards", () => {
     expect(mocks.getUser).toHaveBeenCalledOnce();
   });
 
-  it("redirects anonymous and unverified users to the locale login route", async () => {
+  it("redirects anonymous users to login and unverified users to verification", async () => {
     setAuthenticatedUser(null);
     await expect(requireUser("en", "/account/orders")).rejects.toThrow(
       "REDIRECT:/en/account/login?next=%2Faccount%2Forders"
@@ -67,7 +67,7 @@ describe("server auth guards", () => {
 
     setAuthenticatedUser({ ...confirmedUser, email_confirmed_at: undefined });
     await expect(requireVerifiedEmail("sw")).rejects.toThrow(
-      "REDIRECT:/sw/account/login?next=%2Faccount"
+      "REDIRECT:/sw/verify-email?next=%2Faccount&email=person%40example.com"
     );
   });
 
@@ -78,6 +78,9 @@ describe("server auth guards", () => {
       select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: mocks.maybeSingle })) })),
     });
     await expect(requireSeller("sw")).resolves.toMatchObject({ id: confirmedUser.id });
+
+    mocks.maybeSingle.mockResolvedValue({ data: { status: "none" }, error: null });
+    await expect(requireSeller("en")).rejects.toThrow("REDIRECT:/en/account");
 
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
     await expect(requireAdmin("en")).rejects.toThrow("REDIRECT:/en/account/login?next=%2Faccount");

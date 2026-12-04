@@ -11,6 +11,7 @@ describe("safeRedirectPath", () => {
     "/%252f%252fevil.com",
     "javascript:alert(1)",
     "/admin",
+    ["/account", "//evil.com"],
   ])("rejects unsafe target %s", (target) => {
     expect(safeRedirectPath(target, "sw")).toBe("/account");
   });

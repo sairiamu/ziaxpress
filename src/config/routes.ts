@@ -18,6 +18,9 @@ export const routes = {
   cart: () => "/cart",
   login: () => "/login",
   register: () => "/register",
+  registerSeller: () => "/register?as=seller",
+  verifyEmail: () => "/verify-email",
+  forgotPassword: () => "/forgot-password",
   search: (query?: string) => (query ? `/search?q=${encodeURIComponent(query)}` : "/search"),
   seller: {
     dashboard: () => `${ACCOUNT_PREFIX}/store/dashboard`,

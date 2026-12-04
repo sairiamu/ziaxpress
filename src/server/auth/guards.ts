@@ -4,10 +4,20 @@ import type { User } from "@supabase/supabase-js";
 import type { Locale } from "@/config/app";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { localeLoginDestination } from "@/lib/auth/redirect";
+import { localeLoginDestination, safeRedirectPath } from "@/lib/auth/redirect";
 
 function redirectToLogin(locale: Locale, next?: string): never {
   return redirect(localeLoginDestination(locale, next));
+}
+
+function redirectToVerifyEmail(locale: Locale, email: string | undefined, next?: string): never {
+  const params = new URLSearchParams({ next: safeRedirectPath(next, locale) });
+  if (email) params.set("email", email);
+  return redirect({ href: `/verify-email?${params.toString()}`, locale });
+}
+
+function redirectToAccount(locale: Locale): never {
+  return redirect({ href: "/account", locale });
 }
 
 export async function getCurrentUser(): Promise<User | null> {
@@ -28,7 +38,7 @@ export async function requireUser(locale: Locale, next?: string): Promise<User> 
 
 export async function requireVerifiedEmail(locale: Locale, next?: string): Promise<User> {
   const user = await requireUser(locale, next);
-  if (!user.email_confirmed_at) redirectToLogin(locale, next);
+  if (!user.email_confirmed_at) redirectToVerifyEmail(locale, user.email, next);
   return user;
 }
 
@@ -40,7 +50,7 @@ export async function requireSeller(locale: Locale, next?: string): Promise<User
     .select("status")
     .eq("user_id", user.id)
     .maybeSingle();
-  if (error || !data || data.status === "none") redirectToLogin(locale, next);
+  if (error || !data || data.status === "none") redirectToAccount(locale);
   return user;
 }
 
