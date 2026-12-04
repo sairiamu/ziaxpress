@@ -210,14 +210,14 @@
     "columns": {
       "order": "Oda",
       "product": "Bidhaa",
-      "qty": "Idadi",
-      "stock": "Hifadhi",
-      "customer": "Mteja",
+      "place": "Mahali",
+      "contact": "Mawasiliano",
       "payment": "Malipo",
       "status": "Hali",
       "total": "Jumla",
       "actions": "Vitendo"
     },
+    "whatsappMessage": "Habari {name}, kuhusu oda {orderId}...",
     "statuses": {
       "awaitingPayment": "Inasubiri malipo",
       "submitted": "Imewasilishwa",

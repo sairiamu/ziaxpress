@@ -9,7 +9,8 @@ export async function getOrdersData(
     q?: string;
     sort?: string;
     page?: string | number;
-  } = {}
+  } = {},
+  _now: Date = new Date()
 ): Promise<OrdersViewModel> {
   const rawOrders = sellerStore.getOrders(sellerId);
   const tab = params.tab || "all";

@@ -59,11 +59,11 @@ export function OrdersView({ model, searchParams }: OrdersViewProps) {
 
   const columns: Column<OrderRowViewModel>[] = [
     {
-      id: "id",
-      header: t("columns.orderId"),
+      id: "order",
+      header: t("columns.order"),
       cell: (item) => <span className="font-semibold">{item.id}</span>,
       priority: "primary",
-      mobileLabel: t("columns.orderId"),
+      mobileLabel: t("columns.order"),
     },
     {
       id: "product",
@@ -80,8 +80,8 @@ export function OrdersView({ model, searchParams }: OrdersViewProps) {
       mobileLabel: t("columns.product"),
     },
     {
-      id: "location",
-      header: t("columns.location"),
+      id: "place",
+      header: t("columns.place"),
       cell: (item) => (
         <div className="flex flex-col text-xs">
           <span className="font-medium">{item.location}</span>
@@ -89,14 +89,16 @@ export function OrdersView({ model, searchParams }: OrdersViewProps) {
         </div>
       ),
       priority: "secondary",
-      mobileLabel: t("columns.location"),
+      mobileLabel: t("columns.place"),
     },
     {
-      id: "communicate",
-      header: t("columns.communicate"),
+      id: "contact",
+      header: t("columns.contact"),
       cell: (item) => {
         if (!item.customerPhone) return <span className="text-text-muted text-xs">-</span>;
-        const msg = encodeURIComponent(`Hello ${item.customerName}, regarding order ${item.id}...`);
+        const msg = encodeURIComponent(
+          t("whatsappMessage", { name: item.customerName, orderId: item.id })
+        );
         return (
           <div className="flex items-center gap-1.5">
             <a
@@ -120,7 +122,7 @@ export function OrdersView({ model, searchParams }: OrdersViewProps) {
       },
       align: "center",
       priority: "secondary",
-      mobileLabel: t("columns.communicate"),
+      mobileLabel: t("columns.contact"),
     },
     {
       id: "status",

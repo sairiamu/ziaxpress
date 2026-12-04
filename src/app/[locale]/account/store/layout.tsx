@@ -1,6 +1,9 @@
+import { cookies } from "next/headers";
+import { Suspense } from "react";
 import { SellerShell } from "@/components/shells/seller-shell";
 import { sellerStore } from "@/dev/fixtures/seller/store";
 import { requireSeller } from "@/lib/auth";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Props = {
   children: React.ReactNode;
@@ -11,11 +14,39 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AccountStoreLayout({ children, params }: Props) {
-  await params;
+function SellerShellSkeleton() {
+  return (
+    <div className="bg-bg-page box-border grid h-dvh max-h-dvh w-screen grid-rows-[1fr] gap-2 overflow-hidden p-2 md:grid-cols-[auto_1fr]">
+      {/* token-check-ignore: design spec sidebar width */}
+      <aside className="bg-bg-steel border-border-subtle hidden h-full min-h-0 w-[184px] flex-col rounded-lg border p-2 md:flex" />
+      <main className="bg-bg-panel border-border-subtle flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border p-4">
+        <Skeleton className="mb-4 h-8 w-64" />
+        <Skeleton className="h-64 w-full rounded-xl" />
+      </main>
+    </div>
+  );
+}
+
+async function SellerShellLoader({ children }: { children: React.ReactNode }) {
+  const cookieStore = await cookies();
+  const collapsedCookie = cookieStore.get("zia_seller_sidebar_collapsed")?.value;
+  const initialCollapsed = collapsedCookie === "true";
+
   const sellerId = requireSeller();
   const orders = sellerStore.getOrders(sellerId);
   const needsVerification = orders.filter((o) => o.paymentStatus === "submitted").length;
 
-  return <SellerShell badgeCounts={{ orders: needsVerification }}>{children}</SellerShell>;
+  return (
+    <SellerShell badgeCounts={{ orders: needsVerification }} initialCollapsed={initialCollapsed}>
+      {children}
+    </SellerShell>
+  );
+}
+
+export default function AccountStoreLayout({ children, params }: Props) {
+  return (
+    <Suspense fallback={<SellerShellSkeleton />}>
+      <SellerShellLoader>{children}</SellerShellLoader>
+    </Suspense>
+  );
 }

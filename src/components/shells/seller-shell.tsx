@@ -13,15 +13,17 @@ import { ChevronsLeft, ChevronsRight, Menu, Wallet, Settings } from "@/component
 export type SellerShellProps = {
   children: React.ReactNode;
   badgeCounts?: Record<string, number>;
+  initialCollapsed?: boolean;
   className?: string;
 };
 
-export function SellerShell({ children, badgeCounts = {}, className }: SellerShellProps) {
-  const [collapsed, setCollapsed] = React.useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    const match = document.cookie.match(/(^|;)\s*zia_seller_sidebar_collapsed\s*=\s*([^;]+)/);
-    return match ? match[2] === "true" : false;
-  });
+export function SellerShell({
+  children,
+  badgeCounts = {},
+  initialCollapsed = false,
+  className,
+}: SellerShellProps) {
+  const [collapsed, setCollapsed] = React.useState<boolean>(initialCollapsed);
 
   const toggleCollapsed = () => {
     const next = !collapsed;

@@ -4,7 +4,8 @@ import { DashboardViewModel } from "./view-models";
 
 export async function getDashboardData(
   sellerId: string = getCurrentSeller(),
-  searchQuery?: string
+  searchQuery?: string,
+  _now: Date = new Date()
 ): Promise<DashboardViewModel> {
   const seller = sellerStore.getSeller(sellerId);
   const products = sellerStore.getProducts(sellerId);

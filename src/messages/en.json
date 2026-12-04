@@ -210,14 +210,14 @@
     "columns": {
       "order": "Order",
       "product": "Product",
-      "qty": "Qty",
-      "stock": "Stock",
-      "customer": "Customer",
+      "place": "Place",
+      "contact": "Contact",
       "payment": "Payment",
       "status": "Status",
       "total": "Total",
       "actions": "Actions"
     },
+    "whatsappMessage": "Hello {name}, regarding order {orderId}...",
     "statuses": {
       "awaitingPayment": "Awaiting payment",
       "submitted": "Submitted",

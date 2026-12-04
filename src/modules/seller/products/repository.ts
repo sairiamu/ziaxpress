@@ -10,7 +10,8 @@ export async function getProductsData(
     q?: string;
     sort?: string;
     page?: string | number;
-  } = {}
+  } = {},
+  now: Date = new Date()
 ): Promise<ProductsViewModel> {
   const seller = sellerStore.getSeller(sellerId);
   const rawProducts = sellerStore.getProducts(sellerId);
@@ -20,7 +21,7 @@ export async function getProductsData(
   const sort = params.sort || "newest";
   const page = Math.max(1, Number(params.page) || 1);
   const pageSize = 10;
-  const now = Date.now();
+  const nowTime = now.getTime();
   const day = 86400000;
 
   // Map products to view models
@@ -32,14 +33,14 @@ export async function getProductsData(
 
     if (p.expiresAt) {
       expiresAtTime = new Date(p.expiresAt).getTime();
-      const diff = expiresAtTime - now;
+      const diff = expiresAtTime - nowTime;
       daysLeft = Math.ceil(diff / day);
       isExpired = diff <= 0;
       isExpiringSoon = !isExpired && daysLeft <= 7;
     }
 
     const effectiveStatus = isExpired && p.status === "published" ? "expired" : p.status;
-    const isPublic = isProductPublic(p.status, p.expiresAt, now);
+    const isPublic = isProductPublic(p.status, p.expiresAt, nowTime);
 
     return {
       id: p.id,
