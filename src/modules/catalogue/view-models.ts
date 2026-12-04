@@ -23,6 +23,49 @@ export type FeaturedSlide = {
   };
 };
 
+export type ProductPageVM = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  brand?: string;
+  condition?: "new" | "used";
+  categorySlug: string;
+  categoryName: string;
+  listedDate?: string;
+  isExpired?: boolean;
+  price?: number;
+  isPriceFrom?: boolean;
+  images: { id: string; alt: string; url?: string }[];
+  optionGroups: {
+    id: string;
+    name: string;
+    values: { id: string; label: string }[];
+  }[];
+  variants: {
+    id: string;
+    optionValueIds: Record<string, string>;
+    priceTzs: number;
+    stock: number;
+  }[];
+  store: {
+    slug: string;
+    name: string;
+    location: string;
+    verified?: boolean;
+    callPhone?: string;
+    whatsappPhone?: string;
+    paymentTypes: ("mobile_money" | "bank_transfer")[];
+    delivery: {
+      regionNames: string[];
+      minFeeTzs?: number;
+      pickup: boolean;
+    };
+  };
+  moreFromShop: ProductCardVM[];
+  similarProducts?: ProductCardVM[];
+};
+
 export type ProductDetailVM = {
   id: string;
   slug: string;
