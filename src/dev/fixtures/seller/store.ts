@@ -15,6 +15,20 @@ export type SellerProfile = {
   sellerStatus: SellerApplicationStatus;
 };
 
+export type ProductOption = {
+  name: string;
+  values: string[];
+};
+
+export type ProductVariant = {
+  id: string;
+  label: string;
+  combination: Record<string, string>;
+  price?: number;
+  quantity: number;
+  enabled: boolean;
+};
+
 export type FixtureProductItem = {
   id: string;
   sellerId: string;
@@ -29,6 +43,8 @@ export type FixtureProductItem = {
   createdAt: string;
   thumbnail: string;
   deletedAt?: string | null;
+  options?: ProductOption[];
+  variants?: ProductVariant[];
 };
 
 export type StockMovementItem = {
@@ -42,6 +58,8 @@ export type StockMovementItem = {
   source: "manual" | "order" | "cancel" | "expiry";
   actor: string;
   createdAt: string;
+  variantId?: string;
+  variantLabel?: string;
 };
 
 export type StockAlertItem = {
@@ -516,6 +534,8 @@ class SellerFixtureStore {
       price?: number;
       quantity?: number;
       status?: ProductStatus;
+      options?: ProductOption[];
+      variants?: ProductVariant[];
     }
   ): boolean {
     const product = this.getProduct(sellerId, productId);
@@ -524,7 +544,16 @@ class SellerFixtureStore {
     if (data.description !== undefined) product.description = data.description;
     if (data.brand !== undefined) product.brand = data.brand;
     if (data.price !== undefined) product.price = data.price;
-    if (data.quantity !== undefined && data.quantity !== product.quantity) {
+    if (data.options !== undefined) product.options = data.options;
+    if (data.variants !== undefined) {
+      product.variants = data.variants;
+      const oldQty = product.quantity;
+      const newQty = product.variants
+        .filter((v) => v.enabled)
+        .reduce((sum, v) => sum + v.quantity, 0);
+      product.quantity = newQty;
+      this.checkStockCrossing(product, oldQty, newQty);
+    } else if (data.quantity !== undefined && data.quantity !== product.quantity) {
       const oldQty = product.quantity;
       product.quantity = data.quantity;
       this.checkStockCrossing(product, oldQty, data.quantity);
@@ -561,6 +590,8 @@ class SellerFixtureStore {
       expiresAt: null,
       createdAt: new Date().toISOString(),
       deletedAt: null,
+      options: source.options ? JSON.parse(JSON.stringify(source.options)) : undefined,
+      variants: source.variants ? JSON.parse(JSON.stringify(source.variants)) : undefined,
     };
 
     this.products.unshift(newProduct);
@@ -581,10 +612,17 @@ class SellerFixtureStore {
       quantity?: number;
       status: ProductStatus;
       thumbnail?: string;
+      options?: ProductOption[];
+      variants?: ProductVariant[];
     }
   ): FixtureProductItem {
     const now = Date.now();
-    const qty = data.quantity ?? 10;
+    const variants = data.variants;
+    const qty =
+      variants && variants.length > 0
+        ? variants.filter((v) => v.enabled).reduce((sum, v) => sum + v.quantity, 0)
+        : (data.quantity ?? 10);
+
     const newProduct: FixtureProductItem = {
       id: `prod-new-${now}-${Math.random().toString(36).substr(2, 4)}`,
       sellerId,
@@ -599,6 +637,8 @@ class SellerFixtureStore {
       createdAt: new Date(now).toISOString(),
       thumbnail: data.thumbnail || `https://picsum.photos/seed/new-${now}/200/200`,
       deletedAt: null,
+      options: data.options,
+      variants: data.variants,
     };
     this.products.unshift(newProduct);
     this.checkStockCrossing(newProduct, 10, qty);
@@ -612,34 +652,64 @@ class SellerFixtureStore {
     mode: "add" | "remove" | "set",
     reason: string = "",
     actor: string = sellerId,
-    source: "manual" | "order" | "cancel" | "expiry" = "manual"
+    source: "manual" | "order" | "cancel" | "expiry" = "manual",
+    variantId?: string
   ): FixtureProductItem {
     const product = this.getProduct(sellerId, productId);
     if (!product) {
       throw new Error("Product not found");
     }
 
-    const previousStock = product.quantity;
+    let targetVariant = undefined;
+    let previousStock = product.quantity;
     let resultingStock = previousStock;
     let delta = 0;
 
-    if (mode === "add") {
-      delta = quantityValue;
-      resultingStock = previousStock + delta;
-    } else if (mode === "remove") {
-      delta = -quantityValue;
-      resultingStock = previousStock + delta;
-    } else if (mode === "set") {
-      resultingStock = quantityValue;
-      delta = resultingStock - previousStock;
-    }
+    if (variantId && product.variants && product.variants.length > 0) {
+      targetVariant = product.variants.find((v) => v.id === variantId);
+      if (!targetVariant) {
+        throw new Error("Variant not found");
+      }
+      previousStock = targetVariant.quantity;
+      if (mode === "add") {
+        delta = quantityValue;
+        resultingStock = previousStock + delta;
+      } else if (mode === "remove") {
+        delta = -quantityValue;
+        resultingStock = previousStock + delta;
+      } else if (mode === "set") {
+        resultingStock = quantityValue;
+        delta = resultingStock - previousStock;
+      }
+      if (resultingStock < 0) {
+        throw new Error("Cannot reduce stock below 0");
+      }
+      targetVariant.quantity = resultingStock;
 
-    if (resultingStock < 0) {
-      throw new Error("Cannot reduce stock below 0");
+      const oldProdQty = product.quantity;
+      const newProdQty = product.variants
+        .filter((v) => v.enabled)
+        .reduce((sum, v) => sum + v.quantity, 0);
+      product.quantity = newProdQty;
+      this.checkStockCrossing(product, oldProdQty, newProdQty);
+    } else {
+      previousStock = product.quantity;
+      if (mode === "add") {
+        delta = quantityValue;
+        resultingStock = previousStock + delta;
+      } else if (mode === "remove") {
+        delta = -quantityValue;
+        resultingStock = previousStock + delta;
+      } else if (mode === "set") {
+        resultingStock = quantityValue;
+        delta = resultingStock - previousStock;
+      }
+      if (resultingStock < 0) {
+        throw new Error("Cannot reduce stock below 0");
+      }
+      product.quantity = resultingStock;
+      this.checkStockCrossing(product, previousStock, resultingStock);
     }
-
-    product.quantity = resultingStock;
-    this.checkStockCrossing(product, previousStock, resultingStock);
 
     this.stockMovements.unshift({
       id: `mov-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
@@ -647,13 +717,15 @@ class SellerFixtureStore {
       sellerId,
       delta,
       previousStock,
-      resultingStock,
+      resultingStock: targetVariant ? targetVariant.quantity : product.quantity,
       reason:
         reason.trim() ||
         (mode === "add" ? "Restock" : mode === "remove" ? "Correction" : "Manual set"),
       source,
       actor,
       createdAt: new Date().toISOString(),
+      variantId: targetVariant?.id,
+      variantLabel: targetVariant?.label,
     });
 
     return product;

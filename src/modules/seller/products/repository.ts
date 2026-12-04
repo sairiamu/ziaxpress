@@ -1,5 +1,11 @@
 import "server-only";
-import { sellerStore, getCurrentSeller, StockMovementItem } from "@/dev/fixtures/seller/store";
+import {
+  sellerStore,
+  getCurrentSeller,
+  StockMovementItem,
+  ProductOption,
+  ProductVariant,
+} from "@/dev/fixtures/seller/store";
 import { CATEGORIES } from "@/dev/fixtures/seller/categories";
 import { LIMITS } from "@/config/limits";
 import { ProductStatus } from "@/config/statuses";
@@ -33,6 +39,8 @@ export type ProductFormModel = {
     isExpired: boolean;
     daysLeft: number | null;
     isPublic: boolean;
+    options?: ProductOption[];
+    variants?: ProductVariant[];
   };
   movements?: StockMovementItem[];
 };
@@ -84,6 +92,8 @@ export async function getProductFormModel(
         isExpired,
         daysLeft,
         isPublic,
+        options: raw.options,
+        variants: raw.variants,
       };
 
       if (mode === "edit") {
@@ -139,6 +149,8 @@ export async function getProductsData(
       isExpired,
       isExpiringSoon,
       isPublic,
+      variantsCount: p.variants ? p.variants.filter((v) => v.enabled).length : 0,
+      variants: p.variants,
     };
   });
 

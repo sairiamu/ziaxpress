@@ -249,6 +249,14 @@
       "successRenew": "Muda wa bidhaa umeongezwa kwa siku 90 kwa mafanikio!"
     }
   },
+  "sellerVariants": {
+    "title": "Chaguo na Vigezo",
+    "description": "Ongeza saizi, rangi, au chaguo maalum na stock kwa kila kigezo.",
+    "toggleLabel": "Bidhaa hii ina chaguo",
+    "optionsHeader": "Chaguo za Bidhaa (Hadi 2)",
+    "addOption": "Ongeza chaguo",
+    "variantsHeader": "Vigezo Vilivyoundwa ({count})"
+  },
   "sellerOrders": {
     "title": "Oda za Wateja",
     "description": "Fuatilia utimizaji wa oda, malipo yaliyowasilishwa, na wasiliana na wanunuzi.",

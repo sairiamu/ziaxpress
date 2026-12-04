@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import { ProductsViewModel, ProductRowViewModel } from "./view-models";
+import { ProductVariant } from "@/dev/fixtures/seller/store";
 import { PageHeader } from "@/components/composites/page-header";
 import { SearchBar } from "@/components/composites/search-bar";
 import { DataTable, type Column } from "@/components/composites/data-table";
@@ -47,6 +48,7 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
     id: string;
     title: string;
     quantity: number;
+    variants?: ProductVariant[];
   } | null>(null);
 
   const lowStockCount = model.counts.lowStock;
@@ -111,8 +113,13 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
         const isOut = item.quantity === 0;
         const isLow = item.quantity > 0 && item.quantity <= 5;
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className={isOut ? "text-status-danger-fg font-bold" : ""}>{item.quantity}</span>
+            {item.variantsCount > 0 && (
+              <span className="text-text-muted text-xs">
+                • {item.variantsCount} {item.variantsCount === 1 ? "variant" : "variants"}
+              </span>
+            )}
             {isOut && <Badge variant="solid-danger">{t("badges.outOfStock")}</Badge>}
             {isLow && <Badge variant="warning">{t("badges.lowStock")}</Badge>}
           </div>
@@ -279,6 +286,7 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
                     id: item.id,
                     title: item.title,
                     quantity: item.quantity,
+                    variants: item.variants,
                   })
                 }
               >
@@ -365,6 +373,7 @@ export function ProductsView({ model, searchParams }: ProductsViewProps) {
           productId={adjustModalProduct.id}
           productTitle={adjustModalProduct.title}
           currentQuantity={adjustModalProduct.quantity}
+          variants={adjustModalProduct.variants}
           open={Boolean(adjustModalProduct)}
           onOpenChange={(open) => !open && setAdjustModalProduct(null)}
           onSuccess={() => setToastMessage("Stock adjusted successfully!")}

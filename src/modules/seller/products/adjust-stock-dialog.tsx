@@ -4,6 +4,7 @@ import * as React from "react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { ProductVariant } from "@/dev/fixtures/seller/store";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ type AdjustStockDialogProps = {
   productId: string;
   productTitle: string;
   currentQuantity: number;
+  variants?: ProductVariant[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -24,6 +26,7 @@ export function AdjustStockDialog({
   productId,
   productTitle,
   currentQuantity,
+  variants = [],
   open,
   onOpenChange,
   onSuccess,
@@ -31,28 +34,28 @@ export function AdjustStockDialog({
   const t = useTranslations("sellerProducts");
   const router = useRouter();
 
+  const [selectedVariantId, setSelectedVariantId] = useState<string>(variants[0]?.id || "");
   const [mode, setMode] = useState<"add" | "remove" | "set">("add");
   const [qtyInput, setQtyInput] = useState<string>("1");
   const [reason, setReason] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const selectedVariant = variants.find((v) => v.id === selectedVariantId);
+  const activeCurrentStock = selectedVariant ? selectedVariant.quantity : currentQuantity;
+
   const parsedQty = parseInt(qtyInput, 10);
   const isValidNumber = !isNaN(parsedQty) && parsedQty >= 0;
 
-  let resultingStock = currentQuantity;
+  let resultingStock = activeCurrentStock;
   if (isValidNumber) {
-    if (mode === "add") resultingStock = currentQuantity + parsedQty;
-    else if (mode === "remove") resultingStock = currentQuantity - parsedQty;
+    if (mode === "add") resultingStock = activeCurrentStock + parsedQty;
+    else if (mode === "remove") resultingStock = activeCurrentStock - parsedQty;
     else if (mode === "set") resultingStock = parsedQty;
   }
 
   const isBelowZero = resultingStock < 0;
   const isInvalid = !isValidNumber || (mode !== "set" && parsedQty <= 0) || isBelowZero || loading;
-
-  const handleReasonSuggestion = (suggestion: string) => {
-    setReason(suggestion);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,6 +69,7 @@ export function AdjustStockDialog({
       quantity: parsedQty,
       mode,
       reason,
+      variantId: selectedVariantId || undefined,
     });
 
     setLoading(false);
@@ -87,7 +91,9 @@ export function AdjustStockDialog({
         <div className="mb-4 flex flex-col gap-1">
           <DialogTitle>{t("adjustModal.title", { title: productTitle })}</DialogTitle>
           <DialogDescription>
-            {t("adjustModal.current", { count: currentQuantity })}
+            {selectedVariant
+              ? `Variant: ${selectedVariant.label} (Current stock: ${activeCurrentStock})`
+              : t("adjustModal.current", { count: currentQuantity })}
           </DialogDescription>
         </div>
 
@@ -95,6 +101,25 @@ export function AdjustStockDialog({
           {error && (
             <div className="bg-status-danger-bg text-status-danger-fg rounded-md p-3 text-sm">
               {error}
+            </div>
+          )}
+
+          {variants.length > 0 && (
+            <div className="space-y-1.5">
+              <Label htmlFor="adjust-variant" className="text-xs font-semibold uppercase">
+                Select Variant
+              </Label>
+              <NativeSelect
+                id="adjust-variant"
+                value={selectedVariantId}
+                onChange={(e) => setSelectedVariantId(e.target.value)}
+              >
+                {variants.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.label} (Stock: {v.quantity})
+                  </option>
+                ))}
+              </NativeSelect>
             </div>
           )}
 
@@ -137,7 +162,7 @@ export function AdjustStockDialog({
           <div className="bg-bg-steel/30 border-border-subtle flex items-center justify-between rounded-md border px-3 py-2 text-sm font-medium">
             <span className="text-text-muted">Preview:</span>
             <span className="text-text-primary">
-              Current {currentQuantity} &rarr; New {isBelowZero ? 0 : resultingStock}
+              Current {activeCurrentStock} &rarr; New {isBelowZero ? 0 : resultingStock}
             </span>
           </div>
 
@@ -152,23 +177,6 @@ export function AdjustStockDialog({
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Restock from supplier"
             />
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {[
-                t("adjustModal.reasons.restock", { defaultValue: "Restock" }),
-                t("adjustModal.reasons.soldOffline", { defaultValue: "Sold offline" }),
-                t("adjustModal.reasons.damaged", { defaultValue: "Damaged" }),
-                t("adjustModal.reasons.correction", { defaultValue: "Correction" }),
-              ].map((sug) => (
-                <button
-                  key={sug}
-                  type="button"
-                  onClick={() => handleReasonSuggestion(sug)}
-                  className="bg-bg-steel-soft text-text-on-steel hover:bg-bg-steel rounded-md px-2 py-1 text-xs transition-colors"
-                >
-                  + {sug}
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="mt-4 flex justify-end gap-3">

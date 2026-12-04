@@ -56,7 +56,14 @@ export function StockHistoryCard({ movements }: StockHistoryCardProps) {
                       </span>
                     </td>
                     <td className="py-2.5 font-medium tabular-nums">{m.resultingStock}</td>
-                    <td className="text-text-primary py-2.5">{m.reason}</td>
+                    <td className="text-text-primary py-2.5">
+                      {m.variantLabel && (
+                        <span className="text-text-muted mr-1 font-semibold">
+                          [{m.variantLabel}]
+                        </span>
+                      )}
+                      {m.reason}
+                    </td>
                     <td className="py-2.5">
                       <Badge variant="neutral" size="sm">
                         {m.source}

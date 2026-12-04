@@ -249,6 +249,14 @@
       "successRenew": "Product renewed successfully for 90 days!"
     }
   },
+  "sellerVariants": {
+    "title": "Options and variants",
+    "description": "Add size, colour, or custom options with per-variant stock.",
+    "toggleLabel": "This product has options",
+    "optionsHeader": "Product Options (Up to 2)",
+    "addOption": "Add option",
+    "variantsHeader": "Generated Variants ({count})"
+  },
   "sellerOrders": {
     "title": "Customer Orders",
     "description": "Track order fulfillment, payment submissions, and communicate with buyers.",

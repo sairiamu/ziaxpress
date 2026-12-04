@@ -1,6 +1,11 @@
 "use server";
 
-import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
+import {
+  sellerStore,
+  getCurrentSeller,
+  ProductOption,
+  ProductVariant,
+} from "@/dev/fixtures/seller/store";
 import { revalidatePath } from "next/cache";
 import { ProductStatus } from "@/config/statuses";
 
@@ -61,6 +66,8 @@ export async function createProductStub(data: {
   quantity?: number;
   imageCount: number;
   isDraft: boolean;
+  options?: ProductOption[];
+  variants?: ProductVariant[];
 }): Promise<{ success: boolean; productId: string }> {
   await new Promise((resolve) => setTimeout(resolve, 300));
   const sellerId = getCurrentSeller();
@@ -74,6 +81,8 @@ export async function createProductStub(data: {
     price: data.price,
     quantity: data.quantity,
     status,
+    options: data.options,
+    variants: data.variants,
   });
 
   revalidatePath("/[locale]/account/store/products", "page");
@@ -93,6 +102,8 @@ export async function updateProductStubAction(
     price?: number;
     quantity?: number;
     status?: ProductStatus;
+    options?: ProductOption[];
+    variants?: ProductVariant[];
   }
 ): Promise<{ success: boolean }> {
   await new Promise((resolve) => setTimeout(resolve, 300));
@@ -123,6 +134,7 @@ export async function adjustStockAction(data: {
   quantity: number;
   mode: "add" | "remove" | "set";
   reason: string;
+  variantId?: string;
 }): Promise<{ success: boolean; error?: string }> {
   const sellerId = getCurrentSeller();
   try {
@@ -133,7 +145,8 @@ export async function adjustStockAction(data: {
       data.mode,
       data.reason,
       sellerId,
-      "manual"
+      "manual",
+      data.variantId
     );
     revalidatePath("/[locale]/account/store/products", "page");
     revalidatePath("/[locale]/dev/seller/products", "page");

@@ -35,6 +35,9 @@ import { type ProductFormModel } from "./repository";
 import { PRODUCT_STATUS_BADGE } from "@/config/status-badges";
 import { StockHistoryCard } from "./stock-history-card";
 import { AdjustStockDialog } from "./adjust-stock-dialog";
+import { ProductVariantsSection } from "./product-variants-section";
+import { ProductOption, ProductVariant } from "@/dev/fixtures/seller/store";
+import { calculateVariantTotals } from "./variants";
 
 type Props = {
   model: ProductFormModel;
@@ -68,6 +71,9 @@ export function ProductFormView({ model }: Props) {
   const [quantityInput, setQuantityInput] = useState(
     product?.quantity !== undefined ? String(product.quantity) : ""
   );
+  const [options, setOptions] = useState<ProductOption[]>(product?.options || []);
+  const [variants, setVariants] = useState<ProductVariant[]>(product?.variants || []);
+
   const [images, setImages] = useState<ProductImage[]>(
     product?.thumbnail ? [{ id: "existing-1", previewUrl: product.thumbnail }] : []
   );
@@ -83,6 +89,10 @@ export function ProductFormView({ model }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cancelBtnRef = useRef<HTMLButtonElement>(null);
 
+  const variantTotals = calculateVariantTotals(variants);
+  const effectiveQuantity =
+    variants.length > 0 ? variantTotals.totalStock : parseInt(quantityInput, 10) || 0;
+
   const isDirty =
     title.trim() !== (product?.title || "") ||
     description.trim() !== (product?.description || "") ||
@@ -90,6 +100,8 @@ export function ProductFormView({ model }: Props) {
     brand.trim() !== (product?.brand || "") ||
     priceInput.trim() !== (product?.price ? product.price.toLocaleString("en-US") : "") ||
     quantityInput.trim() !== (product?.quantity !== undefined ? String(product.quantity) : "") ||
+    options.length !== (product?.options?.length || 0) ||
+    variants.length !== (product?.variants?.length || 0) ||
     images.length !== (product?.thumbnail ? 1 : 0);
 
   useEffect(() => {
@@ -159,7 +171,6 @@ export function ProductFormView({ model }: Props) {
   const validate = (isDraft: boolean): boolean => {
     const errs: Record<string, string> = {};
     const cleanPrice = parseTzs(priceInput);
-    const parsedQty = parseInt(quantityInput, 10);
 
     const schema = isDraft ? productDraftSchema : productPublishSchema;
     const result = schema.safeParse({
@@ -168,7 +179,7 @@ export function ProductFormView({ model }: Props) {
       category,
       brand,
       price: cleanPrice,
-      quantity: parsedQty,
+      quantity: effectiveQuantity,
       imageCount: images.length,
     });
 
@@ -200,7 +211,6 @@ export function ProductFormView({ model }: Props) {
 
     startTransition(async () => {
       const cleanPrice = parseTzs(priceInput);
-      const parsedQty = parseInt(quantityInput, 10) || 0;
 
       if (isEdit && product) {
         await updateProductStubAction(product.id, {
@@ -209,8 +219,10 @@ export function ProductFormView({ model }: Props) {
           category,
           brand,
           price: cleanPrice,
-          quantity: parsedQty,
+          quantity: effectiveQuantity,
           status: "draft",
+          options: options.length > 0 ? options : undefined,
+          variants: variants.length > 0 ? variants : undefined,
         });
         setToastMessage(t("toast.successEdit", { defaultValue: "Draft updated successfully!" }));
       } else {
@@ -220,9 +232,11 @@ export function ProductFormView({ model }: Props) {
           category,
           brand,
           price: cleanPrice,
-          quantity: parsedQty,
+          quantity: effectiveQuantity,
           imageCount: images.length,
           isDraft: true,
+          options: options.length > 0 ? options : undefined,
+          variants: variants.length > 0 ? variants : undefined,
         });
         setToastMessage(t("toast.successCreate", { defaultValue: "Draft created successfully!" }));
       }
@@ -238,7 +252,6 @@ export function ProductFormView({ model }: Props) {
 
     startTransition(async () => {
       const cleanPrice = parseTzs(priceInput);
-      const parsedQty = parseInt(quantityInput, 10) || 0;
 
       if (isEdit && product) {
         await updateProductStubAction(product.id, {
@@ -247,8 +260,10 @@ export function ProductFormView({ model }: Props) {
           category,
           brand,
           price: cleanPrice,
-          quantity: parsedQty,
+          quantity: effectiveQuantity,
           status: "published",
+          options: options.length > 0 ? options : undefined,
+          variants: variants.length > 0 ? variants : undefined,
         });
         setToastMessage(t("toast.successEdit", { defaultValue: "Product updated successfully!" }));
       } else {
@@ -258,9 +273,11 @@ export function ProductFormView({ model }: Props) {
           category,
           brand,
           price: cleanPrice,
-          quantity: parsedQty,
+          quantity: effectiveQuantity,
           imageCount: images.length,
           isDraft: false,
+          options: options.length > 0 ? options : undefined,
+          variants: variants.length > 0 ? variants : undefined,
         });
         setToastMessage(
           t("toast.successCreate", { defaultValue: "Product published successfully!" })
@@ -449,25 +466,27 @@ export function ProductFormView({ model }: Props) {
                 <Label htmlFor="product-quantity" className="font-medium">
                   {t("pricingStock.stockLabel")} <span className="text-status-danger-fg">*</span>
                 </Label>
-                {isEdit ? (
+                {isEdit || variants.length > 0 ? (
                   <div className="flex items-center gap-2">
                     <Input
                       id="product-quantity"
                       type="number"
                       inputMode="numeric"
-                      value={quantityInput}
+                      value={effectiveQuantity}
                       readOnly
                       disabled
                       className="bg-bg-steel/20 cursor-not-allowed"
                     />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setAdjustModalOpen(true)}
-                      className="shrink-0 text-xs"
-                    >
-                      {tProducts("actions.adjustStock", { defaultValue: "Adjust stock" })}
-                    </Button>
+                    {isEdit && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setAdjustModalOpen(true)}
+                        className="shrink-0 text-xs"
+                      >
+                        {tProducts("actions.adjustStock", { defaultValue: "Adjust stock" })}
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <Input
@@ -485,9 +504,11 @@ export function ProductFormView({ model }: Props) {
                   />
                 )}
                 <p className="text-text-muted text-xs">
-                  {isEdit
-                    ? "Stock is managed via audited adjustments."
-                    : t("pricingStock.stockHint")}
+                  {variants.length > 0
+                    ? "Total stock is automatically summed from enabled variants."
+                    : isEdit
+                      ? "Stock is managed via audited adjustments."
+                      : t("pricingStock.stockHint")}
                 </p>
                 {errors.quantity && (
                   <p id="qty-error" className="text-status-danger-fg text-xs">
@@ -497,6 +518,15 @@ export function ProductFormView({ model }: Props) {
               </div>
             </CardContent>
           </Card>
+
+          {/* Options & Variants Section */}
+          <ProductVariantsSection
+            options={options}
+            variants={variants}
+            onChangeOptions={setOptions}
+            onChangeVariants={setVariants}
+            basePrice={parseTzs(priceInput)}
+          />
         </div>
 
         <div className="flex flex-col gap-6">
@@ -748,7 +778,8 @@ export function ProductFormView({ model }: Props) {
         <AdjustStockDialog
           productId={product.id}
           productTitle={product.title}
-          currentQuantity={product.quantity}
+          currentQuantity={effectiveQuantity}
+          variants={variants}
           open={adjustModalOpen}
           onOpenChange={setAdjustModalOpen}
           onSuccess={() => {

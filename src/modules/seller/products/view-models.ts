@@ -1,4 +1,5 @@
 import { ProductStatus } from "@/config/statuses";
+import { ProductVariant } from "@/dev/fixtures/seller/store";
 
 export type ProductRowViewModel = {
   id: string;
@@ -14,6 +15,8 @@ export type ProductRowViewModel = {
   isExpired: boolean;
   isExpiringSoon: boolean;
   isPublic: boolean;
+  variantsCount: number;
+  variants?: ProductVariant[];
 };
 
 export type ProductsViewModel = {
