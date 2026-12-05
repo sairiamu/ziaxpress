@@ -110,3 +110,5 @@ Append-only. Never silently edit an agreed decision; add a new entry that supers
 - Interpretation to confirm: P-110, P-111, P-112 (min password 8, confirm email on) and P-114 (seller phone collected in the seller application step, Phase 3) proceed as proposed.
 - Seller auth screens are built from standard shadcn components (no uploaded designs).
 - Prompts 1-3 (auth foundation, seller registration/verify/login, password reset) issued. Phase 2 starts.
+
+- 2026-12-05: Root cause of seller_setup_failed: migration 0001 left service_role without INSERT/UPDATE on seller_profiles. Fixed live by manual grants (service_role only) plus profile backfill; migration 0002 mirrors it. Lesson: privilege tests (pgTAP) and the live RLS script (Prompt 5) must run before auth is declared done.

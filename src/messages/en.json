@@ -263,6 +263,14 @@
     "play": "Play",
     "pause": "Pause"
   },
+  "sellerAccess": {
+    "rejectedTitle": "Seller application not approved",
+    "rejectedDescription": "Your seller application was not approved. Contact support if you need help with next steps.",
+    "suspendedTitle": "Seller access suspended",
+    "suspendedDescription": "Seller access for this account is suspended. Contact support for assistance.",
+    "errorTitle": "Seller access could not be checked",
+    "errorDescription": "We could not load your seller status. Try refreshing this page."
+  },
   "sellerDashboard": {
     "title": "Seller Dashboard",
     "description": "Manage your store performance, orders, and catalogue items.",

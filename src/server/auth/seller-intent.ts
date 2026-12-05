@@ -2,10 +2,9 @@ import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AuthDiagnosticError, logAuthFailure } from "@/server/auth/diagnostics";
 
-function sellerSetupFailure(step: string, error: unknown, message: string): never {
-  const diagnostic = logAuthFailure(`seller.setup.${step}`, error, {
-    serviceRoleKeyConfigured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
-  });
+function sellerSetupFailure(step: string, error: unknown): never {
+  const diagnostic = logAuthFailure(`seller.setup.${step}`, error);
+  const message = "We could not finish seller setup. Please try again.";
   throw new AuthDiagnosticError(message, diagnostic.errorId);
 }
 
@@ -19,49 +18,22 @@ export async function ensurePendingSellerProfile(
   try {
     supabase = createSupabaseAdminClient();
   } catch (error) {
-    sellerSetupFailure("admin_client", error, "Unable to initialize seller profile setup.");
+    sellerSetupFailure("admin_client", error);
   }
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const { data: profile, error: readError } = await supabase
-      .from("seller_profiles")
-      .select("status")
-      .eq("user_id", userId)
-      .maybeSingle();
+  const { error: upsertError } = await supabase
+    .from("seller_profiles")
+    .upsert(
+      { user_id: userId, status: "pending" },
+      { onConflict: "user_id", ignoreDuplicates: true }
+    );
+  if (upsertError) sellerSetupFailure("upsert_profile", upsertError);
 
-    if (readError) {
-      sellerSetupFailure("read_profile", readError, "Unable to read seller application status.");
-    }
-
-    if (!profile) {
-      const { error } = await supabase
-        .from("seller_profiles")
-        .insert({ user_id: userId, status: "pending" });
-      if (error?.code === "23505") continue;
-      if (error) {
-        sellerSetupFailure("insert_profile", error, "Unable to create seller application.");
-      }
-      return;
-    }
-
-    if (profile.status === "none") {
-      const { error } = await supabase
-        .from("seller_profiles")
-        .update({ status: "pending", status_changed_at: new Date().toISOString() })
-        .eq("user_id", userId)
-        .eq("status", "none");
-      if (error) {
-        sellerSetupFailure("update_profile", error, "Unable to update seller application.");
-      }
-    }
-    return;
-  }
-
-  sellerSetupFailure(
-    "concurrent_insert",
-    {
-      code: "SELLER_PROFILE_CONFLICT",
-      message: "Could not resolve concurrent seller profile creation.",
-    },
-    "Unable to create seller application."
-  );
+  // A legacy `none` row can be promoted, while approved, rejected, or suspended
+  // rows remain untouched. The status predicate also protects concurrent changes.
+  const { error: promoteError } = await supabase
+    .from("seller_profiles")
+    .update({ status: "pending", status_changed_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("status", "none");
+  if (promoteError) sellerSetupFailure("promote_none_profile", promoteError);
 }

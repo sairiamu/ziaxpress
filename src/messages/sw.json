@@ -263,6 +263,14 @@
     "play": "Cheza",
     "pause": "Sitisha"
   },
+  "sellerAccess": {
+    "rejectedTitle": "Ombi la muuzaji halijaidhinishwa",
+    "rejectedDescription": "Ombi lako la muuzaji halijaidhinishwa. Wasiliana na huduma kwa msaada kuhusu hatua zinazofuata.",
+    "suspendedTitle": "Ufikiaji wa muuzaji umesimamishwa",
+    "suspendedDescription": "Ufikiaji wa muuzaji katika akaunti hii umesimamishwa. Wasiliana na huduma kwa msaada.",
+    "errorTitle": "Hali ya muuzaji haikuweza kuthibitishwa",
+    "errorDescription": "Hatukuweza kupakia hali yako ya muuzaji. Jaribu kuonyesha ukurasa upya."
+  },
   "sellerDashboard": {
     "title": "Dashibodi ya Muuzaji",
     "description": "Simamia mwenendo wa duka lako, oda, na bidhaa zako.",

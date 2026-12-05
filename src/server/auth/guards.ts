@@ -5,7 +5,11 @@ import { DEFAULT_LOCALE, type Locale } from "@/config/app";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { localeLoginDestination, safeRedirectPath } from "@/lib/auth/redirect";
-import { logAuthFailure } from "@/server/auth/diagnostics";
+import { getSafeAuthErrorDetails, logAuthFailure } from "@/server/auth/diagnostics";
+import { ensurePendingSellerProfile } from "@/server/auth/seller-intent";
+
+export type SellerGuardOutcome =
+  { kind: "allowed"; user: User } | { kind: "rejected" | "suspended" | "error" };
 
 function redirectToLogin(locale: Locale, next?: string): never {
   return redirect(localeLoginDestination(locale, next));
@@ -48,17 +52,72 @@ export async function requireVerifiedEmail(
   return user;
 }
 
-export async function requireSeller(locale: Locale = DEFAULT_LOCALE, next?: string): Promise<User> {
+export async function requireSeller(
+  locale: Locale = DEFAULT_LOCALE,
+  next?: string
+): Promise<SellerGuardOutcome> {
   const user = await requireVerifiedEmail(locale, next);
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("seller_profiles")
-    .select("status")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (error) logAuthFailure("seller.guard.read_profile", error);
-  if (error || !data || data.status === "none") redirectToAccount(locale);
-  return user;
+  let data: { status: "none" | "pending" | "approved" | "rejected" | "suspended" } | null = null;
+  let error: { code?: string; message?: string } | null = null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const result = await supabase
+      .from("seller_profiles")
+      .select("status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    data = result.data;
+    error = result.error;
+  } catch (caught) {
+    error =
+      typeof caught === "object" && caught !== null
+        ? (caught as { code?: string; message?: string })
+        : { message: "Seller profile query failed." };
+  }
+
+  const status = data?.status ?? null;
+  const details = error ? getSafeAuthErrorDetails(error) : null;
+  const outcome = error
+    ? "error"
+    : status === null || status === "none"
+      ? "redirect_customer"
+      : status === "rejected" || status === "suspended"
+        ? "show_status"
+        : "allow";
+  console.warn("Seller guard decision", {
+    step: "seller.guard.require_seller",
+    userId: user.id,
+    rowFound: error ? null : data !== null,
+    status,
+    decision: outcome,
+    reason: error
+      ? "profile_read_error"
+      : status === null
+        ? "profile_missing"
+        : status === "none"
+          ? "customer_status"
+          : status === "rejected" || status === "suspended"
+            ? `seller_${status}`
+            : "seller_status_allowed",
+    errorCode: details?.code ?? null,
+    errorMessage: details?.message ?? null,
+  });
+
+  if (error) return { kind: "error" };
+  // A verified user reaching seller tools is expressing seller intent. Repair
+  // profiles missed by an interrupted signup callback, using only their own
+  // authenticated identity and the server-only provisioning path.
+  if (status === null) {
+    try {
+      await ensurePendingSellerProfile(user.id, user.email_confirmed_at);
+    } catch {
+      return { kind: "error" };
+    }
+    return { kind: "allowed", user };
+  }
+  if (status === "none") redirectToAccount(locale);
+  if (status === "rejected" || status === "suspended") return { kind: status };
+  return { kind: "allowed", user };
 }
 
 export async function requireAdmin(locale: Locale, next?: string): Promise<User> {

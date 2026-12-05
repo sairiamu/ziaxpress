@@ -7,6 +7,7 @@ import { requireFixtureSeller } from "@/lib/auth";
 import { requireSeller as requireAuthenticatedSeller } from "@/server/auth/guards";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale } from "@/config/app";
+import { SellerGuardScreen } from "@/modules/seller/seller-guard-screen";
 
 type Props = {
   children: React.ReactNode;
@@ -17,15 +18,13 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-function SellerShellSkeleton() {
+function SellerAccessFallback() {
   return (
-    <div className="bg-bg-page box-border grid h-dvh max-h-dvh w-screen grid-rows-[1fr] gap-2 overflow-hidden p-2 md:grid-cols-[auto_1fr]">
-      {/* token-check-ignore: design spec sidebar width */}
-      <aside className="bg-bg-steel border-border-subtle hidden h-full min-h-0 w-[184px] flex-col rounded-lg border p-2 md:flex" />
-      <main className="bg-bg-panel border-border-subtle flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border p-4">
-        <Skeleton className="mb-4 h-8 w-64" />
-        <Skeleton className="h-64 w-full rounded-xl" />
-      </main>
+    <div className="bg-bg-page flex min-h-dvh items-center justify-center px-4 py-8">
+      <div className="bg-bg-panel border-border-subtle w-full max-w-5xl space-y-4 rounded-xl border p-6 shadow-sm">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-24 w-full" />
+      </div>
     </div>
   );
 }
@@ -33,7 +32,10 @@ function SellerShellSkeleton() {
 async function SellerShellLoader({ children, params }: Props) {
   await connection();
   const { locale } = await params;
-  await requireAuthenticatedSeller(locale as Locale, "/account/store");
+  const sellerAccess = await requireAuthenticatedSeller(locale as Locale, "/account/store");
+  if (sellerAccess.kind !== "allowed") {
+    return <SellerGuardScreen locale={locale as Locale} kind={sellerAccess.kind} />;
+  }
 
   const cookieStore = await cookies();
   const collapsedCookie = cookieStore.get("zia_seller_sidebar_collapsed")?.value;
@@ -57,7 +59,7 @@ async function SellerShellLoader({ children, params }: Props) {
 
 export default function AccountStoreLayout({ children, params }: Props) {
   return (
-    <Suspense fallback={<SellerShellSkeleton />}>
+    <Suspense fallback={<SellerAccessFallback />}>
       <SellerShellLoader params={params}>{children}</SellerShellLoader>
     </Suspense>
   );

@@ -11,7 +11,7 @@ export class AuthDiagnosticError extends Error {
   }
 }
 
-function errorDetails(error: unknown): { code: string; message: string } {
+export function getSafeAuthErrorDetails(error: unknown): { code: string; message: string } {
   const value =
     typeof error === "object" && error !== null
       ? (error as { code?: unknown; message?: unknown })
@@ -39,7 +39,7 @@ export function logAuthFailure(
   metadata: { serviceRoleKeyConfigured?: boolean } = {}
 ): AuthDiagnosticError {
   const errorId = randomUUID().replaceAll("-", "").slice(0, 8);
-  const details = errorDetails(error);
+  const details = getSafeAuthErrorDetails(error);
   console.error("Auth operation failed", {
     errorId,
     step,

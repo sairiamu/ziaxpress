@@ -77,7 +77,13 @@ describe("server auth guards", () => {
     mocks.from.mockReturnValue({
       select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: mocks.maybeSingle })) })),
     });
-    await expect(requireSeller("sw")).resolves.toMatchObject({ id: confirmedUser.id });
+    await expect(requireSeller("sw")).resolves.toMatchObject({
+      kind: "allowed",
+      user: { id: confirmedUser.id },
+    });
+
+    mocks.maybeSingle.mockResolvedValue({ data: { status: "approved" }, error: null });
+    await expect(requireSeller("sw")).resolves.toMatchObject({ kind: "allowed" });
 
     mocks.maybeSingle.mockResolvedValue({ data: { status: "none" }, error: null });
     await expect(requireSeller("en")).rejects.toThrow("REDIRECT:/en/account");
@@ -89,14 +95,72 @@ describe("server auth guards", () => {
     await expect(requireAdmin("en")).resolves.toMatchObject({ id: confirmedUser.id });
   });
 
-  it("treats a user without a seller profile as a customer and allows verified users without a base profile", async () => {
+  it("redirects a missing seller profile to the customer account", async () => {
     setAuthenticatedUser(confirmedUser);
-    await expect(requireVerifiedEmail()).resolves.toMatchObject({ id: confirmedUser.id });
-
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
     mocks.from.mockReturnValue({
       select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: mocks.maybeSingle })) })),
     });
     await expect(requireSeller()).rejects.toThrow("REDIRECT:/sw/account");
+  });
+
+  it("returns localized-screen outcomes for rejected and suspended sellers", async () => {
+    setAuthenticatedUser(confirmedUser);
+    mocks.from.mockReturnValue({
+      select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: mocks.maybeSingle })) })),
+    });
+    mocks.maybeSingle.mockResolvedValue({ data: { status: "rejected" }, error: null });
+    await expect(requireSeller("sw")).resolves.toEqual({ kind: "rejected" });
+
+    mocks.maybeSingle.mockResolvedValue({ data: { status: "suspended" }, error: null });
+    await expect(requireSeller("sw")).resolves.toEqual({ kind: "suspended" });
+  });
+
+  it("returns an error-screen outcome and logs the read failure instead of redirecting", async () => {
+    setAuthenticatedUser(confirmedUser);
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mocks.maybeSingle.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "permission denied for table seller_profiles" },
+    });
+    mocks.from.mockReturnValue({
+      select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: mocks.maybeSingle })) })),
+    });
+
+    await expect(requireSeller("sw")).resolves.toEqual({ kind: "error" });
+    expect(log).toHaveBeenCalledWith("Seller guard decision", {
+      step: "seller.guard.require_seller",
+      userId: confirmedUser.id,
+      rowFound: null,
+      status: null,
+      decision: "error",
+      reason: "profile_read_error",
+      errorCode: "42501",
+      errorMessage: "permission denied for table seller_profiles",
+    });
+    log.mockRestore();
+  });
+
+  it("logs the allow decision for a pending seller without including the email", async () => {
+    setAuthenticatedUser(confirmedUser);
+    mocks.maybeSingle.mockResolvedValue({ data: { status: "pending" }, error: null });
+    mocks.from.mockReturnValue({
+      select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: mocks.maybeSingle })) })),
+    });
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await expect(requireSeller("sw")).resolves.toMatchObject({ kind: "allowed" });
+    expect(log).toHaveBeenCalledWith("Seller guard decision", {
+      step: "seller.guard.require_seller",
+      userId: confirmedUser.id,
+      rowFound: true,
+      status: "pending",
+      decision: "allow",
+      reason: "seller_status_allowed",
+      errorCode: null,
+      errorMessage: null,
+    });
+    expect(JSON.stringify(log.mock.calls)).not.toContain(confirmedUser.email);
+    log.mockRestore();
   });
 });

@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   createAdminClient: vi.fn(),
-  maybeSingle: vi.fn(),
-  insert: vi.fn(),
+  upsert: vi.fn(),
   update: vi.fn(),
+  eq: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -15,14 +15,13 @@ vi.mock("@/lib/supabase/admin", () => ({
 import { ensurePendingSellerProfile } from "./seller-intent";
 
 function configureAdminClient() {
-  const updateFilter = vi.fn().mockReturnThis();
+  mocks.eq.mockReturnThis();
   mocks.createAdminClient.mockReturnValue({
     from: vi.fn(() => ({
-      select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: mocks.maybeSingle })) })),
-      insert: mocks.insert,
+      upsert: mocks.upsert,
       update: vi.fn((values: unknown) => {
         mocks.update(values);
-        return { eq: updateFilter };
+        return { eq: mocks.eq };
       }),
     })),
   });
@@ -32,9 +31,8 @@ describe("verified seller intent provisioning", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     configureAdminClient();
-    mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
-    mocks.insert.mockResolvedValue({ error: null });
-    mocks.update.mockResolvedValue({ error: null });
+    mocks.upsert.mockResolvedValue({ error: null });
+    mocks.eq.mockResolvedValue({ error: null });
   });
 
   it("refuses to create a seller profile before email confirmation", async () => {
@@ -44,57 +42,47 @@ describe("verified seller intent provisioning", () => {
     expect(mocks.createAdminClient).not.toHaveBeenCalled();
   });
 
-  it("creates a pending row for a confirmed seller applicant", async () => {
+  it("upserts a pending row for a confirmed seller applicant", async () => {
     await ensurePendingSellerProfile("user-1", "2026-12-04T00:00:00.000Z");
-    const table = mocks.createAdminClient.mock.results[0]?.value.from;
-    expect(table).toHaveBeenCalledWith("seller_profiles");
-    expect(mocks.insert).toHaveBeenCalledWith({ user_id: "user-1", status: "pending" });
-  });
-
-  it("promotes only a none status and leaves existing applications unchanged", async () => {
-    mocks.maybeSingle.mockResolvedValue({ data: { status: "none" }, error: null });
-    await ensurePendingSellerProfile("user-1", "2026-12-04T00:00:00.000Z");
-    expect(mocks.update).toHaveBeenCalledWith(
-      expect.objectContaining({ status: "pending", status_changed_at: expect.any(String) })
+    expect(mocks.createAdminClient.mock.results[0]?.value.from).toHaveBeenCalledWith(
+      "seller_profiles"
     );
+    expect(mocks.upsert).toHaveBeenCalledWith(
+      { user_id: "user-1", status: "pending" },
+      { onConflict: "user_id", ignoreDuplicates: true }
+    );
+  });
 
-    vi.clearAllMocks();
-    configureAdminClient();
-    mocks.maybeSingle.mockResolvedValue({ data: { status: "approved" }, error: null });
+  it("is idempotent and never downgrades approved or suspended profiles", async () => {
     await ensurePendingSellerProfile("user-1", "2026-12-04T00:00:00.000Z");
-    expect(mocks.insert).not.toHaveBeenCalled();
-    expect(mocks.update).not.toHaveBeenCalled();
+    await ensurePendingSellerProfile("user-1", "2026-12-04T00:00:00.000Z");
+    expect(mocks.upsert).toHaveBeenCalledTimes(2);
+    expect(mocks.update).toHaveBeenCalledTimes(2);
+    expect(mocks.eq).toHaveBeenNthCalledWith(2, "status", "none");
   });
 
-  it("re-reads after a concurrent insert and remains idempotent", async () => {
-    mocks.maybeSingle
-      .mockResolvedValueOnce({ data: null, error: null })
-      .mockResolvedValueOnce({ data: { status: "pending" }, error: null });
-    mocks.insert.mockResolvedValue({ error: { code: "23505" } });
-
-    await expect(
-      ensurePendingSellerProfile("user-1", "2026-12-04T00:00:00.000Z")
-    ).resolves.toBeUndefined();
-    expect(mocks.insert).toHaveBeenCalledOnce();
-  });
-
-  it("logs only the database diagnostic and whether the service key is configured", async () => {
+  it("logs the real database error with a matching reference and throws a generic error", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    mocks.maybeSingle.mockResolvedValue({
-      data: null,
-      error: { code: "42501", message: "permission denied for table seller_profiles" },
+    const dbError = { code: "42501", message: "permission denied for table seller_profiles" };
+    mocks.upsert.mockResolvedValue({ error: dbError });
+
+    let caught: unknown;
+    try {
+      await ensurePendingSellerProfile("private-user-id", "2026-12-04T00:00:00.000Z");
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toMatchObject({
+      message: "We could not finish seller setup. Please try again.",
     });
-
-    await expect(
-      ensurePendingSellerProfile("private-user-id", "2026-12-04T00:00:00.000Z")
-    ).rejects.toThrow("Unable to read seller application status.");
-
-    expect(log).toHaveBeenCalledWith("Auth operation failed", {
+    expect(log).toHaveBeenCalledOnce();
+    const logged = log.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(logged).toMatchObject({
       errorId: expect.stringMatching(/^[a-f\d]{8}$/),
-      step: "seller.setup.read_profile",
+      step: "seller.setup.upsert_profile",
       errorCode: "42501",
-      errorMessage: "permission denied for table seller_profiles",
-      serviceRoleKeyConfigured: expect.any(Boolean),
+      errorMessage: dbError.message,
     });
     expect(JSON.stringify(log.mock.calls)).not.toContain("private-user-id");
     log.mockRestore();
