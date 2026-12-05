@@ -88,4 +88,15 @@ describe("server auth guards", () => {
     mocks.maybeSingle.mockResolvedValue({ data: { user_id: confirmedUser.id }, error: null });
     await expect(requireAdmin("en")).resolves.toMatchObject({ id: confirmedUser.id });
   });
+
+  it("treats a user without a seller profile as a customer and allows verified users without a base profile", async () => {
+    setAuthenticatedUser(confirmedUser);
+    await expect(requireVerifiedEmail()).resolves.toMatchObject({ id: confirmedUser.id });
+
+    mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
+    mocks.from.mockReturnValue({
+      select: vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: mocks.maybeSingle })) })),
+    });
+    await expect(requireSeller()).rejects.toThrow("REDIRECT:/sw/account");
+  });
 });

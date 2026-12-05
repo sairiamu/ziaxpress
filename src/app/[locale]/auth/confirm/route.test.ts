@@ -26,6 +26,7 @@ vi.mock("@/server/auth/recovery-session", () => ({
 vi.mock("@/i18n/navigation", () => ({ redirect: mocks.redirect }));
 
 import { GET } from "./route";
+import { AuthDiagnosticError } from "@/server/auth/diagnostics";
 
 function request(query: string, locale: "sw" | "en" = "en") {
   return new Request(`https://ziaxpress.test/${locale}/auth/confirm?${query}`);
@@ -76,6 +77,25 @@ describe("email confirmation route", () => {
     ).rejects.toThrow("REDIRECT:sw:/account");
 
     expect(mocks.ensurePendingSellerProfile).not.toHaveBeenCalled();
+  });
+
+  it("passes the seller setup diagnostic reference to the localized verification page", async () => {
+    mocks.ensurePendingSellerProfile.mockRejectedValue(
+      new AuthDiagnosticError("Unable to create seller application.", "a1b2c3d4")
+    );
+    const routeContext = { params: Promise.resolve({ locale: "sw" }) };
+
+    await expect(
+      GET(
+        request("token_hash=hash-1&type=email&intent=seller&next=%2Faccount%2Fstore", "sw"),
+        routeContext
+      )
+    ).rejects.toThrow("REDIRECT:sw:/verify-email?");
+
+    const href = mocks.redirect.mock.calls[0]?.[0].href;
+    const query = new URLSearchParams(href?.split("?")[1]);
+    expect(query.get("error")).toBe("seller_setup_failed");
+    expect(query.get("errorId")).toBe("a1b2c3d4");
   });
 
   it("rejects invalid confirmation types and protects the redirect destination", async () => {

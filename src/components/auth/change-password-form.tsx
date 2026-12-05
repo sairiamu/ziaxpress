@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialAuthActionState } from "@/modules/auth/action-state";
+import { AuthErrorReference } from "@/components/auth/auth-error-reference";
 import { changePasswordAction } from "@/server/auth/actions";
 
 export function ChangePasswordForm() {
@@ -67,6 +68,7 @@ export function ChangePasswordForm() {
           {errors(state.message)}
         </p>
       )}
+      <AuthErrorReference errorId={state.errorId} />
       <Button type="submit" loading={pending}>
         {pending ? t("saving") : t("submit")}
       </Button>

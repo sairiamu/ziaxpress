@@ -1,18 +1,12 @@
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { AuthDiagnosticError, logAuthFailure } from "@/server/auth/diagnostics";
 
-function logSellerSetupError(error: unknown): void {
-  const details =
-    typeof error === "object" && error !== null
-      ? (error as { code?: unknown; message?: unknown })
-      : undefined;
-
-  // Keep production diagnostics useful without recording identities, credentials, or tokens.
-  console.error("Seller profile setup failed", {
-    errorCode: typeof details?.code === "string" ? details.code : "CONFIGURATION_ERROR",
-    errorMessage: typeof details?.message === "string" ? details.message : "Unknown error",
+function sellerSetupFailure(step: string, error: unknown, message: string): never {
+  const diagnostic = logAuthFailure(`seller.setup.${step}`, error, {
     serviceRoleKeyConfigured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
   });
+  throw new AuthDiagnosticError(message, diagnostic.errorId);
 }
 
 export async function ensurePendingSellerProfile(
@@ -25,8 +19,7 @@ export async function ensurePendingSellerProfile(
   try {
     supabase = createSupabaseAdminClient();
   } catch (error) {
-    logSellerSetupError(error);
-    throw new Error("Unable to initialize seller profile setup.");
+    sellerSetupFailure("admin_client", error, "Unable to initialize seller profile setup.");
   }
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const { data: profile, error: readError } = await supabase
@@ -36,8 +29,7 @@ export async function ensurePendingSellerProfile(
       .maybeSingle();
 
     if (readError) {
-      logSellerSetupError(readError);
-      throw new Error("Unable to read seller application status.");
+      sellerSetupFailure("read_profile", readError, "Unable to read seller application status.");
     }
 
     if (!profile) {
@@ -46,8 +38,7 @@ export async function ensurePendingSellerProfile(
         .insert({ user_id: userId, status: "pending" });
       if (error?.code === "23505") continue;
       if (error) {
-        logSellerSetupError(error);
-        throw new Error("Unable to create seller application.");
+        sellerSetupFailure("insert_profile", error, "Unable to create seller application.");
       }
       return;
     }
@@ -59,12 +50,18 @@ export async function ensurePendingSellerProfile(
         .eq("user_id", userId)
         .eq("status", "none");
       if (error) {
-        logSellerSetupError(error);
-        throw new Error("Unable to update seller application.");
+        sellerSetupFailure("update_profile", error, "Unable to update seller application.");
       }
     }
     return;
   }
 
-  throw new Error("Unable to create seller application.");
+  sellerSetupFailure(
+    "concurrent_insert",
+    {
+      code: "SELLER_PROFILE_CONFLICT",
+      message: "Could not resolve concurrent seller profile creation.",
+    },
+    "Unable to create seller application."
+  );
 }

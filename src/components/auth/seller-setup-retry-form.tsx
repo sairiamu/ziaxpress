@@ -18,9 +18,10 @@ export function SellerSetupRetryForm({ locale }: { locale: "sw" | "en" }) {
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="locale" value={locale} />
       {state.message && (
-        <p className="text-status-danger-fg text-sm" role="alert">
-          {errors(state.message)}
-        </p>
+        <div className="text-status-danger-fg text-sm" role="alert">
+          <p>{errors(state.message)}</p>
+          {state.errorId && <p>{t("errorReference", { id: state.errorId })}</p>}
+        </div>
       )}
       <Button type="submit" loading={pending}>
         {pending ? t("retrying") : t("tryAgain")}

@@ -89,7 +89,9 @@ describe("verified seller intent provisioning", () => {
       ensurePendingSellerProfile("private-user-id", "2026-12-04T00:00:00.000Z")
     ).rejects.toThrow("Unable to read seller application status.");
 
-    expect(log).toHaveBeenCalledWith("Seller profile setup failed", {
+    expect(log).toHaveBeenCalledWith("Auth operation failed", {
+      errorId: expect.stringMatching(/^[a-f\d]{8}$/),
+      step: "seller.setup.read_profile",
       errorCode: "42501",
       errorMessage: "permission denied for table seller_profiles",
       serviceRoleKeyConfigured: expect.any(Boolean),

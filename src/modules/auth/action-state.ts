@@ -9,6 +9,7 @@ import type {
 
 export type AuthActionState = {
   status: "idle" | "error" | "sent";
+  errorId?: string;
   message?:
     | "loginInvalid"
     | "registrationUnavailable"

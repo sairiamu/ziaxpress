@@ -51,7 +51,8 @@
       "tryAgain": "Kamilisha usanidi wa duka",
       "retrying": "Inakamilisha usanidi...",
       "invalidLink": "Kiungo hiki cha uthibitishaji si sahihi au muda wake umeisha. Omba kiungo kipya hapa chini.",
-      "sellerSetupFailed": "Barua pepe yako imethibitishwa, lakini hatukuweza kukamilisha usanidi wa akaunti ya muuzaji. Omba kiungo kipya au ingia tena."
+      "sellerSetupFailed": "Barua pepe yako imethibitishwa, lakini hatukuweza kukamilisha usanidi wa akaunti ya muuzaji. Jaribu tena au wasiliana na usaidizi ukitumia nambari hii.",
+      "errorReference": "Nambari ya kumbukumbu: {id}"
     },
     "forgotPassword": {
       "title": "Badilisha nenosiri lako",
@@ -71,7 +72,8 @@
       "saving": "Inahifadhi...",
       "expiredTitle": "Kiungo cha kuweka upya muda wake umeisha",
       "expiredDescription": "Kiungo hiki si sahihi au muda wake umeisha. Omba kiungo kipya ili kuendelea.",
-      "requestAnother": "Omba kiungo kipya"
+      "requestAnother": "Omba kiungo kipya",
+      "errorReference": "Nambari ya kumbukumbu: {id}"
     },
     "account": {
       "title": "Akaunti yako",
@@ -94,6 +96,7 @@
       "resendUnavailable": "Hatukuweza kutuma barua pepe nyingine kwa sasa. Tafadhali jaribu tena baadaye.",
       "resendSent": "Ikiwa anwani hii inaweza kupokea barua pepe ya uthibitishaji, ujumbe mpya umetumwa.",
       "sellerSetupRetryFailed": "Hatukuweza kukamilisha usanidi wa duka. Tafadhali jaribu tena.",
+      "errorReference": "Nambari ya kumbukumbu: {id}",
       "forgotPasswordSent": "Ikiwa akaunti ipo kwa anwani hii, kiungo cha kuweka upya nenosiri kimetumwa.",
       "passwordResetInvalid": "Kiungo hiki si sahihi au muda wake umeisha. Omba kiungo kipya ili kuendelea.",
       "passwordResetFailed": "Hatukuweza kubadilisha nenosiri lako. Omba kiungo kipya cha kuweka upya kisha ujaribu tena.",

@@ -51,7 +51,8 @@
       "tryAgain": "Finish seller setup",
       "retrying": "Finishing setup...",
       "invalidLink": "This confirmation link is invalid or has expired. Request a new link below.",
-      "sellerSetupFailed": "Your email is verified, but we could not finish setting up seller access. Request a new link or log in again."
+      "sellerSetupFailed": "Your email is verified, but we could not finish setting up seller access. Try again or contact support with this reference.",
+      "errorReference": "Reference: {id}"
     },
     "forgotPassword": {
       "title": "Reset your password",
@@ -71,7 +72,8 @@
       "saving": "Saving...",
       "expiredTitle": "Reset link expired",
       "expiredDescription": "This password reset link is invalid or has expired. Request a new link to continue.",
-      "requestAnother": "Request a new reset link"
+      "requestAnother": "Request a new reset link",
+      "errorReference": "Reference: {id}"
     },
     "account": {
       "title": "Your account",
@@ -94,6 +96,7 @@
       "resendUnavailable": "We could not request another email right now. Please try again later.",
       "resendSent": "If this address can receive a confirmation email, a new message has been sent.",
       "sellerSetupRetryFailed": "We could not finish seller setup. Please try again.",
+      "errorReference": "Reference: {id}",
       "forgotPasswordSent": "If an account exists for this address, a password reset link has been sent.",
       "passwordResetInvalid": "This password reset link is invalid or has expired. Request a new link to continue.",
       "passwordResetFailed": "We could not update your password. Request a new reset link and try again.",

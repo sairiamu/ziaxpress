@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { routes } from "@/config/routes";
 import { initialAuthActionState } from "@/modules/auth/action-state";
+import { AuthErrorReference } from "@/components/auth/auth-error-reference";
 import {
   registrationFields,
   type AuthErrorKey,
@@ -154,6 +155,7 @@ export function RegisterForm({
           {errors(state.message)}
         </p>
       )}
+      <AuthErrorReference errorId={state.errorId} />
 
       <Button type="submit" loading={pending} className="mt-1 w-full">
         {pending ? t("submitting") : sellerIntent ? t("sellerSubmit") : t("submit")}

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { routes } from "@/config/routes";
 import { initialAuthActionState } from "@/modules/auth/action-state";
+import { AuthErrorReference } from "@/components/auth/auth-error-reference";
 import { loginFields, type AuthErrorKey, type LoginField } from "@/modules/auth/schemas";
 import { loginAction } from "@/server/auth/actions";
 
@@ -105,6 +106,7 @@ export function LoginForm({ locale, next }: { locale: "sw" | "en"; next: string 
           {errors(state.message)}
         </p>
       )}
+      <AuthErrorReference errorId={state.errorId} />
 
       <Button type="submit" loading={pending} className="w-full">
         {pending ? t("submitting") : t("submit")}

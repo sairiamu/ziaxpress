@@ -19,6 +19,7 @@ type Props = {
     error?: string | string[];
     intent?: string | string[];
     next?: string | string[];
+    errorId?: string | string[];
   }>;
 };
 
@@ -44,6 +45,10 @@ async function VerifyEmailPageContent({ params, searchParams }: Props) {
   const parsedEmail = query.email ? registrationFields.email.safeParse(query.email) : null;
   const email = parsedEmail?.success ? parsedEmail.data : undefined;
   const sellerSetupFailed = query.error === "seller_setup_failed";
+  const errorId =
+    typeof query.errorId === "string" && /^[a-f\d]{8}$/i.test(query.errorId)
+      ? query.errorId
+      : undefined;
 
   const user = await getCurrentUser();
   if (user?.email_confirmed_at && !sellerSetupFailed) redirect({ href: next, locale });
@@ -65,6 +70,11 @@ async function VerifyEmailPageContent({ params, searchParams }: Props) {
         {sellerSetupFailed && (
           <p className="text-status-danger-fg text-sm leading-5" role="alert">
             {t("sellerSetupFailed")}
+          </p>
+        )}
+        {errorId && (
+          <p className="text-text-muted text-center text-xs">
+            {t("errorReference", { id: errorId })}
           </p>
         )}
         {sellerSetupFailed && user?.email_confirmed_at ? (

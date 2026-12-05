@@ -133,6 +133,7 @@ describe("auth server actions", () => {
     await expect(retrySellerSetupAction(initialAuthActionState, formData)).resolves.toEqual({
       status: "error",
       message: "sellerSetupRetryFailed",
+      errorId: expect.stringMatching(/^[a-f\d]{8}$/),
     });
   });
 
@@ -158,6 +159,7 @@ describe("auth server actions", () => {
     await expect(loginAction(initialAuthActionState, formData)).resolves.toEqual({
       status: "error",
       message: "loginInvalid",
+      errorId: expect.stringMatching(/^[a-f\d]{8}$/),
     });
   });
 
@@ -214,7 +216,11 @@ describe("auth server actions", () => {
     const rejected = await requestPasswordResetAction(initialAuthActionState, formData);
 
     expect(accepted).toEqual({ status: "sent", message: "forgotPasswordSent" });
-    expect(rejected).toEqual(accepted);
+    expect(rejected).toMatchObject({
+      status: "sent",
+      message: "forgotPasswordSent",
+      errorId: expect.stringMatching(/^[a-f\d]{8}$/),
+    });
     const redirectTo = mocks.resetPasswordForEmail.mock.calls[0]?.[1].redirectTo as string;
     const callbackUrl = new URL(redirectTo);
     expect(callbackUrl.pathname).toBe("/sw/auth/confirm");
@@ -262,6 +268,7 @@ describe("auth server actions", () => {
     await expect(changePasswordAction(initialAuthActionState, formData)).resolves.toEqual({
       status: "error",
       message: "passwordChangeFailed",
+      errorId: expect.stringMatching(/^[a-f\d]{8}$/),
     });
     expect(mocks.updateUser).not.toHaveBeenCalled();
   });

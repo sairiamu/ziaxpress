@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialAuthActionState } from "@/modules/auth/action-state";
+import { AuthErrorReference } from "@/components/auth/auth-error-reference";
 import { resendConfirmationAction } from "@/server/auth/actions";
 
 export function ResendConfirmationForm({
@@ -99,6 +100,7 @@ export function ResendConfirmationForm({
           {errors(state.message)}
         </p>
       )}
+      <AuthErrorReference errorId={state.errorId} />
 
       <Button
         type="submit"

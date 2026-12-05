@@ -11,7 +11,7 @@ import { hasRecoverySession } from "@/server/auth/recovery-session";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; errorId?: string }>;
 };
 
 function ResetPasswordFallback() {
@@ -31,6 +31,10 @@ async function ResetPasswordContent({ params, searchParams }: Props) {
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   const validLocale = locale === "en" ? "en" : "sw";
   const t = await getTranslations({ locale: validLocale, namespace: "auth.resetPassword" });
+  const errorId =
+    typeof query.errorId === "string" && /^[a-f\d]{8}$/i.test(query.errorId)
+      ? query.errorId
+      : undefined;
   const user = await getCurrentUser();
   const recoveryValid =
     query.error !== "invalid_or_expired" && Boolean(user && (await hasRecoverySession(user.id)));
@@ -43,12 +47,19 @@ async function ResetPasswordContent({ params, searchParams }: Props) {
       {recoveryValid ? (
         <ResetPasswordForm locale={validLocale as Locale} />
       ) : (
-        <Link
-          href="/forgot-password"
-          className="text-link focus-visible:ring-focus-ring block rounded-sm text-center text-sm font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
-        >
-          {t("requestAnother")}
-        </Link>
+        <div className="flex flex-col gap-3">
+          {errorId && (
+            <p className="text-text-muted text-center text-xs">
+              {t("errorReference", { id: errorId })}
+            </p>
+          )}
+          <Link
+            href="/forgot-password"
+            className="text-link focus-visible:ring-focus-ring block rounded-sm text-center text-sm font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+          >
+            {t("requestAnother")}
+          </Link>
+        </div>
       )}
     </AuthCard>
   );
