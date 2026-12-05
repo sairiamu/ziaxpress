@@ -77,4 +77,24 @@ describe("verified seller intent provisioning", () => {
     ).resolves.toBeUndefined();
     expect(mocks.insert).toHaveBeenCalledOnce();
   });
+
+  it("logs only the database diagnostic and whether the service key is configured", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.maybeSingle.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "permission denied for table seller_profiles" },
+    });
+
+    await expect(
+      ensurePendingSellerProfile("private-user-id", "2026-12-04T00:00:00.000Z")
+    ).rejects.toThrow("Unable to read seller application status.");
+
+    expect(log).toHaveBeenCalledWith("Seller profile setup failed", {
+      errorCode: "42501",
+      errorMessage: "permission denied for table seller_profiles",
+      serviceRoleKeyConfigured: expect.any(Boolean),
+    });
+    expect(JSON.stringify(log.mock.calls)).not.toContain("private-user-id");
+    log.mockRestore();
+  });
 });

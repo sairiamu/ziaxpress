@@ -47,6 +47,7 @@ import {
   logoutAction,
   registerAction,
   requestPasswordResetAction,
+  retrySellerSetupAction,
   resendConfirmationAction,
   resetPasswordAction,
 } from "./actions";
@@ -95,6 +96,44 @@ describe("auth server actions", () => {
     expect(callbackUrl.searchParams.get("next")).toBe("/account/store/dashboard");
     expect(callbackUrl.searchParams.get("intent")).toBe("seller");
     expect(callbackUrl.search).toContain("?");
+  });
+
+  it("retries seller setup through the same verified-user provisioning function", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      id: "user-1",
+      email_confirmed_at: "2026-12-04T00:00:00.000Z",
+    });
+    const formData = new FormData();
+    formData.set("locale", "sw");
+
+    await expect(retrySellerSetupAction(initialAuthActionState, formData)).rejects.toThrow(
+      "REDIRECT:sw:/account/store"
+    );
+    expect(mocks.ensurePendingSellerProfile).toHaveBeenCalledWith(
+      "user-1",
+      "2026-12-04T00:00:00.000Z"
+    );
+  });
+
+  it("does not retry seller setup for an unverified user or expose raw errors", async () => {
+    const formData = new FormData();
+    formData.set("locale", "en");
+    mocks.getCurrentUser.mockResolvedValue({ id: "user-1", email_confirmed_at: null });
+    await expect(retrySellerSetupAction(initialAuthActionState, formData)).resolves.toEqual({
+      status: "error",
+      message: "sellerSetupRetryFailed",
+    });
+    expect(mocks.ensurePendingSellerProfile).not.toHaveBeenCalled();
+
+    mocks.getCurrentUser.mockResolvedValue({
+      id: "user-1",
+      email_confirmed_at: "2026-12-04T00:00:00.000Z",
+    });
+    mocks.ensurePendingSellerProfile.mockRejectedValue(new Error("private database diagnostic"));
+    await expect(retrySellerSetupAction(initialAuthActionState, formData)).resolves.toEqual({
+      status: "error",
+      message: "sellerSetupRetryFailed",
+    });
   });
 
   it("gives existing sign-up addresses the same inbox outcome", async () => {
