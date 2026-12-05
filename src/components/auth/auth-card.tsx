@@ -19,7 +19,7 @@ export function AuthCard({
             href={routes.home()}
             className="text-text-primary focus-visible:ring-focus-ring inline-flex rounded-sm text-xl font-bold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
           >
-            ZiaXpress
+            <span translate="no">ZiaXpress</span>
           </Link>
           <h1 className="text-text-primary mt-5 text-xl leading-7 font-bold">{title}</h1>
           <p className="text-text-muted mt-2 text-sm leading-5">{description}</p>

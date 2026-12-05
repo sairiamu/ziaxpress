@@ -32,11 +32,14 @@ export function ResetPasswordForm({ locale }: { locale: "sw" | "en" }) {
           error={Boolean(passwordError)}
           aria-describedby={passwordError ? "resetPassword-error" : undefined}
         />
-        {passwordError && (
-          <p id="resetPassword-error" className="text-status-danger-fg text-sm" role="alert">
-            {errors(passwordError)}
-          </p>
-        )}
+        <p
+          id="resetPassword-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!passwordError}
+        >
+          {errors(passwordError ?? "passwordRequired")}
+        </p>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="confirmResetPassword">{t("confirmPasswordLabel")}</Label>
@@ -50,20 +53,27 @@ export function ResetPasswordForm({ locale }: { locale: "sw" | "en" }) {
           error={Boolean(confirmError)}
           aria-describedby={confirmError ? "confirmResetPassword-error" : undefined}
         />
-        {confirmError && (
-          <p id="confirmResetPassword-error" className="text-status-danger-fg text-sm" role="alert">
-            {errors(confirmError)}
-          </p>
-        )}
-      </div>
-      {state.message && (
-        <p className="text-status-danger-fg text-sm" role="alert" aria-live="polite">
-          {errors(state.message)}
+        <p
+          id="confirmResetPassword-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!confirmError}
+        >
+          {errors(confirmError ?? "passwordConfirmRequired")}
         </p>
-      )}
+      </div>
+      <p
+        className="text-status-danger-fg text-sm"
+        role="alert"
+        aria-live="polite"
+        hidden={!state.message}
+      >
+        {errors(state.message ?? "passwordResetFailed")}
+      </p>
       <AuthErrorReference errorId={state.errorId} />
       <Button type="submit" loading={pending} className="w-full">
-        {pending ? t("saving") : t("submit")}
+        <span hidden={!pending}>{t("saving")}</span>
+        <span hidden={pending}>{t("submit")}</span>
       </Button>
     </form>
   );

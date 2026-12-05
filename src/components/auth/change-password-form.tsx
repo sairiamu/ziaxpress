@@ -30,11 +30,14 @@ export function ChangePasswordForm() {
           error={Boolean(currentError)}
           aria-describedby={currentError ? "currentPassword-error" : undefined}
         />
-        {currentError && (
-          <p id="currentPassword-error" className="text-status-danger-fg text-sm" role="alert">
-            {errors(currentError)}
-          </p>
-        )}
+        <p
+          id="currentPassword-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!currentError}
+        >
+          {errors(currentError ?? "currentPasswordRequired")}
+        </p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="changePassword">{t("newPasswordLabel")}</Label>
@@ -49,28 +52,31 @@ export function ChangePasswordForm() {
           error={Boolean(passwordError)}
           aria-describedby={passwordError ? "changePassword-error" : undefined}
         />
-        {passwordError && (
-          <p id="changePassword-error" className="text-status-danger-fg text-sm" role="alert">
-            {errors(passwordError)}
-          </p>
-        )}
-      </div>
-      {state.message && (
         <p
-          className={
-            state.status === "error"
-              ? "text-status-danger-fg text-sm"
-              : "text-status-success-fg text-sm"
-          }
-          role="status"
-          aria-live="polite"
+          id="changePassword-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!passwordError}
         >
-          {errors(state.message)}
+          {errors(passwordError ?? "passwordRequired")}
         </p>
-      )}
+      </div>
+      <p
+        className={
+          state.status === "error"
+            ? "text-status-danger-fg text-sm"
+            : "text-status-success-fg text-sm"
+        }
+        role="status"
+        aria-live="polite"
+        hidden={!state.message}
+      >
+        {errors(state.message ?? "passwordChangeFailed")}
+      </p>
       <AuthErrorReference errorId={state.errorId} />
       <Button type="submit" loading={pending}>
-        {pending ? t("saving") : t("submit")}
+        <span hidden={!pending}>{t("saving")}</span>
+        <span hidden={pending}>{t("submit")}</span>
       </Button>
     </form>
   );

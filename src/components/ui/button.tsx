@@ -78,8 +78,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={loading}
         {...props}
       >
-        {loading && <Loader2 className="animate-spin" />}
-        {children}
+        <Loader2 aria-hidden="true" className={cn("animate-spin", !loading && "hidden")} />
+        <span>{children}</span>
       </button>
     );
   }

@@ -25,7 +25,9 @@ export function MarketplaceFooter({ className }: { className?: string }) {
     >
       <div className="mx-auto mb-12 grid max-w-[var(--size-max-width)] grid-cols-1 gap-8 md:grid-cols-4">
         <div>
-          <h3 className="mb-4 text-lg font-bold tracking-tight">ZiaXpress</h3>
+          <h3 className="mb-4 text-lg font-bold tracking-tight" translate="no">
+            ZiaXpress
+          </h3>
           <p className="text-sm leading-relaxed opacity-90">
             The trusted multi-vendor marketplace connecting buyers and independent sellers across
             Tanzania with reliable mobile-money verification.
@@ -80,7 +82,7 @@ export function MarketplaceFooter({ className }: { className?: string }) {
           <Suspense fallback={<span>2025</span>}>
             <CurrentYear />
           </Suspense>{" "}
-          ZiaXpress. All rights reserved.
+          <span translate="no">ZiaXpress</span>. All rights reserved.
         </p>
         <p className="mt-2 sm:mt-0">Built for Tanzania (TZS)</p>
       </div>

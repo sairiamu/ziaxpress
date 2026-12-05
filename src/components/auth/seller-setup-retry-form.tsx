@@ -17,14 +17,13 @@ export function SellerSetupRetryForm({ locale }: { locale: "sw" | "en" }) {
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="locale" value={locale} />
-      {state.message && (
-        <div className="text-status-danger-fg text-sm" role="alert">
-          <p>{errors(state.message)}</p>
-          {state.errorId && <p>{t("errorReference", { id: state.errorId })}</p>}
-        </div>
-      )}
+      <div className="text-status-danger-fg text-sm" role="alert" hidden={!state.message}>
+        <p>{errors(state.message ?? "sellerSetupRetryFailed")}</p>
+        <p hidden={!state.errorId}>{t("errorReference", { id: state.errorId ?? "--------" })}</p>
+      </div>
       <Button type="submit" loading={pending}>
-        {pending ? t("retrying") : t("tryAgain")}
+        <span hidden={!pending}>{t("retrying")}</span>
+        <span hidden={pending}>{t("tryAgain")}</span>
       </Button>
     </form>
   );

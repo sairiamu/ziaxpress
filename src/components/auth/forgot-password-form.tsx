@@ -36,30 +36,33 @@ export function ForgotPasswordForm({ locale }: { locale: "sw" | "en" }) {
           error={Boolean(emailError)}
           aria-describedby={emailError ? "forgotPasswordEmail-error" : undefined}
         />
-        {emailError && (
-          <p id="forgotPasswordEmail-error" className="text-status-danger-fg text-sm" role="alert">
-            {errors(emailError)}
-          </p>
-        )}
+        <p
+          id="forgotPasswordEmail-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!emailError}
+        >
+          {errors(emailError ?? "emailRequired")}
+        </p>
       </div>
 
-      {state.message && (
-        <p
-          className={
-            state.status === "error"
-              ? "text-status-danger-fg text-sm"
-              : "text-status-success-fg text-sm"
-          }
-          role="status"
-          aria-live="polite"
-        >
-          {errors(state.message)}
-        </p>
-      )}
+      <p
+        className={
+          state.status === "error"
+            ? "text-status-danger-fg text-sm"
+            : "text-status-success-fg text-sm"
+        }
+        role="status"
+        aria-live="polite"
+        hidden={!state.message}
+      >
+        {errors(state.message ?? "forgotPasswordSent")}
+      </p>
       <AuthErrorReference errorId={state.errorId} />
 
       <Button type="submit" loading={pending} className="w-full">
-        {pending ? t("sending") : t("submit")}
+        <span hidden={!pending}>{t("sending")}</span>
+        <span hidden={pending}>{t("submit")}</span>
       </Button>
       <Link
         href="/login"

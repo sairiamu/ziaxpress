@@ -56,7 +56,7 @@ export function MarketplaceHeader({
               href={routes.home()}
               className="text-text-primary focus:ring-focus-ring rounded-sm text-xl font-bold tracking-tight focus:ring-2 focus:outline-none"
             >
-              ZiaXpress
+              <span translate="no">ZiaXpress</span>
             </Link>
 
             {/* Desktop Search */}
@@ -104,7 +104,11 @@ export function MarketplaceHeader({
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>
                       <div className="text-text-primary font-semibold">{user.name}</div>
-                      {user.email && <div className="text-text-muted text-xs">{user.email}</div>}
+                      {user.email && (
+                        <div className="text-text-muted text-xs" translate="no">
+                          {user.email}
+                        </div>
+                      )}
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
@@ -197,7 +201,11 @@ export function MarketplaceHeader({
                       <div className="border-border-subtle flex flex-col gap-2 border-b pb-4">
                         <div className="px-2">
                           <p className="text-text-primary text-sm font-semibold">{user.name}</p>
-                          {user.email && <p className="text-text-muted text-xs">{user.email}</p>}
+                          {user.email && (
+                            <p className="text-text-muted text-xs" translate="no">
+                              {user.email}
+                            </p>
+                          )}
                         </div>
                         <Link
                           href="/account"

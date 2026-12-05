@@ -61,7 +61,10 @@ export function ResendConfirmationForm({
         <>
           <input type="hidden" name="email" value={email} />
           <p className="text-text-primary text-sm leading-5">
-            {t("sentTo")} <strong className="break-all">{email}</strong>
+            {t("sentTo")}{" "}
+            <strong className="[overflow-wrap:anywhere]" translate="no">
+              {email}
+            </strong>
           </p>
         </>
       ) : (
@@ -79,27 +82,29 @@ export function ResendConfirmationForm({
             error={Boolean(fieldError)}
             aria-describedby={fieldError ? "resendEmail-error" : undefined}
           />
-          {fieldError && (
-            <p id="resendEmail-error" className="text-status-danger-fg text-sm" role="alert">
-              {errors(fieldError)}
-            </p>
-          )}
+          <p
+            id="resendEmail-error"
+            className="text-status-danger-fg text-sm"
+            role="alert"
+            hidden={!fieldError}
+          >
+            {errors(fieldError ?? "emailRequired")}
+          </p>
         </div>
       )}
 
-      {state.message && (
-        <p
-          className={
-            state.status === "error"
-              ? "text-status-danger-fg text-sm"
-              : "text-status-success-fg text-sm"
-          }
-          role="status"
-          aria-live="polite"
-        >
-          {errors(state.message)}
-        </p>
-      )}
+      <p
+        className={
+          state.status === "error"
+            ? "text-status-danger-fg text-sm"
+            : "text-status-success-fg text-sm"
+        }
+        role="status"
+        aria-live="polite"
+        hidden={!state.message}
+      >
+        {errors(state.message ?? "resendSent")}
+      </p>
       <AuthErrorReference errorId={state.errorId} />
 
       <Button
@@ -108,11 +113,11 @@ export function ResendConfirmationForm({
         disabled={pending || secondsLeft > 0}
         loading={pending}
       >
-        {pending
-          ? t("sending")
-          : secondsLeft > 0
-            ? t("resendCountdown", { seconds: secondsLeft })
-            : t("resend")}
+        <span hidden={!pending}>{t("sending")}</span>
+        <span hidden={pending || secondsLeft === 0}>
+          {t("resendCountdown", { seconds: secondsLeft })}
+        </span>
+        <span hidden={pending || secondsLeft > 0}>{t("resend")}</span>
       </Button>
     </form>
   );

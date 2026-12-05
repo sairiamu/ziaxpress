@@ -53,11 +53,14 @@ export function LoginForm({ locale, next }: { locale: "sw" | "en"; next: string 
           onBlur={(event) => validateField("email", event.currentTarget.value)}
           onChange={(event) => validateField("email", event.currentTarget.value)}
         />
-        {fieldError("email") && (
-          <p id="loginEmail-error" className="text-status-danger-fg text-sm" role="alert">
-            {fieldError("email")}
-          </p>
-        )}
+        <p
+          id="loginEmail-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!fieldError("email")}
+        >
+          {fieldError("email") ?? errors("emailRequired")}
+        </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -85,11 +88,14 @@ export function LoginForm({ locale, next }: { locale: "sw" | "en"; next: string 
             {visiblePassword ? t("hidePassword") : t("showPassword")}
           </Button>
         </div>
-        {fieldError("password") && (
-          <p id="loginPassword-error" className="text-status-danger-fg text-sm" role="alert">
-            {fieldError("password")}
-          </p>
-        )}
+        <p
+          id="loginPassword-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!fieldError("password")}
+        >
+          {fieldError("password") ?? errors("passwordRequired")}
+        </p>
       </div>
 
       <div className="text-right">
@@ -101,15 +107,14 @@ export function LoginForm({ locale, next }: { locale: "sw" | "en"; next: string 
         </Link>
       </div>
 
-      {state.message && (
-        <p className="text-status-danger-fg text-sm" role="alert">
-          {errors(state.message)}
-        </p>
-      )}
+      <p className="text-status-danger-fg text-sm" role="alert" hidden={!state.message}>
+        {errors(state.message ?? "loginInvalid")}
+      </p>
       <AuthErrorReference errorId={state.errorId} />
 
       <Button type="submit" loading={pending} className="w-full">
-        {pending ? t("submitting") : t("submit")}
+        <span hidden={!pending}>{t("submitting")}</span>
+        <span hidden={pending}>{t("submit")}</span>
       </Button>
 
       <p className="text-text-muted text-center text-sm leading-5">

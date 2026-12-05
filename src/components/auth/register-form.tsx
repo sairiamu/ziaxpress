@@ -64,11 +64,14 @@ export function RegisterForm({
           onBlur={(event) => validateField("fullName", event.currentTarget.value)}
           onChange={(event) => validateField("fullName", event.currentTarget.value)}
         />
-        {fieldError("fullName") && (
-          <p id="fullName-error" className="text-status-danger-fg text-sm" role="alert">
-            {fieldError("fullName")}
-          </p>
-        )}
+        <p
+          id="fullName-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!fieldError("fullName")}
+        >
+          {fieldError("fullName") ?? errors("nameRequired")}
+        </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -87,11 +90,14 @@ export function RegisterForm({
           onBlur={(event) => validateField("email", event.currentTarget.value)}
           onChange={(event) => validateField("email", event.currentTarget.value)}
         />
-        {fieldError("email") && (
-          <p id="registerEmail-error" className="text-status-danger-fg text-sm" role="alert">
-            {fieldError("email")}
-          </p>
-        )}
+        <p
+          id="registerEmail-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!fieldError("email")}
+        >
+          {fieldError("email") ?? errors("emailRequired")}
+        </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -120,11 +126,14 @@ export function RegisterForm({
             {visiblePassword ? t("hidePassword") : t("showPassword")}
           </Button>
         </div>
-        {fieldError("password") && (
-          <p id="registerPassword-error" className="text-status-danger-fg text-sm" role="alert">
-            {fieldError("password")}
-          </p>
-        )}
+        <p
+          id="registerPassword-error"
+          className="text-status-danger-fg text-sm"
+          role="alert"
+          hidden={!fieldError("password")}
+        >
+          {fieldError("password") ?? errors("passwordRequired")}
+        </p>
       </div>
 
       <div>
@@ -143,22 +152,29 @@ export function RegisterForm({
           />
           <span>{t("termsLabel")}</span>
         </label>
-        {state.fieldErrors?.terms && (
-          <p id="terms-error" className="text-status-danger-fg mt-1 text-sm" role="alert">
-            {errors(state.fieldErrors.terms)}
-          </p>
-        )}
+        <p
+          id="terms-error"
+          className="text-status-danger-fg mt-1 text-sm"
+          role="alert"
+          hidden={!state.fieldErrors?.terms}
+        >
+          {errors(state.fieldErrors?.terms ?? "termsRequired")}
+        </p>
       </div>
 
-      {state.message && state.message !== "resendSent" && (
-        <p className="text-status-danger-fg text-sm" role="alert">
-          {errors(state.message)}
-        </p>
-      )}
+      <p
+        className="text-status-danger-fg text-sm"
+        role="alert"
+        hidden={!state.message || state.message === "resendSent"}
+      >
+        {errors(state.message ?? "registrationUnavailable")}
+      </p>
       <AuthErrorReference errorId={state.errorId} />
 
       <Button type="submit" loading={pending} className="mt-1 w-full">
-        {pending ? t("submitting") : sellerIntent ? t("sellerSubmit") : t("submit")}
+        <span hidden={!pending}>{t("submitting")}</span>
+        <span hidden={pending || sellerIntent}>{t("submit")}</span>
+        <span hidden={pending || !sellerIntent}>{t("sellerSubmit")}</span>
       </Button>
 
       <p className="text-text-muted text-center text-sm leading-5">
