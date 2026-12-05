@@ -35,6 +35,7 @@ export function MarketplaceHeader({
 }: MarketplaceHeaderProps) {
   const t = useTranslations("header");
   const tFooter = useTranslations("footer");
+  const tTheme = useTranslations("theme");
   const locale = useLocale();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -127,7 +128,7 @@ export function MarketplaceHeader({
                     <DropdownMenuSeparator />
                     <div className="flex items-center justify-between px-2 py-1.5">
                       <span className="text-text-muted flex items-center gap-1.5 text-xs">
-                        <Moon className="h-3.5 w-3.5" /> Theme
+                        <Moon className="h-3.5 w-3.5" /> {tTheme("label")}
                       </span>
                       <ThemeToggle />
                     </div>
@@ -192,7 +193,33 @@ export function MarketplaceHeader({
                         setMobileMenuOpen(false);
                       }}
                     />
-                    <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
+                    {user && (
+                      <div className="border-border-subtle flex flex-col gap-2 border-b pb-4">
+                        <div className="px-2">
+                          <p className="text-text-primary text-sm font-semibold">{user.name}</p>
+                          {user.email && <p className="text-text-muted text-xs">{user.email}</p>}
+                        </div>
+                        <Link
+                          href="/account"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="text-text-primary hover:bg-bg-raised rounded p-2 font-medium"
+                        >
+                          {t("account")}
+                        </Link>
+                        <form action={logoutAction}>
+                          <input type="hidden" name="locale" value={locale} />
+                          <Button
+                            type="submit"
+                            variant="ghost"
+                            className="text-status-danger-fg w-full justify-start"
+                          >
+                            <LogOut className="mr-2 h-4 w-4" />
+                            {t("logout")}
+                          </Button>
+                        </form>
+                      </div>
+                    )}
+                    <nav className="flex flex-col gap-2" aria-label={t("mobileNavigationLabel")}>
                       <Link
                         href={routes.about()}
                         onClick={() => setMobileMenuOpen(false)}

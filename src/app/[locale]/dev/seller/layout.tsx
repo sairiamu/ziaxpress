@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { SellerShell } from "@/components/shells/seller-shell";
-import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
+import { sellerStore, getFixtureSeller } from "@/dev/fixtures/seller/store";
 
 type Props = {
   children: React.ReactNode;
@@ -16,7 +16,7 @@ export default async function SellerDevLayout({ children, params }: Props) {
     notFound();
   }
   await params;
-  const sellerId = getCurrentSeller();
+  const sellerId = getFixtureSeller();
   const orders = sellerStore.getOrders(sellerId);
   const needsVerification = orders.filter((o) => o.paymentStatus === "submitted").length;
   const stockAlerts = sellerStore.getStockAlerts(sellerId);

@@ -104,3 +104,9 @@ Append-only. Never silently edit an agreed decision; add a new entry that supers
 - D-055 AGREED: text-muted is never used on steel or on dark raised surfaces; there, use text-on-steel or text-primary. Solid status badges use white text.
 - D-056 AGREED: theme toggle lives in footer and account menu, not in the header.
 - Review of 1b and 1c: not accepted; correction prompt (Part A) issued together with Phase 1d storefront screens (Part B).
+
+### 2026-12-04 — Auth design session
+- P-113 resolved: auth emails use Supabase custom SMTP on Resend (host smtp.resend.com, port 465, user "resend", password = Resend API key held in the Supabase dashboard only). One bilingual template. A Send Email auth hook is deferred until per-language emails are needed.
+- Interpretation to confirm: P-110, P-111, P-112 (min password 8, confirm email on) and P-114 (seller phone collected in the seller application step, Phase 3) proceed as proposed.
+- Seller auth screens are built from standard shadcn components (no uploaded designs).
+- Prompts 1-3 (auth foundation, seller registration/verify/login, password reset) issued. Phase 2 starts.

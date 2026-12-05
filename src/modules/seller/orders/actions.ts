@@ -1,10 +1,11 @@
 "use server";
 
-import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
+import { sellerStore } from "@/dev/fixtures/seller/store";
+import { getAuthorizedFixtureSeller } from "@/modules/seller/action-auth";
 import { revalidatePath } from "next/cache";
 
 export async function verifyPaymentAction(formData: FormData) {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const orderId = formData.get("orderId") as string;
   const action = formData.get("action") as "confirm" | "reject";
   const rejectionReason = (formData.get("rejectionReason") as string) || undefined;

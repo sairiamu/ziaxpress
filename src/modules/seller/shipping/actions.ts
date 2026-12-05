@@ -1,13 +1,14 @@
 "use server";
 
-import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
+import { sellerStore } from "@/dev/fixtures/seller/store";
+import { getAuthorizedFixtureSeller } from "@/modules/seller/action-auth";
 import { normalizeTzPhone } from "@/lib/phone";
 import { revalidatePath } from "next/cache";
 
 const MAX_DELIVERY_PRICE = 500000; // 500k TZS sane max
 
 export async function toggleDeliveryAction(formData: FormData) {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const optionId = formData.get("optionId") as string;
   if (!optionId) return { success: false, error: "Option ID required" };
 
@@ -22,7 +23,7 @@ export async function toggleDeliveryAction(formData: FormData) {
 }
 
 export async function deleteDeliveryAction(formData: FormData) {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const optionId = formData.get("optionId") as string;
   if (!optionId) return { success: false, error: "Option ID required" };
 
@@ -37,7 +38,7 @@ export async function deleteDeliveryAction(formData: FormData) {
 }
 
 export async function addDeliveryOptionAction(formData: FormData) {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const name = ((formData.get("name") as string) || "").trim();
   const rawPhone = formData.get("contactPhone") as string;
   const placesJson = formData.get("places") as string;

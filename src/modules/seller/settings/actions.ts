@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { sellerStore } from "@/dev/fixtures/seller/store";
-import { requireSeller } from "@/lib/auth";
+import { getAuthorizedFixtureSeller } from "@/modules/seller/action-auth";
 import { normalizeTzPhone } from "@/lib/phone";
 
 export async function updateStoreProfileSettingsAction(formData: FormData) {
-  const sellerId = requireSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const storeName = formData.get("storeName")?.toString() || "";
   const description = formData.get("description")?.toString() || "";
 
@@ -29,7 +29,7 @@ export async function updateStoreProfileSettingsAction(formData: FormData) {
 }
 
 export async function updateContactSettingsAction(formData: FormData) {
-  const sellerId = requireSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const callPhoneRaw = formData.get("callPhone")?.toString() || "";
   const whatsappPhoneRaw = formData.get("whatsappPhone")?.toString() || "";
 
@@ -48,7 +48,7 @@ export async function updateContactSettingsAction(formData: FormData) {
 }
 
 export async function updatePreferencesSettingsAction(formData: FormData) {
-  const sellerId = requireSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const language = formData.get("language")?.toString() || "en";
   const theme = formData.get("theme")?.toString() || "system";
 

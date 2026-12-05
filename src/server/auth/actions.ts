@@ -3,7 +3,6 @@
 import { redirect } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import type { Locale } from "@/config/app";
-import { serverEnv } from "@/lib/env/server";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AuthActionState } from "@/modules/auth/action-state";
@@ -21,6 +20,7 @@ import {
 import { getCurrentUser } from "@/server/auth/guards";
 import { ensurePendingSellerProfile } from "@/server/auth/seller-intent";
 import { clearRecoverySession, hasRecoverySession } from "@/server/auth/recovery-session";
+import { buildAuthEmailRedirectTo } from "@/server/auth/callback-url";
 
 function fieldErrorsFromZod(error: {
   issues: Array<{ path: PropertyKey[]; message: string }>;
@@ -39,20 +39,6 @@ function fieldErrorsFromZod(error: {
     errors[field as keyof typeof errors] = issue.message as AuthErrorKey;
   }
   return errors;
-}
-
-function confirmationUrl(locale: Locale, next: string, intent: "customer" | "seller"): string {
-  const url = new URL(`/${locale}/auth/confirm`, serverEnv.NEXT_PUBLIC_APP_URL);
-  url.searchParams.set("next", safeRedirectPath(next, locale));
-  url.searchParams.set("intent", intent);
-  return url.toString();
-}
-
-function recoveryUrl(locale: Locale): string {
-  const url = new URL(`/${locale}/auth/confirm`, serverEnv.NEXT_PUBLIC_APP_URL);
-  url.searchParams.set("type", "recovery");
-  url.searchParams.set("next", `/${locale}/reset-password`);
-  return url.toString();
 }
 
 function verifyEmailHref(
@@ -92,7 +78,7 @@ export async function registerAction(
     password: parsed.data.password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: confirmationUrl(locale, next, intent),
+      emailRedirectTo: buildAuthEmailRedirectTo(locale, next, intent),
     },
   });
 
@@ -146,7 +132,7 @@ export async function resendConfirmationAction(
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
-    options: { emailRedirectTo: confirmationUrl(locale, next, intent) },
+    options: { emailRedirectTo: buildAuthEmailRedirectTo(locale, next, intent) },
   });
 
   return error
@@ -169,7 +155,7 @@ export async function requestPasswordResetAction(
   try {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-      redirectTo: recoveryUrl(parsed.data.locale),
+      redirectTo: buildAuthEmailRedirectTo(parsed.data.locale, "/reset-password", "customer"),
     });
   } catch {
     // Keep the response identical for unknown addresses and transient auth failures.

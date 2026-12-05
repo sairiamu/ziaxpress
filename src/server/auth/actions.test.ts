@@ -94,6 +94,7 @@ describe("auth server actions", () => {
     expect(callbackUrl.pathname).toBe("/en/auth/confirm");
     expect(callbackUrl.searchParams.get("next")).toBe("/account/store/dashboard");
     expect(callbackUrl.searchParams.get("intent")).toBe("seller");
+    expect(callbackUrl.search).toContain("?");
   });
 
   it("gives existing sign-up addresses the same inbox outcome", async () => {
@@ -178,8 +179,9 @@ describe("auth server actions", () => {
     const redirectTo = mocks.resetPasswordForEmail.mock.calls[0]?.[1].redirectTo as string;
     const callbackUrl = new URL(redirectTo);
     expect(callbackUrl.pathname).toBe("/sw/auth/confirm");
-    expect(callbackUrl.searchParams.get("type")).toBe("recovery");
-    expect(callbackUrl.searchParams.get("next")).toBe("/sw/reset-password");
+    expect(callbackUrl.searchParams.get("type")).toBeNull();
+    expect(callbackUrl.searchParams.get("next")).toBe("/reset-password");
+    expect(callbackUrl.searchParams.get("intent")).toBe("customer");
   });
 
   it("updates the password only after a verified recovery session", async () => {

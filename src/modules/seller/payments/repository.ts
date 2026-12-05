@@ -1,6 +1,6 @@
 import "server-only";
 import { sellerStore } from "@/dev/fixtures/seller/store";
-import { requireSeller } from "@/lib/auth";
+import { requireFixtureSeller } from "@/lib/auth";
 import { PaymentsViewModel, PaymentRowViewModel } from "./view-models";
 
 export async function getPaymentsData(
@@ -12,7 +12,7 @@ export async function getPaymentsData(
     page?: string | number;
   } = {}
 ): Promise<PaymentsViewModel> {
-  const sellerId = requireSeller(devSellerStatus);
+  const sellerId = requireFixtureSeller(devSellerStatus);
   const rawOrders = sellerStore.getOrders(sellerId);
   const instructions = sellerStore.getPaymentInstructions(sellerId);
 

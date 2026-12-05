@@ -1,7 +1,7 @@
 import "server-only";
 import {
   sellerStore,
-  getCurrentSeller,
+  getFixtureSeller,
   StockMovementItem,
   ProductOption,
   ProductVariant,
@@ -51,7 +51,7 @@ export async function getProductFormModel(
   mode: "create" | "edit" | "duplicate" = "create",
   now: number = Date.now()
 ): Promise<ProductFormModel> {
-  const currentSellerId = sellerStore.getCurrentSellerId();
+  const currentSellerId = sellerStore.getFixtureSellerId();
   const seller = sellerStore.getSeller(currentSellerId);
   const sellerApproved = seller.sellerStatus === "approved";
 
@@ -114,7 +114,7 @@ export async function getProductFormModel(
 }
 
 export async function getProductsData(
-  sellerId: string = getCurrentSeller(),
+  sellerId: string = getFixtureSeller(),
   params: { tab?: string; q?: string; sort?: string; page?: string } = {},
   now: number = Date.now()
 ): Promise<ProductsViewModel> {

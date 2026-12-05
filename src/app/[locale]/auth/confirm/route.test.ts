@@ -13,6 +13,10 @@ vi.mock("@/lib/supabase/server", () => ({
     auth: { verifyOtp: mocks.verifyOtp, getUser: mocks.getUser },
   })),
 }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/env/server", () => ({
+  serverEnv: { NEXT_PUBLIC_APP_URL: "https://ziaxpress.test" },
+}));
 vi.mock("@/server/auth/seller-intent", () => ({
   ensurePendingSellerProfile: mocks.ensurePendingSellerProfile,
 }));
@@ -23,8 +27,8 @@ vi.mock("@/i18n/navigation", () => ({ redirect: mocks.redirect }));
 
 import { GET } from "./route";
 
-function request(query: string) {
-  return new Request(`https://ziaxpress.test/en/auth/confirm?${query}`);
+function request(query: string, locale: "sw" | "en" = "en") {
+  return new Request(`https://ziaxpress.test/${locale}/auth/confirm?${query}`);
 }
 
 describe("email confirmation route", () => {
@@ -68,7 +72,7 @@ describe("email confirmation route", () => {
   it("does not provision a seller profile for customer registrations", async () => {
     const routeContext = { params: Promise.resolve({ locale: "sw" }) };
     await expect(
-      GET(request("token_hash=hash-1&type=signup&next=%2Faccount"), routeContext)
+      GET(request("token_hash=hash-1&type=email&next=%2Faccount", "sw"), routeContext)
     ).rejects.toThrow("REDIRECT:sw:/account");
 
     expect(mocks.ensurePendingSellerProfile).not.toHaveBeenCalled();
@@ -88,7 +92,7 @@ describe("email confirmation route", () => {
     const routeContext = { params: Promise.resolve({ locale: "en" }) };
     await expect(
       GET(
-        request("token_hash=recovery-hash&type=recovery&next=%2Fen%2Freset-password"),
+        request("token_hash=recovery-hash&type=recovery&intent=customer&next=%2Freset-password"),
         routeContext
       )
     ).rejects.toThrow("REDIRECT:en:/reset-password");
@@ -104,7 +108,7 @@ describe("email confirmation route", () => {
 
     await expect(
       GET(
-        request("token_hash=expired&type=email&intent=seller&next=%2Faccount%2Fstore"),
+        request("token_hash=expired&type=email&intent=seller&next=%2Faccount%2Fstore", "sw"),
         routeContext
       )
     ).rejects.toThrow("REDIRECT:sw:/verify-email?");

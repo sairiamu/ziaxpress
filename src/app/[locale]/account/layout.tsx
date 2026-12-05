@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale } from "@/config/app";
 import { requireVerifiedEmail } from "@/server/auth/guards";
@@ -20,6 +21,7 @@ function AccountGuardFallback() {
 }
 
 async function VerifiedAccount({ children, params }: Props) {
+  await connection();
   const { locale } = await params;
   await requireVerifiedEmail(locale as Locale);
   return children;

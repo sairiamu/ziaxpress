@@ -125,6 +125,7 @@
     "sell": "Uza",
     "menu": "Menyu",
     "account": "Akaunti",
+    "mobileNavigationLabel": "Urambazaji wa simu",
     "skipToContent": "Ruka hadi maudhui",
     "openMenu": "Fungua menyu",
     "sellerDashboard": "Dashibodi ya muuzaji",
@@ -162,6 +163,12 @@
     "images": "Picha za bidhaa",
     "showImage": "Onyesha picha {n}",
     "unavailable": "Haipatikani"
+  },
+  "sellerError": {
+    "title": "Eneo la muuzaji halipatikani",
+    "description": "Hitilafu imetokea. Tafadhali jaribu tena.",
+    "reference": "Namba ya rejea: {digest}",
+    "tryAgain": "Jaribu tena"
   },
   "sellerNav": {
     "dashboard": "Dashibodi",

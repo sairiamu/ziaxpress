@@ -1,9 +1,9 @@
 import "server-only";
-import { sellerStore, getCurrentSeller, SEED_REGIONS } from "@/dev/fixtures/seller/store";
+import { sellerStore, getFixtureSeller, SEED_REGIONS } from "@/dev/fixtures/seller/store";
 import { ShippingViewModel, DeliveryOptionViewModel } from "./view-models";
 
 export async function getShippingData(
-  sellerId: string = getCurrentSeller()
+  sellerId: string = getFixtureSeller()
 ): Promise<ShippingViewModel> {
   const options = sellerStore.getDeliveryOptions(sellerId);
 

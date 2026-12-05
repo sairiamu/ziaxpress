@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
@@ -28,6 +29,7 @@ function AuthPageFallback() {
 }
 
 async function LoginPageContent({ params, searchParams }: Props) {
+  await connection();
   const [{ locale: rawLocale }, query] = await Promise.all([params, searchParams]);
   const locale = rawLocale as Locale;
   if (await getCurrentUser()) redirect({ href: "/account", locale });

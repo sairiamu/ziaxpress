@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { sellerStore } from "@/dev/fixtures/seller/store";
-import { requireSeller } from "@/lib/auth";
+import { getAuthorizedFixtureSeller } from "@/modules/seller/action-auth";
 import { normalizeTzPhone } from "@/lib/phone";
 
 export async function savePaymentInstructionsAction(formData: FormData) {
-  const sellerId = requireSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const network = formData.get("network")?.toString() || "M-Pesa";
   const phoneRaw = formData.get("phone")?.toString() || "";
   const accountName = formData.get("accountName")?.toString() || "";

@@ -1,16 +1,15 @@
 import "server-only";
-import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
+import { sellerStore, getFixtureSeller } from "@/dev/fixtures/seller/store";
 import { OrdersViewModel, OrderRowViewModel } from "./view-models";
 
 export async function getOrdersData(
-  sellerId: string = getCurrentSeller(),
+  sellerId: string = getFixtureSeller(),
   params: {
     tab?: string;
     q?: string;
     sort?: string;
     page?: string | number;
-  } = {},
-  _now: Date = new Date()
+  } = {}
 ): Promise<OrdersViewModel> {
   const rawOrders = sellerStore.getOrders(sellerId);
   const tab = params.tab || "all";

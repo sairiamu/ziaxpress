@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SellerShell } from "@/components/shells/seller-shell";
 import { sellerStore } from "@/dev/fixtures/seller/store";
-import { requireSeller as requireFixtureSeller } from "@/lib/auth";
+import { requireFixtureSeller } from "@/lib/auth";
 import { requireSeller as requireAuthenticatedSeller } from "@/server/auth/guards";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale } from "@/config/app";
@@ -30,6 +31,7 @@ function SellerShellSkeleton() {
 }
 
 async function SellerShellLoader({ children, params }: Props) {
+  await connection();
   const { locale } = await params;
   await requireAuthenticatedSeller(locale as Locale, "/account/store");
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 export default function ErrorBoundary({
@@ -10,20 +10,17 @@ export default function ErrorBoundary({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
+  const t = useTranslations("sellerError");
 
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-      <h2 className="text-status-danger-fg text-xl font-bold">
-        Something went wrong in Seller Hub
-      </h2>
-      <p className="text-text-muted max-w-sm text-sm">
-        {error.message || "An unexpected error occurred."}
-      </p>
+      <h2 className="text-status-danger-fg text-xl font-bold">{t("title")}</h2>
+      <p className="text-text-muted max-w-sm text-sm">{t("description")}</p>
+      {error.digest ? (
+        <p className="text-text-muted text-xs">{t("reference", { digest: error.digest })}</p>
+      ) : null}
       <Button onClick={() => reset()} className="bg-action-primary text-on-action-primary">
-        Try again
+        {t("tryAgain")}
       </Button>
     </div>
   );

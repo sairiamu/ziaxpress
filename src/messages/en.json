@@ -125,6 +125,7 @@
     "sell": "Sell",
     "menu": "Menu",
     "account": "Account",
+    "mobileNavigationLabel": "Mobile navigation",
     "skipToContent": "Skip to content",
     "openMenu": "Open menu",
     "sellerDashboard": "Seller dashboard",
@@ -162,6 +163,12 @@
     "images": "Product images",
     "showImage": "Show image {n}",
     "unavailable": "Unavailable"
+  },
+  "sellerError": {
+    "title": "Seller Hub is unavailable",
+    "description": "Something went wrong. Please try again.",
+    "reference": "Reference: {digest}",
+    "tryAgain": "Try again"
   },
   "sellerNav": {
     "dashboard": "Dashboard",

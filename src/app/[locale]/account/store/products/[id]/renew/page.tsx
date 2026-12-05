@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import { sellerStore, FixtureProductItem } from "@/dev/fixtures/seller/store";
-import { requireSeller } from "@/lib/auth";
+import { requireFixtureSeller } from "@/lib/auth";
 import { PageHeader } from "@/components/composites/page-header";
 import { Button } from "@/components/ui/button";
 import { renewProductAction } from "@/modules/seller/products/actions";
@@ -20,7 +20,7 @@ export const metadata = {
 export default async function SellerRenewProductPage({ params, searchParams }: Props) {
   const resolvedParams = await params;
   const resolvedSearch = await searchParams;
-  const sellerId = requireSeller(resolvedSearch.devSellerStatus);
+  const sellerId = requireFixtureSeller(resolvedSearch.devSellerStatus);
   const products = sellerStore.getProducts(sellerId);
   const product = products.find((p) => p.id === resolvedParams.id);
 

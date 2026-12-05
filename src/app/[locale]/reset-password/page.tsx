@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
@@ -26,6 +27,7 @@ function ResetPasswordFallback() {
 }
 
 async function ResetPasswordContent({ params, searchParams }: Props) {
+  await connection();
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   const validLocale = locale === "en" ? "en" : "sw";
   const t = await getTranslations({ locale: validLocale, namespace: "auth.resetPassword" });

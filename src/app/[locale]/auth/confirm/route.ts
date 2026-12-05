@@ -1,9 +1,9 @@
 import { redirect } from "@/i18n/navigation";
 import { SUPPORTED_LOCALES, type Locale } from "@/config/app";
-import { safeRedirectPath } from "@/lib/auth/redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ensurePendingSellerProfile } from "@/server/auth/seller-intent";
 import { grantRecoverySession } from "@/server/auth/recovery-session";
+import { parseAuthEmailCallbackUrl } from "@/server/auth/callback-url";
 
 type RouteContext = { params: Promise<{ locale: string }> };
 
@@ -24,14 +24,16 @@ function verifyHref(
 export async function GET(request: Request, { params }: RouteContext): Promise<never> {
   const { locale: rawLocale } = await params;
   const locale = SUPPORTED_LOCALES.includes(rawLocale as Locale) ? (rawLocale as Locale) : "sw";
-  const url = new URL(request.url);
-  const next = safeRedirectPath(url.searchParams.get("next"), locale);
-  const intent = url.searchParams.get("intent") === "seller" ? "seller" : "customer";
-  const tokenHash = url.searchParams.get("token_hash");
-  const emailOtpType = url.searchParams.get("type");
+  const callback = parseAuthEmailCallbackUrl(request.url, locale);
+  if (!callback) {
+    const isRecovery = new URL(request.url).searchParams.get("type") === "recovery";
+    if (isRecovery) return redirect(invalidRecoveryHref(locale));
+    return redirect(verifyHref(locale, "/account", "customer", "invalid_or_expired"));
+  }
+  const { next, intent, tokenHash, type } = callback;
 
-  if (emailOtpType === "recovery") {
-    if (!tokenHash || url.searchParams.get("next") !== `/${locale}/reset-password`) {
+  if (type === "recovery") {
+    if (!tokenHash || next !== "/reset-password") {
       return redirect(invalidRecoveryHref(locale));
     }
 
@@ -46,14 +48,12 @@ export async function GET(request: Request, { params }: RouteContext): Promise<n
     return redirect({ href: "/reset-password", locale });
   }
 
-  const otpType = emailOtpType === "email" || emailOtpType === "signup" ? emailOtpType : null;
-
-  if (!tokenHash || !otpType) {
+  if (!tokenHash || type !== "email") {
     return redirect(verifyHref(locale, next, intent, "invalid_or_expired"));
   }
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
   if (error) return redirect(verifyHref(locale, next, intent, "invalid_or_expired"));
 
   const { data, error: userError } = await supabase.auth.getUser();

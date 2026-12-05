@@ -1,11 +1,10 @@
 import "server-only";
-import { sellerStore, getCurrentSeller } from "@/dev/fixtures/seller/store";
+import { sellerStore, getFixtureSeller } from "@/dev/fixtures/seller/store";
 import { DashboardViewModel } from "./view-models";
 
 export async function getDashboardData(
-  sellerId: string = getCurrentSeller(),
-  searchQuery?: string,
-  _now: Date = new Date()
+  sellerId: string = getFixtureSeller(),
+  searchQuery?: string
 ): Promise<DashboardViewModel> {
   const seller = sellerStore.getSeller(sellerId);
   const products = sellerStore.getProducts(sellerId);

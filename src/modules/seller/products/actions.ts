@@ -1,16 +1,12 @@
 "use server";
 
-import {
-  sellerStore,
-  getCurrentSeller,
-  ProductOption,
-  ProductVariant,
-} from "@/dev/fixtures/seller/store";
+import { sellerStore, ProductOption, ProductVariant } from "@/dev/fixtures/seller/store";
+import { getAuthorizedFixtureSeller } from "@/modules/seller/action-auth";
 import { revalidatePath } from "next/cache";
 import { ProductStatus } from "@/config/statuses";
 
 export async function publishProductAction(formData: FormData) {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const productId = formData.get("productId") as string;
   if (!productId) return { success: false, error: "Product ID required" };
 
@@ -26,7 +22,7 @@ export async function publishProductAction(formData: FormData) {
 }
 
 export async function unpublishProductAction(formData: FormData) {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const productId = formData.get("productId") as string;
   if (!productId) return { success: false, error: "Product ID required" };
 
@@ -42,7 +38,7 @@ export async function unpublishProductAction(formData: FormData) {
 }
 
 export async function renewProductAction(formData: FormData) {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   const productId = formData.get("productId") as string;
   if (!productId) return { success: false, error: "Product ID required" };
 
@@ -69,8 +65,8 @@ export async function createProductStub(data: {
   options?: ProductOption[];
   variants?: ProductVariant[];
 }): Promise<{ success: boolean; productId: string }> {
+  const sellerId = await getAuthorizedFixtureSeller();
   await new Promise((resolve) => setTimeout(resolve, 300));
-  const sellerId = getCurrentSeller();
   const status: ProductStatus = data.isDraft ? "draft" : "published";
 
   const newProduct = sellerStore.addProductStub(sellerId, {
@@ -106,16 +102,16 @@ export async function updateProductStubAction(
     variants?: ProductVariant[];
   }
 ): Promise<{ success: boolean }> {
+  const sellerId = await getAuthorizedFixtureSeller();
   await new Promise((resolve) => setTimeout(resolve, 300));
-  const sellerId = getCurrentSeller();
   sellerStore.updateProductStub(sellerId, productId, data);
   revalidatePath("/[locale]/account/store/products", "page");
   return { success: true };
 }
 
 export async function deleteProductStubAction(productId: string): Promise<{ success: boolean }> {
+  const sellerId = await getAuthorizedFixtureSeller();
   await new Promise((resolve) => setTimeout(resolve, 300));
-  const sellerId = getCurrentSeller();
   sellerStore.deleteProductStub(sellerId, productId);
   revalidatePath("/[locale]/account/store/products", "page");
   return { success: true };
@@ -123,7 +119,7 @@ export async function deleteProductStubAction(productId: string): Promise<{ succ
 
 export async function renewProductStubAction(productId: string): Promise<{ success: boolean }> {
   await new Promise((resolve) => setTimeout(resolve, 300));
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   sellerStore.renewProduct(sellerId, productId);
   revalidatePath("/[locale]/account/store/products", "page");
   return { success: true };
@@ -136,7 +132,7 @@ export async function adjustStockAction(data: {
   reason: string;
   variantId?: string;
 }): Promise<{ success: boolean; error?: string }> {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   try {
     sellerStore.adjustStock(
       sellerId,
@@ -161,7 +157,7 @@ export async function adjustStockAction(data: {
 export async function markStockAlertReadAction(
   alertId: string | "all"
 ): Promise<{ success: boolean }> {
-  const sellerId = getCurrentSeller();
+  const sellerId = await getAuthorizedFixtureSeller();
   sellerStore.markStockAlertRead(sellerId, alertId);
   revalidatePath("/[locale]/account/store", "layout");
   revalidatePath("/[locale]/dev/seller", "layout");

@@ -223,7 +223,8 @@ class SellerFixtureStore {
     this.seed();
   }
 
-  public getCurrentSellerId(): string {
+  // FIXTURE ONLY: replace with ownership check bound to the authenticated user id before wiring persistent data.
+  public getFixtureSellerId(): string {
     return this.currentSellerId;
   }
 
@@ -892,6 +893,7 @@ class SellerFixtureStore {
 }
 
 export const sellerStore = new SellerFixtureStore();
-export function getCurrentSeller(): string {
-  return sellerStore.getCurrentSellerId();
+// FIXTURE ONLY: replace with ownership check bound to the authenticated user id before wiring persistent data.
+export function getFixtureSeller(): string {
+  return sellerStore.getFixtureSellerId();
 }

@@ -62,7 +62,7 @@ describe("server auth guards", () => {
   it("redirects anonymous users to login and unverified users to verification", async () => {
     setAuthenticatedUser(null);
     await expect(requireUser("en", "/account/orders")).rejects.toThrow(
-      "REDIRECT:/en/account/login?next=%2Faccount%2Forders"
+      "REDIRECT:/en/login?next=%2Faccount%2Forders"
     );
 
     setAuthenticatedUser({ ...confirmedUser, email_confirmed_at: undefined });
@@ -83,7 +83,7 @@ describe("server auth guards", () => {
     await expect(requireSeller("en")).rejects.toThrow("REDIRECT:/en/account");
 
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
-    await expect(requireAdmin("en")).rejects.toThrow("REDIRECT:/en/account/login?next=%2Faccount");
+    await expect(requireAdmin("en")).rejects.toThrow("REDIRECT:/en/login?next=%2Faccount");
 
     mocks.maybeSingle.mockResolvedValue({ data: { user_id: confirmedUser.id }, error: null });
     await expect(requireAdmin("en")).resolves.toMatchObject({ id: confirmedUser.id });
